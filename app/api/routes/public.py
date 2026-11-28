@@ -4,6 +4,7 @@ import uuid
 from datetime import timedelta
 
 from fastapi import APIRouter, Request, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy import func, select, text
 
 from app.core.db import scoped_session
@@ -45,9 +46,13 @@ async def venue_logo(slug: str):
 
 @router.get("/health", tags=["health"])
 async def health():
-    async with scoped_session(system=True) as session:
-        await session.execute(text("select 1"))
-    return {"status": "ok"}
+    """Docker health check: 200 when the API and the database answer, 503 when the database does not."""
+    try:
+        async with scoped_session(system=True) as session:
+            await session.execute(text("select 1"))
+    except Exception:  # noqa: BLE001 - any database problem means 'not healthy'
+        return JSONResponse(status_code=503, content={"status": "error", "db": "unreachable"})
+    return {"status": "ok", "db": "ok"}
 
 
 # ---------------------------------------------------------------- website enquiry form (Phase 4)

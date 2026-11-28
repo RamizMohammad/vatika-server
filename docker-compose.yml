@@ -1,25 +1,45 @@
-# EventFlow API only. It uses your existing PostgreSQL (DATABASE_URL / MIGRATION_DATABASE_URL in .env).
-# Put it behind the central nginx on the VPS (proxy to 127.0.0.1:8010).
+# EventFlow API (Vrindavan Vatika). Uses the existing PostgreSQL on this VPS (central-postgres);
+# no database or Redis containers here. Nginx proxies to 127.0.0.1:8001.
+#
+# On every start the container waits for PostgreSQL, applies only new migrations, then starts
+# the API. If a migration fails the API does not start and the container shows as unhealthy/exited.
 services:
   api:
     build: .
+    image: vatika-api:latest
+    container_name: vatika-api
     restart: unless-stopped
     env_file: .env
+    environment:
+      PORT: "8001"
+      DB_WAIT_SECONDS: "60"
     volumes:
       - storage:/data/storage
     ports:
-      - "127.0.0.1:8010:8000"
-    # If your PostgreSQL runs as a container on this VPS, join its Docker network and use the
-    # container name as the host in the URLs. Uncomment and set the network name:
-    # networks: [dbnet]
-    # On Linux, to reach a PostgreSQL on the host itself use host.docker.internal:
+      - "127.0.0.1:8001:8001"
+    networks:
+      - db
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8001/api/v1/health', timeout=4).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   storage:
 
-# networks:
-#   dbnet:
-#     external: true
-#     name: your_postgres_network
+networks:
+  # The Docker network central-postgres is on. Find it with:
+  #   docker inspect central-postgres -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}'
+  # and put DB_NETWORK=<that name> in .env (next to this file).
+  db:
+    external: true
+    name: ${DB_NETWORK:-proxy_network}
