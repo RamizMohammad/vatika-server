@@ -86,3 +86,17 @@ async def edit_staff(user_id: uuid.UUID, body: StaffPatch, ctx: Ctx = Depends(ad
 async def resend_invite(user_id: uuid.UUID, ctx: Ctx = Depends(admin_ctx(Perm.staff_manage))):
     u = await _get(ctx, user_id)
     return ShareOut(**messages.share(u.phone, messages.staff_invite(u.name, ctx.tenant.name, u.role)))
+
+
+@router.get("/{user_id}/photo")
+async def staff_photo(user_id: uuid.UUID, ctx: Ctx = Depends(admin_ctx(Perm.staff_manage))):
+    """A47 / A63 people rows. The owner's photo is shown too."""
+    from fastapi import Response
+
+    from app.core.storage import get_storage
+
+    u = await ctx.session.get(User, user_id)
+    data = get_storage().get(u.photo_key) if u and u.photo_key else None
+    if data is None:
+        raise not_found("no_photo", "No photo yet.")
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})

@@ -184,6 +184,7 @@ async def set_permissions(body: RolePermissions, ctx: Ctx = Depends(admin_ctx(Pe
 class VenueSettings(BaseModel):
     client_grace_days: int = Field(default=30, ge=0, le=365)
     tentative_hold_days: int = Field(default=7, ge=1, le=60)
+    hold_reminder_days: int = Field(default=2, ge=0, le=30, description="Remind the venue this many days before a hold ends")
     slot_buffer_minutes: int = Field(default=60, ge=0, le=720, description="Set-up / clean-up gap kept free between two events in a space")
     gst_enabled: bool = False
     default_tax_rate: Decimal = Field(default=Decimal(18), ge=0, le=28)

@@ -13,7 +13,7 @@ from app.core.errors import bad_request, conflict, not_found
 from app.core.permissions import Perm
 from app.core.storage import get_storage
 from app.core.text import normalize_phone
-from app.models import Booking, Department, Worker
+from app.models import Booking, Department, Device, Worker
 from app.schemas.venue import ShareOut, WorkerCreate, WorkerCreated, WorkerOut, WorkerPatch
 from app.services import audit, messages
 from app.services.codes import end_of_day, new_worker_code
@@ -113,7 +113,17 @@ async def _get(ctx: Ctx, worker_id: uuid.UUID) -> Worker:
 
 @router.get("/{worker_id}", response_model=WorkerOut)
 async def get_worker(worker_id: uuid.UUID, ctx: Ctx = Depends(admin_ctx(Perm.workers_manage))):
-    return worker_out(await _get(ctx, worker_id))
+    out = worker_out(await _get(ctx, worker_id))
+    d = (
+        await ctx.session.execute(
+            select(Device)
+            .where(Device.subject_type == "worker", Device.subject_id == worker_id, Device.revoked_at.is_(None))
+            .order_by(Device.last_seen_at.desc().nullslast())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    out.device_name = d.name if d else None
+    return out
 
 
 @router.patch("/{worker_id}", response_model=WorkerOut)

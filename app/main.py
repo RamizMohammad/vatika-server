@@ -14,6 +14,7 @@ from app.api.routes import (
     admin_enquiries,
     admin_home,
     admin_me,
+    admin_settings,
     admin_staff,
     admin_workers,
     auth_admin,
@@ -90,6 +91,7 @@ def create_app() -> FastAPI:
         admin_availability.router,
         admin_enquiries.router,
         admin_home.router,
+        admin_settings.router,
         worker_me.router,
         client_me.router,
     ):
