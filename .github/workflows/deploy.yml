@@ -109,7 +109,7 @@ jobs:
 
           # ---------- 2. Pull master ----------
           echo "===> Pulling latest master"
-          { git fetch origin master && git reset --hard origin/master; } || { mark stage "git pull"; exit 1; }
+          { git fetch origin server && git reset --hard origin/server; } || { mark stage "git pull"; exit 1; }
           NEW_SHA=$(git rev-parse HEAD)
           mark new_sha "$(git rev-parse --short HEAD)"
           mark files_changed "$(git diff --name-only "$PREV_SHA" "$NEW_SHA" | wc -l | tr -d ' ')"
