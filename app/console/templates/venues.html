@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import venue_avatar, owner_pill, pavilion with context %}
+{% block title %}Venues{% endblock %}
+{% block top %}<h1 class="headline">Venues</h1><p class="muted">{{ totals.all }} venue{{ 's' if totals.all != 1 }} on EventFlow</p>{% endblock %}
+{% block top_action %}<a class="btn btn-primary" href="{{ base }}/venues/new"><span class="ms">add</span>Add venue</a>{% endblock %}
+{% block content %}
+<div class="stack" style="gap:20px">
+  {% if missing %}<div class="alert gold"><span class="ms">info</span>That venue was not found.</div>{% endif %}
+  {% set qs = ('&q=' ~ (q | urlencode)) if q else '' %}
+  <nav class="chips" aria-label="Filter venues">
+    <a class="chip" href="{{ base }}/venues?state=all{{ qs }}" {% if state == 'all' %}aria-current="page"{% endif %}>All ({{ totals.all }})</a>
+    <a class="chip" href="{{ base }}/venues?state=active{{ qs }}" {% if state == 'active' %}aria-current="page"{% endif %}>Active ({{ totals.active }})</a>
+    <a class="chip" href="{{ base }}/venues?state=invite{{ qs }}" {% if state == 'invite' %}aria-current="page"{% endif %}>Invite pending ({{ totals.invite }})</a>
+    <a class="chip" href="{{ base }}/venues?state=paused{{ qs }}" {% if state == 'paused' %}aria-current="page"{% endif %}>Paused ({{ totals.paused }})</a>
+    {% if q %}<span class="chip on">“{{ q }}” <a href="{{ base }}/venues?state={{ state }}" aria-label="Clear search" style="color:inherit;display:inline-flex"><span class="ms">close</span></a></span>{% endif %}
+  </nav>
+
+  {% if rows %}
+  <div class="card flush">
+    <div class="list">
+      {% for r in rows %}
+      <a class="list-row" href="{{ base }}/venues/{{ r.tenant.id }}">
+        {{ venue_avatar(r.tenant) }}
+        <div class="grow"><div class="label-lg">{{ r.tenant.name }}</div><div class="label muted">{{ r.tenant.address or type_label(r.tenant.business_type) }}</div></div>
+        <span class="swatch" style="background:{{ r.tenant.brand_color }}" title="Brand colour {{ r.tenant.brand_color }}"></span>
+        <div class="cell label muted">{{ r.plan_name }}{% if r.tenant.trial_ends_at %} · trial{% endif %}</div>
+        <div class="cell">{{ owner_pill(r.state) }}</div>
+        <div class="cell label muted num" style="width:120px">{{ r.bookings_this_month }} booking{{ 's' if r.bookings_this_month != 1 }}</div>
+        <span class="ms faint">chevron_right</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% elif totals.all == 0 %}
+  <div class="card empty">
+    {{ pavilion() }}
+    <h2 class="title-serif">No venues yet</h2>
+    <p class="body-lg muted">Add the first venue and send the owner an invite.</p>
+    <a class="btn btn-primary" href="{{ base }}/venues/new"><span class="ms">add</span>Add venue</a>
+  </div>
+  {% else %}
+  <div class="card empty">
+    {{ pavilion() }}
+    <h2 class="title-serif">No venues match</h2>
+    <p class="body-lg muted">Try another name, phone or filter.</p>
+    <a class="btn" href="{{ base }}/venues">Show all venues</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

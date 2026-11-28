@@ -1,0 +1,227 @@
+/* EventFlow Console: small progressive enhancements. Every page also works as plain HTML forms. */
+(function () {
+  "use strict";
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  /* ---------- show / hide password */
+  $$("[data-toggle-pw]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = document.getElementById(btn.getAttribute("data-toggle-pw"));
+      var hidden = input.type === "password";
+      input.type = hidden ? "text" : "password";
+      btn.textContent = hidden ? "Hide" : "Show";
+    });
+  });
+
+  /* ---------- confirm dialogs (S99.4) */
+  $$("[data-open]").forEach(function (btn) {
+    btn.addEventListener("click", function (e) {
+      var d = document.getElementById(btn.getAttribute("data-open"));
+      if (d && d.showModal) { e.preventDefault(); d.showModal(); }
+    });
+  });
+  $$("[data-close]").forEach(function (btn) {
+    btn.addEventListener("click", function () { var d = btn.closest("dialog"); if (d) d.close(); });
+  });
+
+  /* ---------- toast (S99.5) */
+  var toast = $(".toast");
+  if (toast) {
+    var hide = function () { toast.remove(); };
+    var link = toast.querySelector("a");
+    if (!link) setTimeout(hide, 6000);
+    var x = toast.querySelector("[data-dismiss]");
+    if (x) x.addEventListener("click", hide);
+  }
+
+  /* ---------- copy buttons */
+  $$("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy");
+      var label = btn.querySelector("[data-label]") || btn;
+      var old = label.textContent;
+      var done = function () { label.textContent = "Copied"; setTimeout(function () { label.textContent = old; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
+      else { var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); done(); }
+    });
+  });
+
+  /* ---------- colours: same rules as app/core/text.py readable_on() */
+  function lum(hex) {
+    var c = [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function readable(hex) {
+    var w = ratio(hex, "#FFFFFF"), d = ratio(hex, "#1F2340");
+    return { text: w >= d ? "#FFFFFF" : "#1F2340", ok: Math.max(w, d) >= 4.5 };
+  }
+  var HEX = /^#[0-9A-Fa-f]{6}$/;
+
+  function paintPreview() {
+    var brand = $("[name=brand_color]"), accent = $("[name=highlight_color]");
+    if (!brand) return;
+    var b = HEX.test(brand.value) ? brand.value : "#7A1631";
+    var a = accent && HEX.test(accent.value) ? accent.value : "#B8925A";
+    var r = readable(b);
+    $$("[data-preview]").forEach(function (el) {
+      el.style.setProperty("--brand", b); el.style.setProperty("--on-brand", r.text); el.style.setProperty("--accent-c", a);
+    });
+    $$("[data-readable]").forEach(function (el) {
+      el.className = "pill " + (r.ok ? "done" : "stuck");
+      el.textContent = r.ok ? "Easy to read" : "Hard to read: choose a deeper colour";
+    });
+  }
+
+  $$("[data-color]").forEach(function (box) {
+    var name = box.getAttribute("data-color");
+    var hidden = box.querySelector("[name=" + name + "]");
+    var picker = box.querySelector("input[type=color]");
+    var swatches = $$(".swatches button", box);
+    function set(v, from) {
+      v = (v || "").trim();
+      if (v && v[0] !== "#") v = "#" + v;
+      if (from !== "text") hidden.value = v.toUpperCase();
+      if (HEX.test(v)) {
+        if (picker && from !== "picker") picker.value = v.toLowerCase();
+        swatches.forEach(function (s) { s.setAttribute("aria-pressed", s.getAttribute("data-v").toUpperCase() === v.toUpperCase() ? "true" : "false"); });
+      }
+      paintPreview();
+    }
+    hidden.addEventListener("input", function () { set(hidden.value, "text"); });
+    hidden.addEventListener("blur", function () { if (HEX.test(hidden.value)) hidden.value = hidden.value.toUpperCase(); });
+    if (picker) picker.addEventListener("input", function () { set(picker.value, "picker"); });
+    swatches.forEach(function (s) { s.addEventListener("click", function () { set(s.getAttribute("data-v")); }); });
+    set(hidden.value);
+  });
+
+  /* ---------- logo: preview + drag and drop */
+  $$("[data-logo]").forEach(function (zone) {
+    var input = zone.querySelector("input[type=file]");
+    var name = zone.querySelector("[data-logo-name]");
+    function show(file) {
+      if (!file) return;
+      var url = URL.createObjectURL(file);
+      $$("[data-logo-img]").forEach(function (box) { box.innerHTML = ""; var img = document.createElement("img"); img.src = url; img.alt = "Logo"; box.appendChild(img); });
+      if (name) name.textContent = file.name + " · " + Math.round(file.size / 1024) + " KB";
+    }
+    zone.addEventListener("click", function (e) { if (e.target !== input) input.click(); });
+    input.addEventListener("change", function () { show(input.files[0]); });
+    ["dragenter", "dragover"].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove("over"); }); });
+    zone.addEventListener("drop", function (e) {
+      if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; show(input.files[0]); }
+    });
+  });
+
+  /* ---------- add venue wizard (S05-S08) */
+  var wiz = $("#wizard");
+  if (wiz) {
+    var steps = $$(".step", wiz);
+    var dots = $$(".stepper .s");
+    var current = parseInt(wiz.getAttribute("data-step") || "1", 10);
+
+    function go(n) {
+      current = Math.max(1, Math.min(steps.length, n));
+      steps.forEach(function (s, i) { s.hidden = i !== current - 1; });
+      dots.forEach(function (d, i) { d.classList.toggle("on", i === current - 1); d.classList.toggle("done", i < current - 1); var dot = d.querySelector(".dot"); dot.innerHTML = i < current - 1 ? '<span class="ms" style="font-size:18px">check</span>' : String(i + 1); });
+      var label = $("[data-step-label]"); if (label) label.textContent = "Step " + current + " of " + steps.length;
+      if (current === steps.length) fillReview();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function valid(n) {
+      var ok = true;
+      $$("input, select, textarea", steps[n - 1]).forEach(function (el) { if (ok && el.willValidate && !el.checkValidity()) { el.reportValidity(); ok = false; } });
+      return ok;
+    }
+    $$("[data-next]", wiz).forEach(function (b) { b.addEventListener("click", function () { if (valid(current)) go(current + 1); }); });
+    $$("[data-back]", wiz).forEach(function (b) { b.addEventListener("click", function () { go(current - 1); }); });
+    $$("[data-goto]", wiz).forEach(function (b) { b.addEventListener("click", function () { go(parseInt(b.getAttribute("data-goto"), 10)); }); });
+    wiz.addEventListener("submit", function (e) {
+      for (var i = 1; i <= steps.length; i++) { steps[i - 1].hidden = false; if (!valid(i)) { e.preventDefault(); go(i); return; } }
+      var btn = $("[type=submit]", wiz); if (btn) { btn.setAttribute("disabled", "disabled"); btn.querySelector("[data-label]").textContent = "Creating..."; }
+    });
+
+    /* spaces */
+    var spaces = $("#spaces"), tpl = $("#space-tpl");
+    function wireSpace(row) {
+      var kind = row.querySelector("[name=space_kind]"), size = row.querySelector("[name=space_size]");
+      function ph() { size.placeholder = kind.value === "rooms" ? "Rooms" : "Guests"; size.required = kind.value === "rooms"; }
+      kind.addEventListener("change", ph); ph();
+      row.querySelector("[data-remove]").addEventListener("click", function () { row.remove(); });
+    }
+    $$(".space-row", spaces).forEach(wireSpace);
+    $("#add-space").addEventListener("click", function () {
+      var row = tpl.content.firstElementChild.cloneNode(true); spaces.appendChild(row); wireSpace(row); row.querySelector("input").focus();
+    });
+
+    /* departments */
+    var chips = $("#depts"), deptInput = $("#dept-new");
+    function wireChip(chip) { chip.querySelector("button").addEventListener("click", function () { chip.remove(); }); }
+    $$(".chip", chips).forEach(wireChip);
+    function addDept() {
+      var v = deptInput.value.trim(); if (!v) return;
+      var exists = $$("input[name=dept]", chips).some(function (i) { return i.value.toLowerCase() === v.toLowerCase(); });
+      if (!exists) {
+        var c = document.createElement("span"); c.className = "chip";
+        c.innerHTML = '<input type="hidden" name="dept"><span></span><button type="button" aria-label="Remove"><span class="ms">close</span></button>';
+        c.querySelector("input").value = v; c.querySelector("span").textContent = v; chips.appendChild(c); wireChip(c);
+      }
+      deptInput.value = ""; deptInput.focus();
+    }
+    $("#dept-add").addEventListener("click", addDept);
+    deptInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addDept(); } });
+
+    /* venue id from name */
+    var nameIn = $("[name=name]", wiz), slugIn = $("[name=slug]", wiz), slugNote = $("#slug-note"), slugTouched = !!slugIn.value, timer;
+    function slugify(s) { return s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60); }
+    function checkSlug() {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        var s = slugIn.value || slugify(nameIn.value); if (!s) { slugNote.textContent = ""; return; }
+        fetch(wiz.getAttribute("data-check") + "?slug=" + encodeURIComponent(s), { credentials: "same-origin" })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { slugNote.textContent = j.taken ? "'" + j.slug + "' is already used. Choose another." : "Web id: " + j.slug; slugNote.style.color = j.taken ? "var(--stuck)" : ""; })
+          .catch(function () {});
+      }, 350);
+    }
+    nameIn.addEventListener("input", function () { if (!slugTouched) slugIn.value = slugify(nameIn.value); checkSlug(); updateInvite(); });
+    slugIn.addEventListener("input", function () { slugTouched = true; slugIn.value = slugify(slugIn.value) || slugIn.value.toLowerCase(); checkSlug(); });
+
+    /* names in the phone preview + invite message */
+    var invite = $("#invite-preview"), tplText = invite ? invite.getAttribute("data-template") : "";
+    var ownerIn = $("[name=owner_name]", wiz);
+    function updateInvite() {
+      var venue = nameIn.value.trim() || "Your venue", owner = (ownerIn.value.trim() || "Owner").split(" ")[0];
+      $$("[data-venue-name]").forEach(function (el) { el.textContent = venue; });
+      $$("[data-venue-initials]").forEach(function (el) { if (!el.querySelector("img")) el.textContent = venue.split(/\s+/).slice(0, 2).map(function (w) { return w[0] || ""; }).join("").toUpperCase(); });
+      if (invite) invite.textContent = tplText.replace("{owner}", owner).replace("{venue}", venue);
+    }
+    ownerIn.addEventListener("input", updateInvite);
+    updateInvite();
+
+    /* review */
+    function val(n) { var el = $("[name=" + n + "]", wiz); return el ? el.value.trim() : ""; }
+    function fillReview() {
+      var type = $("[name=business_type]:checked", wiz);
+      var spacesTxt = $$(".space-row", spaces).map(function (r) {
+        var n = r.querySelector("[name=space_name]").value.trim(), k = r.querySelector("[name=space_kind]").value, s = r.querySelector("[name=space_size]").value.trim();
+        return n ? n + (s ? " (" + s + (k === "rooms" ? " rooms" : "") + ")" : "") : null;
+      }).filter(Boolean).join(", ");
+      var plan = $("[name=plan]:checked", wiz);
+      var set = function (k, v) { var el = $("[data-review=" + k + "]"); if (el) el.textContent = v || "—"; };
+      set("name", val("name")); set("type", type ? type.parentNode.textContent.trim() : ""); set("address", val("address"));
+      set("contact", [val("phone"), val("email")].filter(Boolean).join(" · ")); set("slug", val("slug") || slugify(val("name")));
+      set("spaces", spacesTxt); set("depts", $$("input[name=dept]", chips).map(function (i) { return i.value; }).join(", "));
+      set("brand", val("brand_color")); set("accent", val("highlight_color"));
+      set("owner", val("owner_name")); set("owner_contact", [val("owner_phone"), val("owner_email")].filter(Boolean).join(" · "));
+      set("plan", plan ? plan.getAttribute("data-label") + ($("[name=trial]", wiz).checked ? " · free trial first" : "") : "");
+      var sends = []; if ($("[name=send_whatsapp]", wiz).checked) sends.push("WhatsApp"); if ($("[name=send_email]", wiz).checked) sends.push("email");
+      set("sends", sends.length ? "Invite by " + sends.join(" and ") : "No invite now");
+    }
+    go(current);
+  }
+
+  paintPreview();
+})();

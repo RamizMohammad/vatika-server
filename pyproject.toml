@@ -1,0 +1,13 @@
+[project]
+name = "eventflow-backend"
+version = "0.3.0"
+description = "EventFlow API - multi-venue event operations SaaS (Loopax Technologies)"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]

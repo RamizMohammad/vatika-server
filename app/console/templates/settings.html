@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field, status_pill with context %}
+{% block title %}Settings{% endblock %}
+{% block top %}<h1 class="headline">Platform settings</h1><p class="muted">Trial, message senders, security and team</p>{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:start">
+  <nav class="submenu" aria-label="Settings sections">
+    {% for key, icon, label in [("general", "tune", "General"), ("messages", "chat", "Messages"), ("security", "shield", "Security"), ("team", "group", "Team")] %}
+    <a href="{{ base }}/settings?tab={{ key }}" {% if tab == key %}aria-current="page"{% endif %}><span class="ms">{{ icon }}</span>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="stack" style="gap:20px">
+    {% if error %}<div class="alert" role="alert"><span class="ms">error</span>{{ error }}</div>{% endif %}
+
+    {% if tab == "general" %}
+    <form method="post" action="{{ base }}/settings/general" class="card stack" style="gap:24px">{{ csrf_field() }}
+      <h2 class="title">General</h2>
+      <div class="form-grid">
+        <div class="field"><label for="trial_days">Free trial length (days)</label>
+          <input id="trial_days" name="trial_days" type="number" min="1" max="90" class="num" value="{{ general.trial_days }}" required>
+          <span class="hint">Used when “Free trial” is on in Add venue.</span></div>
+        <div></div>
+        <div class="field"><label for="support_phone">Support WhatsApp number</label>
+          <input id="support_phone" name="support_phone" type="tel" value="{{ general.support_phone | phone }}" placeholder="+91 ..."></div>
+        <div class="field"><label for="support_email">Support email</label>
+          <input id="support_email" name="support_email" type="email" value="{{ general.support_email }}" placeholder="help@loopax.online"></div>
+      </div>
+      <div><button class="btn btn-primary" type="submit">Save</button></div>
+    </form>
+
+    {% elif tab == "messages" %}
+    {% for s in senders %}
+    <article class="card">
+      <div class="row-between">
+        <div class="row"><div class="avatar ghost"><span class="ms">{{ s.icon }}</span></div>
+          <div><h2 class="title">{{ s.title }}</h2><p class="label muted">{{ s.line }}</p></div></div>
+        <span class="pill {{ s.pill[0] }}">{{ s.pill[1] }}</span>
+      </div>
+      <form method="post" action="{{ base }}/settings/messages/test" class="row" style="margin-top:20px;align-items:flex-end">{{ csrf_field() }}
+        <input type="hidden" name="channel" value="{{ s.key }}">
+        <div class="field" style="flex:1"><label for="to-{{ s.key }}">Send a test to</label>
+          <input id="to-{{ s.key }}" name="to" type="{{ 'email' if s.key == 'email' else 'tel' }}" required placeholder="{{ s.to }}"
+                 value="{{ test_to if test_channel == s.key else (admin.email if s.key == 'email' else '') }}"></div>
+        <button class="btn" type="submit"><span class="ms">send</span>Test</button>
+      </form>
+    </article>
+    {% endfor %}
+    <p class="label muted">Sender accounts and keys live in the server's <span class="code-box">.env</span> file, never in the database.{% if senders[1].pill[0] == 'done' %} The WhatsApp test sends the sign-in code template with 123456.{% endif %}</p>
+
+    {% elif tab == "security" %}
+    <form method="post" action="{{ base }}/settings/security" class="card stack" style="gap:20px">{{ csrf_field() }}
+      <div><h2 class="title">Console access</h2><p class="label muted">For the Loopax team signing in here. Venue apps are not affected.</p></div>
+      <label class="switch"><span><span class="label-lg">Two-step sign-in for console users</span><br>
+        <span class="label muted">Ask for an email code when someone signs in from a new browser.</span></span>
+        <input type="checkbox" name="two_step" {% if security.two_step %}checked{% endif %}></label>
+      <div class="field" style="max-width:320px"><label for="session_hours">Session length</label>
+        <select id="session_hours" name="session_hours">
+          {% for h in hours_choices %}<option value="{{ h }}" {% if security.session_hours == h %}selected{% endif %}>{{ '7 days' if h == 168 else h ~ ' hours' }}</option>{% endfor %}
+        </select></div>
+      <div><button class="btn btn-primary" type="submit">Save</button></div>
+    </form>
+
+    {% elif tab == "team" %}
+    {% if new_password %}
+    <article class="card" style="border-color:var(--gold)">
+      <div class="row" style="align-items:flex-start"><div class="tick-ring" style="width:56px;height:56px"><span class="ms" style="font-size:28px">key</span></div>
+        <div class="stack-sm" style="gap:8px;flex:1">
+          <h2 class="title">One-time password for {{ new_password.name }}</h2>
+          <p class="muted">Share it privately. {{ new_password.name.split()[0] }} signs in with <b>{{ new_password.email }}</b> and must choose a new password straight away. It is shown only now.</p>
+          <div class="row"><span class="code-box" style="font-size:18px">{{ new_password.password }}</span>
+            <button type="button" class="btn btn-sm" data-copy="{{ new_password.password }}"><span class="ms">content_copy</span><span data-label>Copy</span></button></div>
+        </div></div>
+    </article>
+    {% endif %}
+    <article class="card flush">
+      <div class="card-head" style="padding:24px 24px 0"><h2 class="title">Team</h2><span class="label muted">People who can open this console</span></div>
+      <ul class="list">
+        {% for m in team %}
+        <li class="list-row"><div class="avatar sm">{{ m.name | initials }}</div>
+          <div class="grow"><div class="label-lg">{{ m.name }}{% if m.id == admin.id %} <span class="faint">(you)</span>{% endif %}</div>
+            <div class="label muted">{{ m.email }} · {% if m.last_login_at %}last in {{ m.last_login_at | ago }}{% else %}not signed in yet{% endif %}</div></div>
+          {{ status_pill('active' if m.is_active else 'disabled') }}
+          {% if m.id == admin.id %}<a class="btn-text" href="{{ base }}/password">Change password</a>{% else %}
+          <form method="post" action="{{ base }}/settings/team/{{ m.id }}/reset">{{ csrf_field() }}<button class="btn-text" type="submit">Reset password</button></form>
+          <form method="post" action="{{ base }}/settings/team/{{ m.id }}/toggle">{{ csrf_field() }}<button class="btn-text" type="submit" {% if m.is_active %}style="color:var(--stuck)"{% endif %}>{{ 'Turn off' if m.is_active else 'Turn on' }}</button></form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </article>
+    <form method="post" action="{{ base }}/settings/team/add" class="card stack" style="gap:20px">{{ csrf_field() }}
+      <h2 class="title">Add team member</h2>
+      <div class="form-grid">
+        <div class="field"><label for="tm-name">Name</label><input id="tm-name" name="name" type="text" required minlength="2"></div>
+        <div class="field"><label for="tm-email">Work email</label><input id="tm-email" name="email" type="email" required></div>
+      </div>
+      <div><button class="btn btn-primary" type="submit"><span class="ms">person_add</span>Add and make a one-time password</button></div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

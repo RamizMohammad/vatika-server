@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>{% block title %}EventFlow Console{% endblock %} · EventFlow Console</title>
+</head>
+<body>
+{% from "_macros.html" import csrf_field with context %}
+<div class="shell">
+  <aside class="sidebar">
+    <div>
+      <a class="wordmark" href="{{ base }}/home" style="text-decoration:none"><span>EventFlow Console</span><div class="goldbar"></div></a>
+      <nav class="nav" aria-label="Console">
+        <a href="{{ base }}/home" {% if nav == 'home' %}aria-current="page"{% endif %}><span class="ms">home</span>Home</a>
+        <a href="{{ base }}/venues" {% if nav == 'venues' %}aria-current="page"{% endif %}><span class="ms">domain</span>Venues</a>
+        <a href="{{ base }}/plans" {% if nav == 'plans' %}aria-current="page"{% endif %}><span class="ms">layers</span>Plans</a>
+        <a href="{{ base }}/settings" {% if nav == 'settings' %}aria-current="page"{% endif %}><span class="ms">settings</span>Settings</a>
+      </nav>
+    </div>
+    <div class="me">
+      <div class="avatar sm">{{ admin.name | initials }}</div>
+      <div class="who"><div class="label">{{ admin.name }}</div><div class="label muted">Loopax team</div></div>
+      <form method="post" action="{{ base }}/sign-out">{{ csrf_field() }}
+        <button class="icon-btn" type="submit" title="Sign out" aria-label="Sign out"><span class="ms">logout</span></button>
+      </form>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="wrap">
+        <div>{% block top %}{% endblock %}</div>
+        <div class="row">
+          <form class="search" method="get" action="{{ base }}/venues" role="search">
+            <span class="ms">search</span>
+            <input type="search" name="q" value="{{ q or '' }}" placeholder="Search venues or owners" aria-label="Search venues or owners">
+          </form>
+          {% block top_action %}{% endblock %}
+          <a class="avatar ghost" href="{{ base }}/password" title="My password">{{ admin.name | initials }}</a>
+        </div>
+      </div>
+    </header>
+    <main class="content">
+      <div class="wrap">{% block content %}{% endblock %}</div>
+    </main>
+  </div>
+</div>
+{% include "_toast.html" %}
+<script src="{{ base }}/static/console.js?v={{ static_v }}"></script>
+</body>
+</html>

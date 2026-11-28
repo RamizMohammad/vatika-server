@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>{% block title %}Sign in{% endblock %} · EventFlow Console</title>
+</head>
+<body>
+<main class="split">
+  <section class="photo" aria-hidden="true">
+    <div class="goldbar" style="width:48px;margin-bottom:16px"></div>
+    <h2 class="display">The console behind every celebration</h2>
+  </section>
+  <section class="form-side">
+    <div class="form-box">
+      <header class="wordmark" style="padding:0"><span>EventFlow Console</span><div class="goldbar"></div></header>
+      <div class="card stack-sm" style="padding:28px;gap:24px">
+        {% block card %}{% endblock %}
+      </div>
+    </div>
+  </section>
+</main>
+{% include "_toast.html" %}
+<script src="{{ base }}/static/console.js?v={{ static_v }}"></script>
+</body>
+</html>

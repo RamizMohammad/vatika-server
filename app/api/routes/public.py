@@ -1,0 +1,113 @@
+"""No sign-in needed: venue branding and logo (used after the app learns the venue, and by the website)."""
+
+import uuid
+from datetime import timedelta
+
+from fastapi import APIRouter, Request, Response
+from sqlalchemy import func, select, text
+
+from app.core.db import scoped_session
+from app.core.errors import not_found, too_many
+from app.core.security import utcnow
+from app.core.storage import get_storage
+from app.core.text import normalize_phone
+from app.models import Booking, Enquiry, Tenant
+from app.schemas.bookings import PublicEnquiryIn
+from app.schemas.platform import BrandingOut
+from app.services import documents
+from app.services.branding import branding
+from app.services.doclinks import read_link
+
+router = APIRouter(tags=["public"])
+
+
+async def _venue(slug: str) -> Tenant:
+    async with scoped_session(system=True) as session:
+        t = (await session.execute(select(Tenant).where(Tenant.slug == slug, Tenant.status == "active"))).scalar_one_or_none()
+    if t is None:
+        raise not_found("venue_not_found", "Venue not found.")
+    return t
+
+
+@router.get("/public/venues/{slug}", response_model=BrandingOut)
+async def venue_branding(slug: str):
+    return branding(await _venue(slug))
+
+
+@router.get("/public/venues/{slug}/logo")
+async def venue_logo(slug: str):
+    t = await _venue(slug)
+    data = get_storage().get(t.logo_key) if t.logo_key else None
+    if data is None:
+        raise not_found("no_logo", "This venue has no logo yet.")
+    return Response(content=data, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@router.get("/health", tags=["health"])
+async def health():
+    async with scoped_session(system=True) as session:
+        await session.execute(text("select 1"))
+    return {"status": "ok"}
+
+
+# ---------------------------------------------------------------- website enquiry form (Phase 4)
+
+
+@router.post("/public/venues/{slug}/enquiries", status_code=201)
+async def website_enquiry(slug: str, body: PublicEnquiryIn, request: Request):
+    """The venue website's 'Plan your event' form posts here. Lands in the admin Enquiries inbox."""
+    if body.website:  # honeypot filled: a bot. Pretend success.
+        return {"ok": True}
+    phone = normalize_phone(body.phone)
+    ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else ""))[:64]
+    t = await _venue(slug)
+    async with scoped_session(tenant_id=t.id) as session:
+        since = utcnow() - timedelta(hours=1)
+        same_phone = (await session.execute(select(func.count()).select_from(Enquiry).where(Enquiry.phone == phone, Enquiry.created_at > since))).scalar_one()
+        same_ip = (await session.execute(select(func.count()).select_from(Enquiry).where(Enquiry.source_ip == ip, Enquiry.created_at > since))).scalar_one() if ip else 0
+        if same_phone >= 3 or same_ip >= 10:
+            raise too_many("enquiry_limit", "We already have your enquiry. We will call you soon.")
+        session.add(
+            Enquiry(
+                tenant_id=t.id,
+                source="website",
+                name=body.name.strip(),
+                phone=phone,
+                email=body.email,
+                occasion=body.occasion,
+                event_date=body.event_date,
+                guests=body.guests,
+                space_pref=body.space_pref,
+                message=body.message,
+                source_ip=ip or None,
+                notes=[],
+            )
+        )
+    return {"ok": True, "message": f"Thank you! {t.name} will call you soon."}
+
+
+# ---------------------------------------------------------------- shared document links (Phase 4)
+
+
+@router.get("/public/docs/{token}.pdf")
+async def shared_document(token: str):
+    """PDF behind a WhatsApp link. Signed, venue-bound, 15 days."""
+    claims = read_link(token)
+    tid = uuid.UUID(claims["tid"])
+    async with scoped_session(tenant_id=tid) as session:
+        tenant = await session.get(Tenant, tid)
+        booking = await session.get(Booking, uuid.UUID(claims["bid"]))
+        if tenant is None or booking is None or tenant.status != "active":
+            raise not_found()
+        kind = claims["kind"]
+        if kind == "invoice":
+            data = await documents.invoice(session, tenant, booking)
+        elif kind == "receipt":
+            data = await documents.receipt(session, tenant, booking, uuid.UUID(claims["pid"]))
+        else:
+            data = await documents.confirmation(session, tenant, booking, with_money=bool(claims.get("m")))
+    return Response(
+        content=data,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{kind}-{booking.ref}.pdf"', "Cache-Control": "no-store", "X-Robots-Tag": "noindex"},
+    )

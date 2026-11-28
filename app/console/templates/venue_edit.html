@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field with context %}
+{% block title %}Edit {{ t.name }}{% endblock %}
+{% block top %}
+<div class="row"><a class="btn btn-sm" href="{{ base }}/venues/{{ t.id }}"><span class="ms">arrow_back</span>{{ t.name }}</a>
+  <h1 class="headline">Edit details</h1></div>
+{% endblock %}
+{% block content %}
+{% set x = v or {"name": t.name, "business_type": t.business_type, "tagline": t.tagline or "", "address": t.address or "", "phone": t.phone or "",
+                 "email": t.email or "", "website": t.website or "", "gstin": t.gstin or ""} %}
+<form method="post" action="{{ base }}/venues/{{ t.id }}/edit" class="card stack" style="gap:24px">{{ csrf_field() }}
+  {% if error %}<div class="alert" role="alert"><span class="ms">error</span>{{ error }}</div>{% endif %}
+  <div class="form-grid">
+    <div class="field full"><label for="name">Venue name</label><input id="name" name="name" type="text" value="{{ x.name }}" required minlength="2" maxlength="120"></div>
+    <div class="field full"><span class="lbl">Type</span>
+      <div class="segmented">{% for code, label in business_types %}<label><input type="radio" name="business_type" value="{{ code }}" {% if x.business_type == code %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div></div>
+    <div class="field full"><label for="tagline">Tagline</label><input id="tagline" name="tagline" type="text" value="{{ x.tagline }}" maxlength="160"></div>
+    <div class="field full"><label for="address">Address</label><input id="address" name="address" type="text" value="{{ x.address }}"></div>
+    <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" value="{{ x.phone }}"></div>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ x.email }}"></div>
+    <div class="field"><label for="website">Website</label><input id="website" name="website" type="url" value="{{ x.website }}"></div>
+    <div class="field"><label for="gstin">GSTIN</label><input id="gstin" name="gstin" type="text" value="{{ x.gstin }}" maxlength="15" style="text-transform:uppercase"></div>
+  </div>
+  <p class="label muted">Venue ID <span class="code-box">{{ t.slug }}</span> and code start <span class="code-box">{{ t.code_prefix }}-</span> cannot change, because links and worker codes use them.</p>
+  <div class="row"><a class="btn" href="{{ base }}/venues/{{ t.id }}">Cancel</a><button class="btn btn-primary" type="submit">Save details</button></div>
+</form>
+{% endblock %}

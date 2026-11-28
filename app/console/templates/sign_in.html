@@ -1,0 +1,22 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block card %}
+<h1 class="headline">Sign in</h1>
+{% if error %}<div class="alert" role="alert"><span class="ms">error</span>{{ error }}</div>{% endif %}
+<form method="post" action="{{ base }}/sign-in" class="stack-sm" style="gap:20px">
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="field">
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" value="{{ email }}" placeholder="name@loopax.online" autocomplete="username" required autofocus>
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <div class="pw">
+      <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+      <button type="button" class="btn-text" data-toggle-pw="password">Show</button>
+    </div>
+  </div>
+  <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+  <div style="text-align:center"><a class="label" href="{{ base }}/forgot">Forgot password?</a></div>
+</form>
+{% endblock %}

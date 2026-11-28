@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import venue_avatar, csrf_field, pavilion with context %}
+{% block title %}Home{% endblock %}
+{% block top %}<h1 class="headline">{{ greeting() }}, {{ admin.name.split()[0] }}</h1><p class="muted">{{ today_long() }}</p>{% endblock %}
+{% block top_action %}<a class="btn btn-primary" href="{{ base }}/venues/new"><span class="ms">add</span>Add venue</a>{% endblock %}
+{% block content %}
+<div class="stack">
+  {% if err == 'expired' %}<div class="alert gold"><span class="ms">schedule</span>That page was open too long, so nothing was saved. Please try again.</div>{% endif %}
+
+  <section class="grid-4" aria-label="Overview">
+    <article class="card stat">
+      <span class="label-lg muted">Active venues</span>
+      <div><div class="metric-lg">{{ d.active_venues | num }}</div>
+        <div class="label muted">{% if d.added_this_quarter %}+{{ d.added_this_quarter }} this quarter{% else %}None added this quarter{% endif %}</div></div>
+    </article>
+    <article class="card stat">
+      <span class="label-lg muted">Owners not signed in</span>
+      <div><div class="metric-lg">{{ d.owners_not_signed_in }}</div>
+        <div class="label muted">{% if d.oldest_invite_days is not none %}Oldest invite {{ d.oldest_invite_days }}d ago{% else %}Everyone is in{% endif %}</div></div>
+    </article>
+    <article class="card stat">
+      <span class="label-lg muted">Bookings this month</span>
+      <div><div class="metric-lg">{{ d.bookings_this_month | num }}</div>
+        <div class="label muted">{% if d.bookings_change_pct is not none %}{{ '+' if d.bookings_change_pct >= 0 else '' }}{{ d.bookings_change_pct }}% vs same days last month{% else %}All venues together{% endif %}</div></div>
+    </article>
+    <article class="card stat">
+      <span class="label-lg muted">Storage used</span>
+      <div><div class="metric-lg">{{ d.storage_used_pct }}%</div>
+        <div class="bar {{ 'full' if d.storage_used_pct >= 90 else 'warn' if d.storage_used_pct >= 75 else '' }}" style="margin:8px 0 6px"><span style="width:{{ d.storage_used_pct }}%"></span></div>
+        <div class="label muted">{{ d.storage_line }} on the server</div></div>
+    </article>
+  </section>
+
+  <section class="grid-2-1">
+    <article class="card">
+      <div class="card-head"><h2 class="title">Needs attention</h2></div>
+      {% if d.attention %}
+      <ul class="list" style="margin:0 -24px -24px">
+        {% for a in d.attention %}
+        <li class="list-row">
+          {{ venue_avatar(a.tenant, "sm") }}
+          <div class="grow"><div class="label-lg">{{ a.tenant.name }}</div><div class="label muted">{{ a.line }}</div></div>
+          {% if a.action == 'resend' %}
+          <form method="post" action="{{ base }}/venues/{{ a.tenant.id }}/invite">{{ csrf_field() }}<input type="hidden" name="back" value="{{ base }}/home">
+            <button class="btn-text" type="submit">Resend</button></form>
+          {% else %}<a class="btn-text" href="{{ base }}/venues/{{ a.tenant.id }}?tab=plan">Open</a>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty" style="padding:32px 0">{{ pavilion() }}<p class="body-lg muted">Nothing needs you right now.</p></div>
+      {% endif %}
+    </article>
+    <article class="card">
+      <div class="card-head"><h2 class="title">Recent activity</h2></div>
+      {% if d.activity %}
+      <ul class="timeline">
+        {% for e in d.activity %}
+        <li><div class="label-lg">{{ e.what }}{% if e.venue %} · {{ e.venue }}{% endif %}</div>
+          <div class="label faint">{{ e.who }} · {{ e.when | ago }}</div></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">No activity yet.</p>{% endif %}
+    </article>
+  </section>
+</div>
+{% endblock %}

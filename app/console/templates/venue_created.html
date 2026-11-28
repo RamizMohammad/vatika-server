@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ t.name }} is live{% endblock %}
+{% block top %}<h1 class="headline">Add venue</h1><p class="muted">Done</p>{% endblock %}
+{% block content %}
+<div class="card success" style="max-width:640px;margin:0 auto">
+  <div class="tick-ring"><span class="ms">check</span></div>
+  <h2 class="headline">{{ t.name }} is live</h2>
+  <div class="stack-sm" style="gap:8px;align-items:center">
+    <div class="row" style="gap:8px"><span class="muted">Venue ID:</span><span class="code-box">{{ t.slug }}</span></div>
+    <div class="row" style="gap:8px"><span class="muted">Codes start with</span><span class="code-box">{{ t.code_prefix }}-</span></div>
+    <span class="pill waiting">Waiting for owner to sign in</span>
+  </div>
+  {% if emailed %}<p class="label muted">Invite emailed to {{ owner.email }}.</p>{% endif %}
+  <div class="bubble" style="text-align:left">{{ invite.message }}</div>
+  <div class="row" style="flex-wrap:wrap;justify-content:center">
+    <a class="btn" href="{{ base }}/venues/{{ t.id }}"><span class="ms">domain</span>Open venue</a>
+    <button type="button" class="btn" data-copy="{{ invite.message }}"><span class="ms">content_copy</span><span data-label>Copy invite</span></button>
+    {% if send_whatsapp and invite.whatsapp_url %}
+    <a class="btn btn-primary" href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener"><span class="ms">chat</span>Send on WhatsApp</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

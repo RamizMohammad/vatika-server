@@ -1,0 +1,22 @@
+{% extends "auth_base.html" %}
+{% block title %}Enter code{% endblock %}
+{% block card %}
+<div class="stack-sm" style="gap:8px">
+  <h1 class="headline">Check your email</h1>
+  <p class="muted body-lg">We sent a 6-digit code to <b class="num">{{ where }}</b>. It works for 5 minutes.</p>
+</div>
+{% if error %}<div class="alert" role="alert"><span class="ms">error</span>{{ error }}</div>{% endif %}
+<form method="post" action="{{ base }}/sign-in/code" class="stack-sm" style="gap:20px">
+  <div class="field">
+    <label for="code">Code</label>
+    <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"
+           placeholder="6 digits" required autofocus class="num" style="letter-spacing:6px;font-size:22px">
+  </div>
+  <label class="check"><input type="checkbox" name="remember" checked> Trust this browser for 90 days</label>
+  <button class="btn btn-primary btn-block" type="submit">Continue</button>
+</form>
+<form method="post" action="{{ base }}/sign-in/code/resend" style="text-align:center">
+  <button class="btn-text" type="submit">Send a new code</button>
+  <a class="label" href="{{ base }}/sign-in" style="margin-left:12px">Use another account</a>
+</form>
+{% endblock %}

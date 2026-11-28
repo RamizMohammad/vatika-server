@@ -1,0 +1,8 @@
+{% extends "auth_base.html" %}
+{% block title %}Forgot password{% endblock %}
+{% block card %}
+<h1 class="headline">Forgot password?</h1>
+<p class="body-lg muted">Ask another Loopax team member to open <b>Settings → Team</b> and choose <b>Reset password</b> next to your name. You will get a new one-time password and choose your own after signing in.</p>
+<div class="alert gold"><span class="ms">info</span><span>If you are the only team member, reset it on the server with<br><span class="code-box" style="display:inline-block;margin-top:8px">python -m app.cli create-superadmin --email you@loopax.online --name "Your name"</span></span></div>
+<a class="btn btn-block" href="{{ base }}/sign-in"><span class="ms">arrow_back</span>Back to sign in</a>
+{% endblock %}

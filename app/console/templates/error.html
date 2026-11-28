@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>{% include "_head.html" %}<title>Something went wrong · EventFlow Console</title></head>
+<body>
+<main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
+  <div class="card empty" style="max-width:480px;width:100%">
+    <div class="tick-ring" style="border-color:#E7B5AE;color:var(--stuck)"><span class="ms">error</span></div>
+    <h1 class="headline">Something went wrong</h1>
+    <p class="body-lg muted">{{ message or 'Please try again.' }}</p>
+    <div class="row">
+      <a class="btn" href="javascript:history.back()"><span class="ms">arrow_back</span>Go back</a>
+      <a class="btn btn-primary" href="{{ base }}/home">Try again</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

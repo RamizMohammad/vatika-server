@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field with context %}
+{% block title %}Edit {{ p.name }}{% endblock %}
+{% block top %}<div class="row"><a class="btn btn-sm" href="{{ base }}/plans"><span class="ms">arrow_back</span>Plans</a><h1 class="headline">Edit {{ p.name }}</h1></div>{% endblock %}
+{% block content %}
+{% set x = v or {"name": p.name, "tagline": p.tagline or "", "price_month": (p.price_month | int), "max_workers": p.max_workers, "storage_gb": p.storage_gb,
+                 "max_spaces": p.max_spaces, "whatsapp_per_month": p.whatsapp_per_month, "is_featured": p.is_featured, "is_active": p.is_active} %}
+<form method="post" action="{{ base }}/plans/{{ p.code }}/edit" class="card stack" style="gap:24px;max-width:760px">{{ csrf_field() }}
+  {% if error %}<div class="alert" role="alert"><span class="ms">error</span>{{ error }}</div>{% endif %}
+  <div class="form-grid">
+    <div class="field"><label for="name">Plan name</label><input id="name" name="name" type="text" value="{{ x.name }}" required maxlength="60"></div>
+    <div class="field"><label for="price_month">Price per month (₹)</label><input id="price_month" name="price_month" type="text" inputmode="decimal" class="num" value="{{ x.price_month }}" required></div>
+    <div class="field full"><label for="tagline">Short line</label><input id="tagline" name="tagline" type="text" value="{{ x.tagline }}" maxlength="160"></div>
+    {% for attr, label, unlimited, _ in limits %}
+    <div class="field"><label for="{{ attr }}">{{ label }}</label>
+      <input id="{{ attr }}" name="{{ attr }}" type="text" inputmode="numeric" class="num" value="{{ x[attr] if x[attr] is not none else '' }}" placeholder="Empty = unlimited"></div>
+    {% endfor %}
+  </div>
+  <div class="stack-sm" style="gap:4px">
+    <label class="switch"><span><span class="label-lg">Show as “Most venues”</span><br><span class="label muted">Only one plan can have the gold label.</span></span><input type="checkbox" name="is_featured" {% if x.is_featured %}checked{% endif %}></label>
+    <label class="switch"><span><span class="label-lg">Offer to new venues</span><br><span class="label muted">Venues already on it keep it.</span></span><input type="checkbox" name="is_active" {% if x.is_active %}checked{% endif %}></label>
+  </div>
+  <p class="label muted">Plan code <span class="code-box">{{ p.code }}</span> stays the same.</p>
+  <div class="row"><a class="btn" href="{{ base }}/plans">Cancel</a><button class="btn btn-primary" type="submit">Save plan</button></div>
+</form>
+{% endblock %}

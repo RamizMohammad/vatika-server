@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Plans{% endblock %}
+{% block top %}<h1 class="headline">Plans</h1><p class="muted">Monthly price and limits for each plan</p>{% endblock %}
+{% block content %}
+<div class="stack">
+  <div class="grid-3">
+    {% for p in plans %}
+    <article class="card plan-card {{ 'featured' if p.is_featured }}" {% if not p.is_active %}style="opacity:.6"{% endif %}>
+      <div class="row-between"><h2 class="headline">{{ p.name }}</h2>
+        {% if p.is_featured %}<span class="tag-gold">Most venues</span>{% elif not p.is_active %}<span class="pill todo">Off</span>{% endif %}</div>
+      <p class="muted">{{ p.tagline or '' }}</p>
+      <div><span class="metric-lg">{{ p.price_month | inr }}</span> <span class="muted">/ month</span></div>
+      <ul>{% for line in limit_lines(p) %}<li><span class="ms">check</span>{{ line }}</li>{% endfor %}</ul>
+      <a class="btn btn-block" href="{{ base }}/plans/{{ p.code }}/edit" style="margin-top:auto"><span class="ms">edit</span>Edit plan</a>
+    </article>
+    {% endfor %}
+  </div>
+  <article class="card flush">
+    <div class="card-head" style="padding:24px 24px 0"><h2 class="title">Venues on each plan</h2></div>
+    <ul class="list">
+      {% for p in plans %}<li class="list-row" style="min-height:64px"><div class="grow label-lg">{{ p.name }}</div>
+        <span class="label num muted">{{ counts.get(p.code, 0) }} venue{{ 's' if counts.get(p.code, 0) != 1 }}</span></li>{% endfor %}
+    </ul>
+  </article>
+  <p class="label muted">Limits are shown to the Loopax team and on the venue's Usage card. The apps do not block anyone when a limit is passed yet.</p>
+</div>
+{% endblock %}

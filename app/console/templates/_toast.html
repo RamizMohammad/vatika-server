@@ -1,0 +1,8 @@
+{% if flash %}
+<div class="toast {{ 'error' if flash.k == 'error' else '' }}" role="status">
+  <span class="ms">{{ 'error' if flash.k == 'error' else 'check_circle' }}</span>
+  <span>{{ flash.m }}</span>
+  {% if flash.l %}<a href="{{ flash.l }}" target="_blank" rel="noopener">{{ flash.lt or 'Open' }}</a>{% endif %}
+  <button type="button" data-dismiss aria-label="Close"><span class="ms">close</span></button>
+</div>
+{% endif %}

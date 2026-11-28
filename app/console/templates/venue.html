@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% from "_macros.html" import venue_avatar, owner_pill, status_pill, csrf_field, pavilion with context %}
+{% block title %}{{ t.name }}{% endblock %}
+{% block top %}
+<div class="row">
+  <a class="btn btn-sm" href="{{ base }}/venues"><span class="ms">arrow_back</span>Venues</a>
+  <span class="label-lg muted">/ {{ t.name }}</span>
+</div>
+{% endblock %}
+{% block content %}
+<div class="stack" style="gap:24px">
+  <section class="card flush">
+    <div class="cover" style="--brand: {{ t.brand_color }}"></div>
+    <div class="venue-head">
+      <div class="row" style="align-items:flex-start;gap:20px">
+        {{ venue_avatar(t, "lg") }}
+        <div class="stack-sm" style="gap:4px">
+          <div class="row" style="gap:12px;flex-wrap:wrap"><h1 class="headline">{{ t.name }}</h1>{{ status_pill(t.status) }}</div>
+          <p class="muted">{{ type_label }}{% if t.address %} · {{ t.address }}{% endif %}</p>
+        </div>
+      </div>
+      <div class="row">
+        <a class="btn" href="{{ base }}/venues/{{ t.id }}/edit"><span class="ms">edit</span>Edit details</a>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Venue sections">
+      {% for key, label in [("overview", "Overview"), ("brand", "Brand"), ("people", "People"), ("plan", "Plan"), ("activity", "Activity")] %}
+      <a href="{{ base }}/venues/{{ t.id }}?tab={{ key }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </section>
+
+  {% if tab == "overview" %}
+  <div class="grid-3">
+    <article class="card">
+      <h2 class="title" style="margin-bottom:16px">Owner</h2>
+      {% if owner %}
+      <div class="row" style="margin-bottom:16px"><div class="avatar">{{ owner.name | initials }}</div>
+        <div><div class="label-lg">{{ owner.display_name or owner.name }}</div><div class="label muted num">{{ owner.phone | phone }}</div>
+          {% if owner.email %}<div class="label muted">{{ owner.email }}</div>{% endif %}</div></div>
+      <p class="label muted" style="margin-bottom:16px">{% if owner.status == 'active' %}Signed in {{ owner.last_login_at | ago }}{% else %}Invite sent {{ owner.created_at | ago }}, not opened yet{% endif %}</p>
+      <form method="post" action="{{ base }}/venues/{{ t.id }}/invite">{{ csrf_field() }}
+        <button class="btn btn-block" type="submit"><span class="ms">send</span>{{ 'Send invite again' if owner.status != 'active' else 'Send app link again' }}</button></form>
+      {% else %}<p class="muted">No owner yet.</p>{% endif %}
+    </article>
+    <article class="card">
+      <h2 class="title" style="margin-bottom:16px">Usage</h2>
+      <div class="stack-sm" style="gap:18px">
+        <div><div class="row-between label"><span>Workers</span><span class="num muted">{{ usage.workers }}{% if usage.max_workers %} of {{ usage.max_workers }}{% else %} · no limit{% endif %}</span></div>
+          <div class="bar {{ 'full' if usage.workers_pct >= 100 else 'warn' if usage.workers_pct >= 80 else '' }}" style="margin-top:8px"><span style="width:{{ usage.workers_pct }}%"></span></div></div>
+        <div><div class="row-between label"><span>Photos and files</span><span class="num muted">{{ usage.storage_line }}</span></div>
+          <div class="bar {{ 'full' if usage.storage_pct >= 100 else 'warn' if usage.storage_pct >= 80 else '' }}" style="margin-top:8px"><span style="width:{{ usage.storage_pct }}%"></span></div></div>
+        <div><div class="row-between label"><span>Spaces</span><span class="num muted">{{ usage.spaces }}{% if usage.max_spaces %} of {{ usage.max_spaces }}{% else %} · no limit{% endif %}</span></div>
+          <div class="bar {{ 'full' if usage.spaces_pct > 100 else '' }}" style="margin-top:8px"><span style="width:{{ usage.spaces_pct }}%"></span></div></div>
+        <div class="row-between"><span class="label">Bookings this year</span><span class="metric-md">{{ usage.bookings_this_year | num }}</span></div>
+      </div>
+    </article>
+    <article class="card">
+      <h2 class="title" style="margin-bottom:8px">Spaces</h2>
+      {% if spaces %}
+      <ul class="list" style="margin:0 -24px 16px">
+        {% for s in spaces %}<li class="list-row" style="min-height:56px"><div class="grow label-lg">{{ s.name }}</div>
+          <span class="label muted num">{% if s.kind == 'rooms' %}{{ s.room_count }} rooms{% elif s.capacity %}{{ s.capacity | num }} guests{% else %}{{ s.kind | capitalize }}{% endif %}</span></li>{% endfor %}
+      </ul>
+      {% else %}<p class="muted" style="margin-bottom:16px">No spaces yet. The owner adds them in the app.</p>{% endif %}
+      <h3 class="label muted" style="margin-bottom:8px">Departments</h3>
+      <div class="chips">{% for d in departments %}<span class="chip">{{ d.name }}</span>{% else %}<span class="muted">None</span>{% endfor %}</div>
+    </article>
+  </div>
+
+  <article class="card danger-card">
+    <div class="row-between">
+      <div><h2 class="title">Venue access</h2>
+        <p class="muted">Opening venue data is recorded. {% if t.status == 'active' %}Pausing stops all sign-ins for this venue at once.{% else %}Paused {{ t.paused_at | ago }}. Nobody from this venue can sign in.{% endif %}</p></div>
+      {% if t.status == 'active' %}
+      <button type="button" class="btn btn-danger" data-open="pause-dialog"><span class="ms">pause_circle</span>Pause venue</button>
+      {% else %}
+      <form method="post" action="{{ base }}/venues/{{ t.id }}/resume">{{ csrf_field() }}<button class="btn btn-primary" type="submit"><span class="ms">play_circle</span>Make active again</button></form>
+      {% endif %}
+    </div>
+  </article>
+  <dialog class="confirm" id="pause-dialog">
+    <form method="post" action="{{ base }}/venues/{{ t.id }}/pause" class="stack-sm" style="gap:20px">{{ csrf_field() }}
+      <h2 class="title-serif">Pause {{ t.name }}?</h2>
+      <p class="body-lg muted">Their team will not be able to sign in, and everyone signed in now is signed out. You can make it active again any time.</p>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-close>Keep active</button>
+        <button type="submit" class="btn btn-danger-fill">Pause venue</button></div>
+    </form>
+  </dialog>
+
+  {% elif tab == "brand" %}
+  <form method="post" action="{{ base }}/venues/{{ t.id }}/brand" enctype="multipart/form-data" class="grid-2">{{ csrf_field() }}
+    <div class="card stack-sm" style="gap:24px">
+      <div class="field"><span class="lbl">Venue logo</span>
+        <div class="dropzone" data-logo tabindex="0" role="button" aria-label="Choose logo">
+          <div class="logo-box" data-logo-img>{% if logo_path(t) %}<img src="{{ logo_path(t) }}" alt="Logo">{% else %}{{ t.name | initials }}{% endif %}</div>
+          <div class="grow"><div class="label-lg">{{ 'Replace the logo' if t.logo_key else 'Add a logo' }}</div><div class="label faint" data-logo-name>PNG, JPG or WEBP · up to 8 MB</div></div>
+          <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="sr">
+        </div></div>
+      <div class="field" data-color="brand_color"><span class="lbl">Brand colour</span>
+        <div class="color-input"><input type="color" value="{{ t.brand_color | lower }}" aria-label="Pick brand colour">
+          <input class="input num" name="brand_color" type="text" value="{{ t.brand_color }}" pattern="#[0-9A-Fa-f]{6}" maxlength="7" required style="max-width:160px" aria-label="Brand colour hex">
+          <span data-readable class="pill {{ 'done' if readable.easy_to_read else 'stuck' }}">{{ 'Easy to read' if readable.easy_to_read else 'Hard to read' }}</span></div>
+        <div class="swatches">{% for s in swatches %}<button type="button" data-v="{{ s }}" style="background:{{ s }}" aria-label="{{ s }}" aria-pressed="false"></button>{% endfor %}</div></div>
+      <div class="field" data-color="highlight_color"><span class="lbl">Accent</span>
+        <div class="color-input"><input type="color" value="{{ (t.highlight_color or '#B8925A') | lower }}" aria-label="Pick accent colour">
+          <input class="input num" name="highlight_color" type="text" value="{{ t.highlight_color or '' }}" pattern="#[0-9A-Fa-f]{6}" maxlength="7" style="max-width:160px" aria-label="Accent hex"></div></div>
+      <button class="btn btn-primary btn-block" type="submit">Save brand</button>
+      <p class="label muted">Phones pick up the new look the next time the app opens.</p>
+    </div>
+    <div class="card">
+      <h2 class="title" style="margin-bottom:16px">Preview</h2>
+      <div class="stage" data-preview>
+        <div class="phone"><div class="scr">
+          <div class="hero"><div class="row" style="gap:6px"><div class="mini-logo" data-logo-img>{% if logo_path(t) %}<img src="{{ logo_path(t) }}" alt="">{% else %}{{ t.name | initials }}{% endif %}</div><span class="t">{{ t.name }}</span></div>
+            <div class="acc"></div><div style="font:500 10px/12px var(--body);opacity:.85">Received</div><div class="n num">₹18,50,000</div></div>
+          <div class="blk"><b>Today</b><br>Mehendi · Lawn</div><div class="blk"><b>Hisaab</b><br>To receive ₹4,20,000</div>
+          <div class="cta">Add booking</div></div></div>
+      </div>
+    </div>
+  </form>
+
+  {% elif tab == "people" %}
+  <div class="grid-2-1">
+    <article class="card flush">
+      <div class="card-head" style="padding:24px 24px 0"><h2 class="title">Admin team</h2><span class="label muted">Owner, managers and accountants</span></div>
+      <ul class="list">
+        {% for u in users %}
+        <li class="list-row"><div class="avatar sm">{{ u.name | initials }}</div>
+          <div class="grow"><div class="label-lg">{{ u.display_name or u.name }}</div><div class="label muted num">{{ u.role | capitalize }} · {{ u.phone | phone }}</div></div>
+          <span class="label faint">{% if u.last_login_at %}Last in {{ u.last_login_at | ago }}{% endif %}</span>{{ status_pill(u.status) }}</li>
+        {% else %}<li class="list-row muted">Nobody yet.</li>{% endfor %}
+      </ul>
+    </article>
+    <article class="card">
+      <h2 class="title" style="margin-bottom:16px">Workers</h2>
+      <dl class="kv" style="grid-template-columns:1fr auto">
+        <dt>Full-time</dt><dd class="metric-md">{{ workers.full_time }}</dd>
+        <dt>One-time</dt><dd class="metric-md">{{ workers.one_time }}</dd>
+        <dt>Signed in at least once</dt><dd class="metric-md">{{ workers.signed_in }}</dd>
+        <dt>Turned off</dt><dd class="metric-md">{{ workers.off }}</dd>
+      </dl>
+      <hr class="divider"><p class="label muted">Workers are added by the venue in the Admin app. Names and photos stay with the venue.</p>
+    </article>
+  </div>
+
+  {% elif tab == "plan" %}
+  <form method="post" action="{{ base }}/venues/{{ t.id }}/plan" class="card stack" style="gap:24px">{{ csrf_field() }}
+    <div class="row-between"><h2 class="title">Plan</h2>
+      <span class="label muted">{% if t.trial_ends_at %}Trial ends {{ t.trial_ends_at | date }}{% else %}Paid plan, no trial{% endif %}</span></div>
+    <div class="plan-pick">
+      {% for p in plans %}
+      <label><input type="radio" name="plan" value="{{ p.code }}" {% if t.plan == p.code %}checked{% endif %} required>
+        <span class="ms tick">check_circle</span><span class="title-serif">{{ p.name }}</span><span class="label muted">{{ p.tagline or '' }}</span>
+        <span><span class="metric-md">{{ p.price_month | inr }}</span> <span class="label muted">/ month</span></span></label>
+      {% endfor %}
+    </div>
+    {% if plan and plan.code not in plans | map(attribute='code') | list %}<div class="alert gold"><span class="ms">info</span>Current plan “{{ plan.name }}” is turned off for new venues.</div>{% endif %}
+    <div class="grid-2" style="align-items:end">
+      <label class="switch"><span class="label-lg">On free trial</span><input type="checkbox" name="trial" {% if t.trial_ends_at %}checked{% endif %}></label>
+      <div class="field"><label for="trial_ends">Trial ends on</label><input id="trial_ends" name="trial_ends" type="date" value="{{ trial_date }}"></div>
+    </div>
+    <div><button class="btn btn-primary" type="submit">Save plan</button></div>
+  </form>
+
+  {% elif tab == "activity" %}
+  <article class="card">
+    <div class="card-head"><h2 class="title">Activity</h2><span class="label muted">Last 60 things recorded for this venue</span></div>
+    {% if activity %}
+    <ul class="timeline">
+      {% for e in activity %}<li><div class="label-lg">{{ e.what }}</div><div class="label faint">{{ e.who }} · {{ e.when | datetime }}</div></li>{% endfor %}
+    </ul>
+    {% else %}<div class="empty">{{ pavilion() }}<p class="muted">Nothing recorded yet.</p></div>{% endif %}
+  </article>
+  {% endif %}
+</div>
+{% endblock %}

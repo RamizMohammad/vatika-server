@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field with context %}
+{% block title %}Add venue{% endblock %}
+{% block top %}
+<div class="row">
+  <a class="btn btn-sm" href="{{ base }}/venues"><span class="ms">arrow_back</span>Venues</a>
+  <div><h1 class="headline">Add venue</h1><p class="muted" data-step-label>Step {{ step }} of 4</p></div>
+</div>
+{% endblock %}
+{% block content %}
+<form id="wizard" method="post" action="{{ base }}/venues/new" enctype="multipart/form-data" data-step="{{ step }}"
+      data-check="{{ base }}/venues/check-id" class="stack" novalidate>
+  {{ csrf_field() }}
+  <nav class="stepper" aria-label="Steps">
+    {% for label in ["Details", "Brand", "Owner", "Review"] %}
+      <div class="s"><span class="dot">{{ loop.index }}</span>{{ label }}</div>{% if not loop.last %}<div class="line"></div>{% endif %}
+    {% endfor %}
+  </nav>
+  {% if error %}<div class="alert" role="alert"><span class="ms">error</span><span>{{ error }}<br><span class="label">If you had chosen a logo, please choose it again.</span></span></div>{% endif %}
+
+  {# ------------------------------------------------ S05 step 1: details #}
+  <section class="step stack" data-n="1">
+    <div class="card">
+      <h2 class="title" style="margin-bottom:20px">Venue details</h2>
+      <div class="form-grid">
+        <div class="field full"><label for="name">Venue name</label>
+          <input id="name" name="name" type="text" value="{{ v.name }}" placeholder="Vrindavan Vatika" minlength="2" maxlength="120" required></div>
+        <div class="field full"><span class="lbl">Type</span>
+          <div class="segmented" role="radiogroup">
+            {% for code, label in business_types %}
+            <label><input type="radio" name="business_type" value="{{ code }}" {% if v.business_type == code %}checked{% endif %}><span>{{ label }}</span></label>
+            {% endfor %}
+          </div></div>
+        <div class="field full"><label for="tagline">Tagline</label>
+          <input id="tagline" name="tagline" type="text" value="{{ v.tagline }}" maxlength="160" placeholder="Banquet hall and lawn for every celebration"></div>
+        <div class="field full"><label for="address">Address</label>
+          <input id="address" name="address" type="text" value="{{ v.address }}" placeholder="Islampur Road, Nalanda, Bihar"></div>
+        <div class="field"><label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" value="{{ v.phone }}" placeholder="+91 98350 41280"></div>
+        <div class="field"><label for="email">Email</label>
+          <input id="email" name="email" type="email" value="{{ v.email }}" placeholder="hello@venue.in"></div>
+        <div class="field"><label for="website">Website</label>
+          <input id="website" name="website" type="url" value="{{ v.website }}" placeholder="https://www.venue.in"></div>
+        <div class="field"><label for="gstin">GSTIN (optional)</label>
+          <input id="gstin" name="gstin" type="text" value="{{ v.gstin }}" maxlength="15" pattern="[0-9A-Za-z]{15}" placeholder="15 letters and numbers" style="text-transform:uppercase"></div>
+        <div class="field full"><label for="slug">Venue ID</label>
+          <input id="slug" name="slug" type="text" value="{{ v.slug }}" pattern="[a-z0-9-]{3,60}" placeholder="vrindavan-vatika">
+          <span class="hint" id="slug-note">Made from the name. Used in links and the website enquiry form.</span></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2 class="title">Spaces</h2><button type="button" class="btn btn-sm" id="add-space"><span class="ms">add</span>Add space</button></div>
+        <p class="label muted" style="margin-bottom:16px">Halls and lawns are booked by time. Guest rooms are counted by number.</p>
+        <div id="spaces">
+          {% for s in v.spaces %}
+          <div class="space-row">
+            <input class="input" name="space_name" type="text" value="{{ s.name }}" placeholder="Name" aria-label="Space name">
+            <select class="input" name="space_kind" aria-label="Kind">{% for code, label in space_kinds %}<option value="{{ code }}" {% if s.kind == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            <input class="input num" name="space_size" type="text" inputmode="numeric" pattern="[0-9,]*" value="{{ s.size }}" aria-label="Guests or rooms">
+            <button type="button" class="icon-btn" data-remove aria-label="Remove space"><span class="ms">close</span></button>
+          </div>
+          {% endfor %}
+        </div>
+        <template id="space-tpl">
+          <div class="space-row">
+            <input class="input" name="space_name" type="text" placeholder="Name" aria-label="Space name">
+            <select class="input" name="space_kind" aria-label="Kind">{% for code, label in space_kinds %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select>
+            <input class="input num" name="space_size" type="text" inputmode="numeric" pattern="[0-9,]*" aria-label="Guests or rooms">
+            <button type="button" class="icon-btn" data-remove aria-label="Remove space"><span class="ms">close</span></button>
+          </div>
+        </template>
+      </div>
+      <div class="card">
+        <h2 class="title" style="margin-bottom:8px">Departments</h2>
+        <p class="label muted" style="margin-bottom:16px">Teams the venue gives work to. The owner can change these later.</p>
+        <div class="chips" id="depts" style="margin-bottom:16px">
+          {% for d in v.departments %}<span class="chip"><input type="hidden" name="dept" value="{{ d }}"><span>{{ d }}</span><button type="button" aria-label="Remove {{ d }}"><span class="ms">close</span></button></span>{% endfor %}
+        </div>
+        <div class="row"><input class="input" id="dept-new" type="text" placeholder="New department" aria-label="New department">
+          <button type="button" class="btn" id="dept-add"><span class="ms">add</span>Add</button></div>
+      </div>
+    </div>
+  </section>
+
+  {# ------------------------------------------------ S06 step 2: brand #}
+  <section class="step" data-n="2">
+    <div class="grid-2">
+      <div class="card stack-sm" style="gap:24px">
+        <div class="field"><span class="lbl">Venue logo</span>
+          <div class="dropzone" data-logo tabindex="0" role="button" aria-label="Choose logo">
+            <div class="logo-box" data-logo-img data-venue-initials>VV</div>
+            <div class="grow"><div class="label-lg">Drop the logo here, or choose a file</div><div class="label faint" data-logo-name>PNG, JPG or WEBP · up to 8 MB · square looks best</div></div>
+            <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="sr">
+          </div></div>
+
+        <div class="field" data-color="brand_color"><span class="lbl">Brand colour</span>
+          <div class="color-input"><input type="color" value="{{ v.brand_color | lower }}" aria-label="Pick brand colour">
+            <input class="input num" name="brand_color" type="text" value="{{ v.brand_color }}" pattern="#[0-9A-Fa-f]{6}" maxlength="7" required aria-label="Brand colour hex" style="max-width:160px">
+            <span data-readable class="pill done">Easy to read</span></div>
+          <div class="swatches">{% for s in swatches %}<button type="button" data-v="{{ s }}" style="background:{{ s }}" aria-label="{{ s }}" aria-pressed="false"></button>{% endfor %}</div>
+          <span class="hint">Used for the main button, active tab and the hero card in all three apps.</span></div>
+
+        <div class="field" data-color="highlight_color"><span class="lbl">Accent</span>
+          <div class="color-input"><input type="color" value="{{ (v.highlight_color or '#B8925A') | lower }}" aria-label="Pick accent colour">
+            <input class="input num" name="highlight_color" type="text" value="{{ v.highlight_color }}" pattern="#[0-9A-Fa-f]{6}" maxlength="7" aria-label="Accent hex" style="max-width:160px"></div>
+          <span class="hint">Thin lines and highlights. Antique gold suits most venues.</span></div>
+      </div>
+
+      <div class="card">
+        <h2 class="title" style="margin-bottom:16px">Live app preview</h2>
+        <div class="stage" data-preview>
+          {% for who, label, n in [("Admin", "Received", "₹18,50,000"), ("Worker", "My work today", "6 tasks"), ("Family", "Your celebration", "Sangeet · 22 Feb")] %}
+          <div><div class="phone"><div class="scr">
+            <div class="hero"><div class="row" style="gap:6px"><div class="mini-logo" data-logo-img data-venue-initials>VV</div><span class="t" data-venue-name>Vrindavan Vatika</span></div>
+              <div class="acc"></div><div style="font:500 10px/12px var(--body);opacity:.85">{{ label }}</div><div class="n num">{{ n }}</div></div>
+            <div class="blk"><b>{{ 'Today' if who != 'Family' else 'Progress' }}</b><br>{{ 'Mehendi · Lawn' if who == 'Admin' else 'Mandap lights' if who == 'Worker' else 'Decor 80% ready' }}</div>
+            <div class="blk"><b>{{ 'Hisaab' if who == 'Admin' else 'Next' if who == 'Worker' else 'Photos' }}</b><br>{{ 'To receive ₹4,20,000' if who == 'Admin' else 'Stage flowers' if who == 'Worker' else '24 new' }}</div>
+            <div class="cta">{{ 'Add booking' if who == 'Admin' else 'Start task' if who == 'Worker' else 'See timeline' }}</div>
+          </div></div><div class="phone-label">{{ who }}</div></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ------------------------------------------------ S07 step 3: owner and plan #}
+  <section class="step stack" data-n="3">
+    <div class="card">
+      <h2 class="title" style="margin-bottom:20px">Owner account</h2>
+      <div class="form-grid">
+        <div class="field full"><label for="owner_name">Owner name</label>
+          <input id="owner_name" name="owner_name" type="text" value="{{ v.owner_name }}" placeholder="Anil Kumar" minlength="2" maxlength="120" required></div>
+        <div class="field"><label for="owner_phone">Mobile</label>
+          <input id="owner_phone" name="owner_phone" type="tel" value="{{ v.owner_phone }}" placeholder="+91 98350 41280" required>
+          <span class="hint">The owner signs in with this number.</span></div>
+        <div class="field"><label for="owner_email">Email</label>
+          <input id="owner_email" name="owner_email" type="email" value="{{ v.owner_email }}" placeholder="owner@venue.in">
+          <span class="hint">Optional. Lets the owner sign in by email too.</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2 class="title">Choose plan</h2>
+        <label class="switch" style="min-height:0;gap:12px"><span class="label-lg">Free {{ trial_days }}-day trial</span><input type="checkbox" name="trial" {% if v.trial %}checked{% endif %}></label></div>
+      <div class="plan-pick">
+        {% for p in plans %}
+        <label><input type="radio" name="plan" value="{{ p.code }}" data-label="{{ p.name }} · {{ p.price_month | inr }}/mo" {% if v.plan == p.code %}checked{% endif %} required>
+          <span class="ms tick">check_circle</span>
+          <span class="title-serif">{{ p.name }}</span>
+          <span class="label muted">{{ p.tagline or '' }}</span>
+          <span><span class="metric-md">{{ p.price_month | inr }}</span> <span class="label muted">/ month</span></span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="title" style="margin-bottom:16px">Invite message preview</h2>
+        <div class="wa-stage"><div class="bubble"><span id="invite-preview" data-template="{{ invite_template }}"></span><small>now ✓✓</small></div></div>
+      </div>
+      <div class="card">
+        <h2 class="title" style="margin-bottom:12px">Send invite via</h2>
+        <label class="check"><input type="checkbox" name="send_whatsapp" {% if v.send_whatsapp %}checked{% endif %}> Send on WhatsApp <span class="faint label">(opens your WhatsApp with the message ready)</span></label>
+        <label class="check"><input type="checkbox" name="send_email" {% if v.send_email %}checked{% endif %}> Send by email <span class="faint label">(if the owner has an email)</span></label>
+      </div>
+    </div>
+  </section>
+
+  {# ------------------------------------------------ S08 step 4: review #}
+  <section class="step stack" data-n="4">
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-head"><h2 class="title">Details</h2><button type="button" class="btn-text" data-goto="1">Edit</button></div>
+        <dl class="stack-sm" style="gap:12px;margin:0">
+          <div><dt class="label muted">Venue name</dt><dd class="label-lg" style="margin:0" data-review="name"></dd></div>
+          <div><dt class="label muted">Type</dt><dd style="margin:0" data-review="type"></dd></div>
+          <div><dt class="label muted">Address</dt><dd style="margin:0" data-review="address"></dd></div>
+          <div><dt class="label muted">Contact</dt><dd style="margin:0" data-review="contact"></dd></div>
+          <div><dt class="label muted">Venue ID</dt><dd style="margin:0" class="num" data-review="slug"></dd></div>
+          <div><dt class="label muted">Spaces</dt><dd style="margin:0" data-review="spaces"></dd></div>
+          <div><dt class="label muted">Departments</dt><dd style="margin:0" data-review="depts"></dd></div>
+        </dl>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 class="title">Brand</h2><button type="button" class="btn-text" data-goto="2">Edit</button></div>
+        <div class="row" style="margin-bottom:16px"><div class="logo-box" data-logo-img data-venue-initials style="width:64px;height:64px">VV</div>
+          <div class="stack-sm" style="gap:6px">
+            <div class="row" style="gap:8px"><span class="swatch" data-preview style="background:var(--brand)"></span><span class="num" data-review="brand"></span></div>
+            <div class="row" style="gap:8px"><span class="swatch" data-preview style="background:var(--accent-c)"></span><span class="num" data-review="accent"></span></div></div></div>
+        <div data-preview style="display:flex;justify-content:center"><div class="phone" style="width:130px"><div class="scr" style="height:200px">
+          <div class="hero"><div class="row" style="gap:6px"><div class="mini-logo" data-logo-img data-venue-initials>VV</div><span class="t" data-venue-name></span></div><div class="acc"></div><div class="n num">₹18,50,000</div></div>
+          <div class="cta">Add booking</div></div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 class="title">Owner</h2><button type="button" class="btn-text" data-goto="3">Edit</button></div>
+        <dl class="stack-sm" style="gap:12px;margin:0">
+          <div><dt class="label muted">Owner name</dt><dd class="label-lg" style="margin:0" data-review="owner"></dd></div>
+          <div><dt class="label muted">Phone and email</dt><dd style="margin:0" data-review="owner_contact"></dd></div>
+          <div><dt class="label muted">Plan</dt><dd style="margin:0" data-review="plan"></dd></div>
+          <div><dt class="label muted">Invite</dt><dd style="margin:0" data-review="sends"></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-bar"><div class="wrap">
+    <div class="row">
+      <a class="btn" href="{{ base }}/venues">Cancel</a>
+      <button type="button" class="btn" data-back><span class="ms">arrow_back</span>Back</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn btn-primary" data-next><span data-label>Next</span><span class="ms">arrow_forward</span></button>
+      <button type="submit" class="btn btn-primary"><span data-label>Create venue and send invite</span></button>
+    </div>
+  </div></div>
+</form>
+<script>
+  /* Show only the right footer buttons for the open step. */
+  (function () {
+    var f = document.getElementById("wizard");
+    var next = f.querySelector("[data-next]"), back = f.querySelector("[data-back]"), submit = f.querySelector("[type=submit]");
+    var names = ["Next: Brand", "Next: Owner", "Next: Review"];
+    new MutationObserver(sync).observe(f, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    function sync() {
+      var steps = f.querySelectorAll(".step"), n = 1;
+      steps.forEach(function (s, i) { if (!s.hidden) n = i + 1; });
+      back.style.display = n === 1 ? "none" : "";
+      next.style.display = n === steps.length ? "none" : "";
+      submit.style.display = n === steps.length ? "" : "none";
+      if (n < steps.length) next.querySelector("[data-label]").textContent = names[n - 1];
+    }
+    sync();
+  })();
+</script>
+{% endblock %}
