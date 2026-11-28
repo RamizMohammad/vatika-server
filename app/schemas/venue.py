@@ -170,6 +170,7 @@ class WorkerOut(ORM):
     has_pin: bool = False
     is_expired: bool = False
     last_login_at: datetime | None
+    device_name: str | None = None  # filled on GET /admin/workers/{id} only (A50 'Signed in on')
 
 
 class WorkerCreated(BaseModel):
