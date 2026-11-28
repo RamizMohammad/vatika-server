@@ -11,7 +11,7 @@ from app.api.deps import Ctx, admin_ctx
 from app.core.errors import bad_request
 from app.core.permissions import Perm
 from app.models import Booking, BookingEvent, EventSpace, RoomBlock, Space
-from app.schemas.bookings import AvailabilityOut, CheckOut, DayOut, RoomNightOut, SlotOut
+from app.schemas.bookings import AvailabilityOut, CheckOut, DayOut, RoomNightBooking, RoomNightOut, SlotOut
 from app.services.scheduling import find_clashes, holds_dates, load_spaces, to_instants
 
 router = APIRouter(prefix="/admin/availability", tags=["admin: calendar"])
@@ -62,21 +62,28 @@ async def calendar(
             day += timedelta(days=1)
 
     room_spaces = (await ctx.session.execute(select(Space).where(Space.kind == "rooms", Space.is_active))).scalars().all()
-    blocks = (
+    block_rows = (
         await ctx.session.execute(
-            select(RoomBlock)
+            select(RoomBlock, Booking)
             .join(Booking, Booking.id == RoomBlock.booking_id)
             .where(RoomBlock.check_in <= end, RoomBlock.check_out > start, holds_dates())
         )
-    ).scalars().all()
+    ).all()
+    blocks = [rb for rb, _ in block_rows]
+    owner = {rb.id: b for rb, b in block_rows}
 
     days = []
     for day, slots in slots_by_day.items():
         rooms = []
         for sp in room_spaces:
-            booked = sum(b.rooms for b in blocks if b.space_id == sp.id and b.check_in <= day < b.check_out)
+            tonight = [rb for rb in blocks if rb.space_id == sp.id and rb.check_in <= day < rb.check_out]
+            booked = sum(rb.rooms for rb in tonight)
             total = sp.room_count or 0
-            rooms.append(RoomNightOut(space_id=sp.id, total=total, booked=booked, free=max(0, total - booked)))
+            who = [
+                RoomNightBooking(booking_id=owner[rb.id].id, title=owner[rb.id].title, customer_name=owner[rb.id].customer_name, rooms=rb.rooms)
+                for rb in tonight
+            ]
+            rooms.append(RoomNightOut(space_id=sp.id, total=total, booked=booked, free=max(0, total - booked), bookings=who))
         days.append(DayOut(date=day, slots=slots, rooms=rooms))
     return AvailabilityOut(start=start, end=end, days=days)
 

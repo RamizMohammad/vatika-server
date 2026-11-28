@@ -3,7 +3,7 @@
 import uuid
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, File, Response, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm.attributes import flag_modified
@@ -11,6 +11,8 @@ from sqlalchemy.orm.attributes import flag_modified
 from app.api.deps import Ctx, admin_ctx
 from app.core.errors import bad_request, conflict, not_found
 from app.core.permissions import EDITABLE_ROLES, OWNER_ONLY, Perm, role_permissions
+from app.core.security import utcnow
+from app.core.storage import clean_photo, get_storage
 from app.models import Department, Space
 from app.schemas.platform import BrandingOut
 from app.schemas.venue import (
@@ -38,6 +40,7 @@ class AdminMeOut(BaseModel):
     phone: str | None
     email: str | None
     setup_complete: bool
+    has_photo: bool = False
     permissions: list[str]
     venue: BrandingOut
 
@@ -54,12 +57,32 @@ async def me(ctx: Ctx = Depends(admin_ctx(allow_setup=True))):
         phone=u.phone,
         email=u.email,
         setup_complete=ctx.scope == "full",
+        has_photo=bool(u.photo_key),
         permissions=sorted(p.value for p in ctx.perms),
         venue=branding(ctx.tenant),
     )
 
 
 # ---------------------------------------------------------------- departments
+
+
+@router.put("/me/photo", response_model=AdminMeOut)
+async def upload_my_photo(file: UploadFile = File(...), ctx: Ctx = Depends(admin_ctx(allow_setup=True))):
+    """A04 'Add photo'. Re-encoded as JPEG without location data."""
+    u = ctx.user
+    jpeg = clean_photo(await file.read())
+    u.photo_key = get_storage().put(f"tenants/{ctx.tenant_id}/users/{u.id}/photo.jpg", jpeg)
+    u.updated_at = utcnow()
+    audit.record(ctx.session, actor_type="admin", actor_id=u.id, action="admin.photo", tenant_id=ctx.tenant_id)
+    return await me(ctx)
+
+
+@router.get("/me/photo")
+async def my_photo(ctx: Ctx = Depends(admin_ctx(allow_setup=True))):
+    data = get_storage().get(ctx.user.photo_key) if ctx.user.photo_key else None
+    if data is None:
+        raise not_found("no_photo", "No photo yet.")
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
 
 
 @router.get("/departments", response_model=list[DepartmentOut])

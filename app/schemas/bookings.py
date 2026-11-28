@@ -164,11 +164,19 @@ class SlotOut(BaseModel):
     hold_until: datetime | None
 
 
+class RoomNightBooking(BaseModel):
+    booking_id: uuid.UUID
+    title: str
+    customer_name: str
+    rooms: int
+
+
 class RoomNightOut(BaseModel):
     space_id: uuid.UUID
     total: int
     booked: int
     free: int
+    bookings: list[RoomNightBooking] = Field(default_factory=list)
 
 
 class DayOut(BaseModel):

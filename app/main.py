@@ -12,6 +12,7 @@ from app.api.routes import (
     admin_billing,
     admin_bookings,
     admin_enquiries,
+    admin_home,
     admin_me,
     admin_staff,
     admin_workers,
@@ -88,6 +89,7 @@ def create_app() -> FastAPI:
         admin_billing.router,
         admin_availability.router,
         admin_enquiries.router,
+        admin_home.router,
         worker_me.router,
         client_me.router,
     ):
