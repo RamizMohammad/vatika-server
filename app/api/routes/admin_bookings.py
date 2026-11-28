@@ -25,6 +25,7 @@ from app.schemas.venue import (
     ShareOut,
 )
 from app.services import audit, messages
+from app.services.admin_cards import BookingCardOut, booking_cards
 from app.services.booking_view import booking_detail
 from app.services.codes import client_code_expiry, new_client_code
 from app.services.scheduling import (
@@ -78,6 +79,19 @@ async def list_bookings(
     if status:
         q = q.where(Booking.status == status)
     return (await ctx.session.execute(q)).scalars().all()
+
+
+@router.get("/cards", response_model=list[BookingCardOut])
+async def booking_cards_list(
+    ctx: Ctx = Depends(admin_ctx(Perm.bookings_view)),
+    status: str | None = Query(default=None, pattern="^(tentative|confirmed|completed|cancelled)$"),
+):
+    """A11 Bookings list: one card per booking with events, rooms and (for money users) the balance."""
+    q = select(Booking).order_by(Booking.start_date)
+    if status:
+        q = q.where(Booking.status == status)
+    bookings = list((await ctx.session.execute(q)).scalars().all())
+    return await booking_cards(ctx.session, bookings, with_money=Perm.money_view in ctx.perms)
 
 
 @router.post("", response_model=BookingDetailOut, status_code=201)

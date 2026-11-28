@@ -1,7 +1,8 @@
 """Worker mode: profile, live photo (screen 78) and PIN (screen 80)."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from pydantic import BaseModel
@@ -11,6 +12,7 @@ from app.api.routes.auth_worker import next_step
 from app.core.errors import bad_request, not_found
 from app.core.security import hash_secret, utcnow
 from app.core.storage import clean_photo, get_storage
+from app.models import Booking
 from app.schemas.auth import PinIn
 from app.schemas.platform import BrandingOut
 from app.services import audit
@@ -33,10 +35,17 @@ class WorkerMeOut(BaseModel):
     has_pin: bool
     next_step: str
     venue: BrandingOut
+    # One-time workers (W05 welcome): the event they are hired for, and their pay
+    booking_title: str | None = None
+    booking_start: date | None = None
+    booking_end: date | None = None
+    pay_amount: Decimal | None = None
+    pay_unit: str | None = None
 
 
-def _me(ctx: Ctx) -> WorkerMeOut:
+async def _me(ctx: Ctx) -> WorkerMeOut:
     w = ctx.worker
+    booking = await ctx.session.get(Booking, w.booking_id) if w.booking_id else None
     return WorkerMeOut(
         id=w.id,
         code=w.code,
@@ -51,12 +60,17 @@ def _me(ctx: Ctx) -> WorkerMeOut:
         has_pin=bool(w.pin_hash),
         next_step=next_step(w),
         venue=branding(ctx.tenant),
+        booking_title=booking.title if booking else None,
+        booking_start=booking.start_date if booking else None,
+        booking_end=booking.end_date if booking else None,
+        pay_amount=w.pay_amount,
+        pay_unit=w.pay_unit,
     )
 
 
 @router.get("/me", response_model=WorkerMeOut)
 async def me(ctx: Ctx = Depends(worker_ctx)):
-    return _me(ctx)
+    return await _me(ctx)
 
 
 @router.put("/me/photo", response_model=WorkerMeOut)
@@ -72,7 +86,7 @@ async def register_photo(
     w.photo_key = get_storage().put(f"tenants/{ctx.tenant_id}/workers/{w.id}/photo.jpg", jpeg)
     w.photo_consent_at = utcnow()
     audit.record(ctx.session, actor_type="worker", actor_id=w.id, action="worker.photo", tenant_id=ctx.tenant_id)
-    return _me(ctx)
+    return await _me(ctx)
 
 
 @router.get("/me/photo")
@@ -90,4 +104,4 @@ async def set_pin(body: PinIn, ctx: Ctx = Depends(worker_ctx)):
         raise bad_request("pin_too_easy", "This PIN is too easy. Choose another.")
     ctx.worker.pin_hash = hash_secret(body.pin)
     ctx.worker.pin_failed_count = 0
-    return _me(ctx)
+    return await _me(ctx)
