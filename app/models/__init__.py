@@ -10,6 +10,7 @@ from app.models.bookings import (
     RoomBlock,
 )
 from app.models.hisaab import MoneyEntry, Vendor, VendorBill
+from app.models.tasks import EventCrew, ScheduleItem, Task, TaskLink, TaskList, TaskPhoto, TaskUpdate
 from app.models.platform import ConsoleSession, ConsoleTrustedBrowser, Plan, PlatformSetting
 from app.models.tables import (
     AuditLog,
@@ -56,4 +57,11 @@ __all__ = [
     "MoneyEntry",
     "Vendor",
     "VendorBill",
+    "EventCrew",
+    "ScheduleItem",
+    "Task",
+    "TaskLink",
+    "TaskList",
+    "TaskPhoto",
+    "TaskUpdate",
 ]
