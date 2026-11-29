@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="BrandButton">
+        <!-- main = venue colour fill (the one main action); outline = white with brand text; text = brand text only -->
+        <attr name="efRole" format="enum">
+            <enum name="main" value="0" />
+            <enum name="outline" value="1" />
+            <enum name="text" value="2" />
+        </attr>
+    </declare-styleable>
+
+    <declare-styleable name="StatusPillView">
+        <attr name="efStatus" format="enum">
+            <enum name="done" value="0" />
+            <enum name="doing" value="1" />
+            <enum name="waiting" value="2" />
+            <enum name="stuck" value="3" />
+            <enum name="todo" value="4" />
+        </attr>
+    </declare-styleable>
+
+    <declare-styleable name="MoneyTextView">
+        <attr name="efMoney" format="enum">
+            <enum name="plain" value="0" />
+            <enum name="received" value="1" />
+            <enum name="paid_out" value="2" />
+            <enum name="to_receive" value="3" />
+            <enum name="to_pay" value="4" />
+        </attr>
+        <attr name="efAmount" format="string" />
+        <attr name="efCompact" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="LabelHindiView">
+        <!-- A string resource: the English (or current language) text, with its Hindi text underneath -->
+        <attr name="efLabel" format="reference" />
+        <attr name="efLabelAppearance" format="reference" />
+        <attr name="android:gravity" />
+    </declare-styleable>
+</resources>

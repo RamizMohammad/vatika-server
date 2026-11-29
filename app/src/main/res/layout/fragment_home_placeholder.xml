@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Temporary home after sign-in (Phase 3). Phases 4, 8 and 9 replace it with A07-A09, W06 and C02. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ef_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/ef_screen_padding">
+
+        <in.loopax.ramiz.eventflow.ui.widget.BrandHeroCard
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_md">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/logo"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@color/white"
+                    android:importantForAccessibility="no"
+                    android:padding="2dp"
+                    android:scaleType="centerCrop"
+                    android:tag="keep"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.EventFlow.Pill" />
+
+                <TextView
+                    android:id="@+id/venue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ef_space_md"
+                    android:textAppearance="@style/TextAppearance.EventFlow.Headline" />
+
+                <TextView
+                    android:id="@+id/who"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ef_space_xs"
+                    android:tag="secondary"
+                    android:textAppearance="@style/TextAppearance.EventFlow.BodyLarge" />
+            </LinearLayout>
+        </in.loopax.ramiz.eventflow.ui.widget.BrandHeroCard>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_xl"
+            android:text="@string/home_signed_in"
+            android:textAppearance="@style/TextAppearance.EventFlow.Title" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_xs"
+            android:text="@string/home_next_phase"
+            android:textAppearance="@style/TextAppearance.EventFlow.Body.Secondary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/language"
+            style="@style/Widget.EventFlow.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_xl"
+            android:text="@string/change_language"
+            app:icon="@drawable/ic_translate" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/gallery"
+            style="@style/Widget.EventFlow.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_sm"
+            android:text="Design check (debug)"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sign_out"
+            style="@style/Widget.EventFlow.Button.Danger"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_sm"
+            android:text="@string/sign_out"
+            app:icon="@drawable/ic_logout" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

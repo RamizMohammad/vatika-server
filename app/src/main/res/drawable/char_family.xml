@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Family (client app) character: drawable-nodpi/couple_family.png. gen.py leaves this file alone. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/couple_family"
+    android:filter="true" />

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A05 Keep it safe (step 2 of 2): fingerprint/face or a 4-digit PIN -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ef_background"
+    android:fillViewport="true">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:id="@+id/choose"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/ef_screen_padding">
+
+            <TextView
+                android:id="@+id/step"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ef_space_sm"
+                android:max="2"
+                android:progress="2"
+                app:trackColor="@color/ef_hairline"
+                app:trackCornerRadius="2dp"
+                app:trackThickness="3dp" />
+
+            <FrameLayout
+                android:id="@+id/icon_ring"
+                android:layout_width="112dp"
+                android:layout_height="112dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/ef_space_section_lg"
+                android:background="@drawable/ring_gold"
+                android:padding="8dp">
+
+                <FrameLayout
+                    android:id="@+id/icon_circle"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_tint_circle">
+
+                    <ImageView
+                        android:id="@+id/lock_icon"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_fingerprint" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ef_space_xl"
+                android:gravity="center"
+                android:text="@string/lock_title"
+                android:textAppearance="@style/TextAppearance.EventFlow.Headline" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ef_space_sm"
+                android:gravity="center"
+                android:text="@string/lock_line"
+                android:textAppearance="@style/TextAppearance.EventFlow.BodyLarge"
+                android:textColor="@color/ef_ink_2" />
+
+            <include
+                android:id="@+id/opt_biometric"
+                layout="@layout/item_choice_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ef_space_xl" />
+
+            <include
+                android:id="@+id/opt_pin"
+                layout="@layout/item_choice_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ef_space_md" />
+
+            <TextView
+                android:id="@+id/error"
+                style="@style/EventFlow.ErrorBanner" />
+
+            <in.loopax.ramiz.eventflow.ui.widget.BrandButton
+                android:id="@+id/turn_on"
+                style="@style/EventFlow.MainButton"
+                android:text="@string/turn_on_lock" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/not_now"
+                style="@style/EventFlow.LinkButton"
+                android:text="@string/not_now"
+                android:textColor="@color/ef_ink_2" />
+        </LinearLayout>
+
+        <!-- Make the PIN -->
+        <LinearLayout
+            android:id="@+id/pin_box"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="@dimen/ef_screen_padding"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/pin_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ef_space_section_lg"
+                android:gravity="center"
+                android:text="@string/make_pin"
+                android:textAppearance="@style/TextAppearance.EventFlow.Headline" />
+
+            <TextView
+                android:id="@+id/pin_line"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ef_space_sm"
+                android:gravity="center"
+                android:minHeight="24dp"
+                android:text="@string/make_pin_line"
+                android:textAppearance="@style/TextAppearance.EventFlow.Body.Secondary" />
+
+            <in.loopax.ramiz.eventflow.ui.widget.PinPadView
+                android:id="@+id/pad"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ef_space_section_lg" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pin_back"
+                style="@style/EventFlow.LinkButton"
+                android:layout_marginTop="@dimen/ef_space_lg"
+                android:text="@string/action_back" />
+        </LinearLayout>
+
+        <!-- All set -->
+        <LinearLayout
+            android:id="@+id/done"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:minHeight="520dp"
+            android:orientation="vertical"
+            android:padding="@dimen/ef_screen_padding"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:background="@drawable/ring_gold">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_check"
+                    app:tint="@color/ef_accent" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/done_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ef_space_xl"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.EventFlow.Headline" />
+
+            <in.loopax.ramiz.eventflow.ui.widget.BrandButton
+                android:id="@+id/go_home"
+                style="@style/EventFlow.MainButton"
+                android:layout_marginTop="@dimen/ef_space_section_lg"
+                android:text="@string/go_home" />
+        </LinearLayout>
+    </FrameLayout>
+</androidx.core.widget.NestedScrollView>

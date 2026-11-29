@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4-pt spacing scale, radii and tap targets from the design system. -->
+<resources>
+    <dimen name="ef_space_xs">4dp</dimen>
+    <dimen name="ef_space_sm">8dp</dimen>
+    <dimen name="ef_space_md">16dp</dimen>
+    <dimen name="ef_space_lg">20dp</dimen>
+    <dimen name="ef_space_xl">24dp</dimen>
+    <dimen name="ef_space_section">28dp</dimen>
+    <dimen name="ef_space_section_lg">32dp</dimen>
+
+    <!-- Screen side padding (20-24dp) -->
+    <dimen name="ef_screen_padding">20dp</dimen>
+
+    <dimen name="ef_radius_sm">8dp</dimen>
+    <dimen name="ef_radius_md">12dp</dimen>
+    <dimen name="ef_radius_button">16dp</dimen>
+    <dimen name="ef_radius_card">20dp</dimen>
+    <dimen name="ef_radius_sheet">28dp</dimen>
+
+    <!-- Tap targets: 56dp everywhere, 64dp in the worker app -->
+    <dimen name="ef_tap">56dp</dimen>
+    <dimen name="ef_tap_worker">64dp</dimen>
+    <dimen name="ef_icon">24dp</dimen>
+    <dimen name="ef_icon_worker">32dp</dimen>
+
+    <dimen name="ef_hairline">1dp</dimen>
+    <dimen name="ef_card_elevation">2dp</dimen>
+    <dimen name="ef_sheet_elevation">8dp</dimen>
+    <dimen name="ef_pill_dot">8dp</dimen>
+    <dimen name="ef_avatar">48dp</dimen>
+    <dimen name="ef_avatar_sm">40dp</dimen>
+</resources>

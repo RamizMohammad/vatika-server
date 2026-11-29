@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared: a top bar, a StateView around a scrolling list of rows, optional main action. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ef_background"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/bar"
+        layout="@layout/view_top_bar" />
+
+    <include
+        android:id="@+id/tab_bar"
+        layout="@layout/view_admin_top_bar"
+        android:visibility="gone" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <in.loopax.ramiz.eventflow.ui.widget.StateView
+            android:id="@+id/state"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="480dp">
+
+            <LinearLayout
+                android:id="@+id/content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/ef_screen_padding" />
+        </in.loopax.ramiz.eventflow.ui.widget.StateView>
+    </androidx.core.widget.NestedScrollView>
+
+    <include
+        android:id="@+id/bottom"
+        layout="@layout/view_bottom_action"
+        android:visibility="gone" />
+</LinearLayout>

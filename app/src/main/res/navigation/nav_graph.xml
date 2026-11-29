@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- All screens. Moves between them use AuthSession.go (clears the back stack) or AuthSession.push. -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/splash">
+
+    <!-- ===== entry -->
+    <fragment android:id="@+id/splash" android:name="in.loopax.ramiz.eventflow.feature.entry.SplashFragment" android:label="E01 Splash" />
+    <fragment android:id="@+id/language" android:name="in.loopax.ramiz.eventflow.feature.entry.LanguageFragment" android:label="E02 Choose language" />
+    <fragment android:id="@+id/welcome" android:name="in.loopax.ramiz.eventflow.feature.entry.WelcomeFragment" android:label="E03 Welcome" />
+
+    <!-- ===== shared code step -->
+    <fragment android:id="@+id/otp" android:name="in.loopax.ramiz.eventflow.feature.auth.OtpFragment" android:label="A02 Enter code" />
+
+    <!-- ===== admin -->
+    <fragment android:id="@+id/adminSignIn" android:name="in.loopax.ramiz.eventflow.feature.auth.AdminSignInFragment" android:label="A01 Sign in" />
+    <fragment android:id="@+id/adminPassword" android:name="in.loopax.ramiz.eventflow.feature.auth.AdminPasswordFragment" android:label="A03 Sign in with password" />
+    <fragment android:id="@+id/adminProfile" android:name="in.loopax.ramiz.eventflow.feature.auth.AdminProfileFragment" android:label="A04 Set up your profile" />
+    <fragment android:id="@+id/appLock" android:name="in.loopax.ramiz.eventflow.feature.auth.AppLockFragment" android:label="A05 Keep it safe" />
+    <fragment android:id="@+id/unlock" android:name="in.loopax.ramiz.eventflow.feature.auth.UnlockFragment" android:label="A06 Unlock">
+        <argument android:name="resume" app:argType="boolean" android:defaultValue="false" />
+    </fragment>
+
+    <!-- ===== worker -->
+    <fragment android:id="@+id/workerSignIn" android:name="in.loopax.ramiz.eventflow.feature.auth.WorkerSignInFragment" android:label="W01 Sign in with code">
+        <argument android:name="message" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+    </fragment>
+    <fragment android:id="@+id/workerPin" android:name="in.loopax.ramiz.eventflow.feature.auth.WorkerPinFragment" android:label="W02 Quick sign-in with PIN" />
+    <fragment android:id="@+id/workerPhoto" android:name="in.loopax.ramiz.eventflow.feature.auth.WorkerPhotoFragment" android:label="W03 Your photo" />
+    <fragment android:id="@+id/workerSetPin" android:name="in.loopax.ramiz.eventflow.feature.auth.WorkerSetPinFragment" android:label="W04 Make a PIN" />
+    <fragment android:id="@+id/oneTimeWelcome" android:name="in.loopax.ramiz.eventflow.feature.auth.OneTimeWelcomeFragment" android:label="W05 Welcome (one-time)" />
+
+    <!-- ===== client -->
+    <fragment android:id="@+id/clientSignIn" android:name="in.loopax.ramiz.eventflow.feature.auth.ClientSignInFragment" android:label="C01 Welcome and sign in" />
+
+    <!-- ===== business admin (Phase 4) -->
+    <fragment android:id="@+id/adminHome" android:name="in.loopax.ramiz.eventflow.feature.admin.home.AdminHomeFragment" android:label="A07-A09 Home" />
+    <fragment android:id="@+id/notifications" android:name="in.loopax.ramiz.eventflow.feature.admin.updates.NotificationsFragment" android:label="A10 Updates" />
+    <fragment android:id="@+id/bookings" android:name="in.loopax.ramiz.eventflow.feature.admin.bookings.BookingsFragment" android:label="A11-A12 Bookings and calendar" />
+    <fragment android:id="@+id/dayView" android:name="in.loopax.ramiz.eventflow.feature.admin.bookings.DayViewFragment" android:label="A13 One day" />
+    <fragment android:id="@+id/rooms" android:name="in.loopax.ramiz.eventflow.feature.admin.bookings.RoomsFragment" android:label="A14 Guest rooms" />
+    <fragment android:id="@+id/newBookingCustomer" android:name="in.loopax.ramiz.eventflow.feature.admin.newbooking.NewBookingCustomerFragment" android:label="A15 New booking: customer" />
+    <fragment android:id="@+id/newBookingEvents" android:name="in.loopax.ramiz.eventflow.feature.admin.newbooking.NewBookingEventsFragment" android:label="A16 New booking: events" />
+    <fragment android:id="@+id/newBookingRooms" android:name="in.loopax.ramiz.eventflow.feature.admin.newbooking.NewBookingRoomsFragment" android:label="A17 New booking: rooms" />
+    <fragment android:id="@+id/newBookingReview" android:name="in.loopax.ramiz.eventflow.feature.admin.newbooking.NewBookingReviewFragment" android:label="A18 New booking: review" />
+    <fragment android:id="@+id/newBookingDone" android:name="in.loopax.ramiz.eventflow.feature.admin.newbooking.NewBookingDoneFragment" android:label="A18 Booking saved" />
+    <fragment android:id="@+id/bookingDetail" android:name="in.loopax.ramiz.eventflow.feature.admin.detail.BookingDetailFragment" android:label="A19-A20 Booking details" />
+    <fragment android:id="@+id/bill" android:name="in.loopax.ramiz.eventflow.feature.admin.bill.BillFragment" android:label="A21-A22 Bill" />
+    <fragment android:id="@+id/payment" android:name="in.loopax.ramiz.eventflow.feature.admin.bill.PaymentFragment" android:label="A23-A24 Money received" />
+    <fragment android:id="@+id/documents" android:name="in.loopax.ramiz.eventflow.feature.admin.bill.DocumentsFragment" android:label="A25 Documents" />
+    <fragment android:id="@+id/familyAccess" android:name="in.loopax.ramiz.eventflow.feature.admin.detail.FamilyAccessFragment" android:label="A26 Family app" />
+    <fragment android:id="@+id/enquiries" android:name="in.loopax.ramiz.eventflow.feature.admin.enquiries.EnquiriesFragment" android:label="A36 Enquiries" />
+    <fragment android:id="@+id/enquiryDetail" android:name="in.loopax.ramiz.eventflow.feature.admin.enquiries.EnquiryDetailFragment" android:label="A37 Enquiry" />
+    <fragment android:id="@+id/addEnquiry" android:name="in.loopax.ramiz.eventflow.feature.admin.enquiries.AddEnquiryFragment" android:label="A38 Add enquiry" />
+    <fragment android:id="@+id/eventsTab" android:name="in.loopax.ramiz.eventflow.feature.admin.events.EventsFragment" android:label="A27 Events" />
+
+    <!-- ===== events and tasks (Phase 7) -->
+    <fragment android:id="@+id/event" android:name="in.loopax.ramiz.eventflow.feature.admin.events.EventFragment" android:label="A28-A31 Event" />
+    <fragment android:id="@+id/taskEdit" android:name="in.loopax.ramiz.eventflow.feature.admin.events.TaskEditFragment" android:label="A32 New task" />
+    <fragment android:id="@+id/task" android:name="in.loopax.ramiz.eventflow.feature.admin.events.TaskFragment" android:label="A33 Task details" />
+    <fragment android:id="@+id/taskOrder" android:name="in.loopax.ramiz.eventflow.feature.admin.events.TaskOrderFragment" android:label="A34 Task order" />
+    <fragment android:id="@+id/taskLists" android:name="in.loopax.ramiz.eventflow.feature.admin.events.TaskListsFragment" android:label="A35 Task lists" />
+    <fragment android:id="@+id/taskListEdit" android:name="in.loopax.ramiz.eventflow.feature.admin.events.TaskListEditFragment" android:label="A35 Edit task list" />
+    <fragment android:id="@+id/taskList" android:name="in.loopax.ramiz.eventflow.feature.admin.events.TasksFragment" android:label="Tasks of one person" />
+    <fragment android:id="@+id/busy" android:name="in.loopax.ramiz.eventflow.feature.admin.events.BusyFragment" android:label="A52 Who is busy" />
+    <fragment android:id="@+id/taskRules" android:name="in.loopax.ramiz.eventflow.feature.admin.events.TaskRulesFragment" android:label="A62 Task rules" />
+    <fragment android:id="@+id/hisaabTab" android:name="in.loopax.ramiz.eventflow.feature.admin.hisaab.HisaabFragment" android:label="A39 Hisaab" />
+    <fragment android:id="@+id/addEntry" android:name="in.loopax.ramiz.eventflow.feature.admin.hisaab.AddEntryFragment" android:label="A40 Add entry" />
+    <fragment android:id="@+id/dues" android:name="in.loopax.ramiz.eventflow.feature.admin.hisaab.DuesFragment" android:label="A41 To receive" />
+    <fragment android:id="@+id/vendors" android:name="in.loopax.ramiz.eventflow.feature.admin.hisaab.VendorsFragment" android:label="A42 Vendors" />
+    <fragment android:id="@+id/vendorAccount" android:name="in.loopax.ramiz.eventflow.feature.admin.hisaab.VendorAccountFragment" android:label="A43 Vendor account" />
+    <fragment android:id="@+id/payVendor" android:name="in.loopax.ramiz.eventflow.feature.admin.hisaab.PayVendorFragment" android:label="A44 Pay vendor" />
+    <fragment android:id="@+id/staffPay" android:name="in.loopax.ramiz.eventflow.feature.admin.hisaab.StaffPayFragment" android:label="A45 Staff pay" />
+    <fragment android:id="@+id/reports" android:name="in.loopax.ramiz.eventflow.feature.admin.hisaab.ReportsFragment" android:label="A46 Reports" />
+    <fragment android:id="@+id/report" android:name="in.loopax.ramiz.eventflow.feature.admin.hisaab.ReportFragment" android:label="A46 Report preview" />
+    <fragment android:id="@+id/more" android:name="in.loopax.ramiz.eventflow.feature.admin.more.MoreFragment" android:label="A53 More" />
+
+    <!-- ===== people and venue settings (Phase 5) -->
+    <fragment android:id="@+id/people" android:name="in.loopax.ramiz.eventflow.feature.admin.people.PeopleFragment" android:label="A47 People" />
+    <fragment android:id="@+id/addWorker" android:name="in.loopax.ramiz.eventflow.feature.admin.people.AddWorkerFragment" android:label="A48 Add worker" />
+    <fragment android:id="@+id/workerCode" android:name="in.loopax.ramiz.eventflow.feature.admin.people.WorkerCodeFragment" android:label="A49 Worker code ready" />
+    <fragment android:id="@+id/workerProfile" android:name="in.loopax.ramiz.eventflow.feature.admin.people.WorkerProfileFragment" android:label="A50 Worker profile" />
+    <fragment android:id="@+id/inviteStaff" android:name="in.loopax.ramiz.eventflow.feature.admin.people.InviteStaffFragment" android:label="A51 Invite manager or accountant" />
+    <fragment android:id="@+id/staffDetail" android:name="in.loopax.ramiz.eventflow.feature.admin.people.StaffFragment" android:label="Manager or accountant" />
+    <fragment android:id="@+id/venueProfile" android:name="in.loopax.ramiz.eventflow.feature.admin.settings.VenueProfileFragment" android:label="A54 Venue profile" />
+    <fragment android:id="@+id/spaces" android:name="in.loopax.ramiz.eventflow.feature.admin.settings.SpacesFragment" android:label="A55 Spaces" />
+    <fragment android:id="@+id/departments" android:name="in.loopax.ramiz.eventflow.feature.admin.settings.DepartmentsFragment" android:label="A56 Departments" />
+    <fragment android:id="@+id/department" android:name="in.loopax.ramiz.eventflow.feature.admin.settings.DepartmentFragment" android:label="A57 Department" />
+    <fragment android:id="@+id/bookingRules" android:name="in.loopax.ramiz.eventflow.feature.admin.settings.BookingRulesFragment" android:label="A60 Booking rules" />
+    <fragment android:id="@+id/billSettings" android:name="in.loopax.ramiz.eventflow.feature.admin.settings.BillSettingsFragment" android:label="A61 Bill and invoice" />
+    <fragment android:id="@+id/permissions" android:name="in.loopax.ramiz.eventflow.feature.admin.settings.PermissionsFragment" android:label="A63 Who can do what" />
+    <fragment android:id="@+id/me" android:name="in.loopax.ramiz.eventflow.feature.admin.settings.MeFragment" android:label="A64 My profile" />
+
+    <!-- ===== after sign-in (placeholder until Phases 8, 9) -->
+    <!-- ===== worker app (Phase 8) -->
+    <fragment android:id="@+id/workerHome" android:name="in.loopax.ramiz.eventflow.feature.worker.WorkerHomeFragment" android:label="W06 Home" />
+    <fragment android:id="@+id/myWork" android:name="in.loopax.ramiz.eventflow.feature.worker.MyWorkFragment" android:label="W07 My work" />
+    <fragment android:id="@+id/workerTask" android:name="in.loopax.ramiz.eventflow.feature.worker.WorkerTaskFragment" android:label="W08 Task" />
+    <fragment android:id="@+id/workerPhotos" android:name="in.loopax.ramiz.eventflow.feature.worker.WorkerPhotosFragment" android:label="W09 Add photos" />
+    <fragment android:id="@+id/workerDone" android:name="in.loopax.ramiz.eventflow.feature.worker.WorkerDoneFragment" android:label="W10 Task done" />
+    <fragment android:id="@+id/workerStuck" android:name="in.loopax.ramiz.eventflow.feature.worker.WorkerStuckFragment" android:label="W11 I am stuck" />
+    <fragment android:id="@+id/workerAlerts" android:name="in.loopax.ramiz.eventflow.feature.worker.WorkerAlertsFragment" android:label="W12 Alerts" />
+    <fragment android:id="@+id/workerMe" android:name="in.loopax.ramiz.eventflow.feature.worker.WorkerMeFragment" android:label="W13 Me" />
+
+    <!-- ===== family app, DG (Phase 9) -->
+    <fragment android:id="@+id/clientHome" android:name="in.loopax.ramiz.eventflow.feature.client.ClientHomeFragment" android:label="C02 Home" />
+    <fragment android:id="@+id/clientEvent" android:name="in.loopax.ramiz.eventflow.feature.client.ClientEventFragment" android:label="C03 Event" />
+    <fragment android:id="@+id/clientProgress" android:name="in.loopax.ramiz.eventflow.feature.client.ClientProgressFragment" android:label="C04 Progress" />
+    <fragment android:id="@+id/clientPhotos" android:name="in.loopax.ramiz.eventflow.feature.client.ClientPhotosFragment" android:label="C05 Photos" />
+    <fragment android:id="@+id/clientPayments" android:name="in.loopax.ramiz.eventflow.feature.client.ClientPaymentsFragment" android:label="C06 Payments" />
+    <fragment android:id="@+id/clientDays" android:name="in.loopax.ramiz.eventflow.feature.client.ClientDaysFragment" android:label="C07 Your days" />
+    <fragment android:id="@+id/clientUpdates" android:name="in.loopax.ramiz.eventflow.feature.client.ClientUpdatesFragment" android:label="C08 Updates" />
+    <fragment android:id="@+id/clientMe" android:name="in.loopax.ramiz.eventflow.feature.client.ClientMeFragment" android:label="C09 Me" />
+    <fragment android:id="@+id/dgLog" android:name="in.loopax.ramiz.eventflow.feature.admin.updates.DgLogFragment" android:label="A58 DG and diesel" />
+    <fragment android:id="@+id/dgEntry" android:name="in.loopax.ramiz.eventflow.feature.admin.updates.DgEntryFragment" android:label="A59 Add DG entry" />
+
+    <fragment android:id="@+id/home" android:name="in.loopax.ramiz.eventflow.feature.home.HomePlaceholderFragment" android:label="Home" />
+
+    <!-- ===== developer -->
+    <fragment android:id="@+id/gallery" android:name="in.loopax.ramiz.eventflow.ui.dev.GalleryFragment" android:label="Component gallery" />
+</navigation>

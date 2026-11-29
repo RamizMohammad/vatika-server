@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W01 Worker sign-in and C01 Family sign-in: a code from WhatsApp + the phone number. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ef_background">
+
+    <ImageView
+        android:id="@+id/hero"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/hero_stage" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:background="@drawable/scrim_bottom" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Hero text (C01 shows the venue here when it is known) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="236dp"
+                android:gravity="bottom"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/ef_screen_padding"
+                android:paddingEnd="@dimen/ef_screen_padding"
+                android:paddingBottom="@dimen/ef_space_section">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/hero_logo"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_marginBottom="@dimen/ef_space_sm"
+                    android:background="@color/white"
+                    android:importantForAccessibility="no"
+                    android:padding="2dp"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.EventFlow.Pill" />
+
+                <TextView
+                    android:id="@+id/hero_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/brand_wordmark"
+                    android:textAppearance="@style/TextAppearance.EventFlow.Headline"
+                    android:textColor="@color/white" />
+
+                <TextView
+                    android:id="@+id/hero_line"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.EventFlow.Body"
+                    android:textColor="#E6FFFFFF"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_sheet"
+                android:orientation="vertical"
+                android:padding="@dimen/ef_space_xl">
+
+                <TextView
+                    android:id="@+id/title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.EventFlow.Headline"
+                    android:textSize="26sp" />
+
+                <TextView
+                    android:id="@+id/title_hi"
+                    style="@style/EventFlow.HindiLine"
+                    android:textSize="16sp" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/code_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ef_space_xl"
+                    android:hint="@string/field_code">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/code"
+                        style="@style/EventFlow.CodeField"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="64dp" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/phone_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ef_space_lg"
+                    android:hint="@string/field_mobile"
+                    app:prefixText="+91 ">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/phone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:autofillHints="phoneNational"
+                        android:imeOptions="actionDone"
+                        android:inputType="phone"
+                        android:maxLength="14"
+                        android:minHeight="64dp"
+                        android:textSize="19sp" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:id="@+id/error"
+                    style="@style/EventFlow.ErrorBanner" />
+
+                <in.loopax.ramiz.eventflow.ui.widget.BrandButton
+                    android:id="@+id/send"
+                    style="@style/EventFlow.MainButton.Worker"
+                    android:text="@string/get_code" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <ImageButton
+        android:id="@+id/back"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_margin="@dimen/ef_space_sm"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/action_back"
+        android:src="@drawable/ic_arrow_back"
+        app:tint="@color/white" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/language"
+        style="@style/Widget.EventFlow.Button.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_margin="@dimen/ef_space_sm"
+        android:text="English · हिंदी"
+        android:textColor="@color/white"
+        app:icon="@drawable/ic_translate"
+        app:iconTint="@color/white" />
+</FrameLayout>

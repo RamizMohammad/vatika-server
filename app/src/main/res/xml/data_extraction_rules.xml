@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+. Sign-in and the phone's id never move to another phone (tokens are bound to this phone). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="ef_session.xml" />
+        <exclude domain="sharedpref" path="ef_device.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="ef_session.xml" />
+        <exclude domain="sharedpref" path="ef_device.xml" />
+    </device-transfer>
+</data-extraction-rules>

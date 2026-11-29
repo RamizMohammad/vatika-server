@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Quiet Luxury is a light design. The venue brand colour is applied at runtime (see VenueTheme). -->
+    <style name="Base.Theme.EventFlow" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/ef_primary</item>
+        <item name="colorOnPrimary">@color/ef_on_primary</item>
+        <item name="colorPrimaryContainer">@color/ef_primary_tint</item>
+        <item name="colorOnPrimaryContainer">@color/ef_primary</item>
+        <item name="colorSecondary">@color/ef_accent</item>
+        <item name="colorOnSecondary">@color/ef_on_primary</item>
+        <item name="colorSecondaryContainer">@color/ef_accent_tint</item>
+        <item name="colorTertiary">@color/ef_indigo</item>
+        <item name="colorError">@color/ef_status_stuck</item>
+        <item name="colorErrorContainer">@color/ef_status_stuck_bg</item>
+        <item name="android:colorBackground">@color/ef_background</item>
+        <item name="colorSurface">@color/ef_surface</item>
+        <item name="colorSurfaceContainer">@color/ef_surface</item>
+        <item name="colorSurfaceContainerLow">@color/ef_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/ef_surface</item>
+        <item name="colorSurfaceVariant">@color/ef_background</item>
+        <item name="colorOnSurface">@color/ef_ink</item>
+        <item name="colorOnSurfaceVariant">@color/ef_ink_2</item>
+        <item name="colorOnBackground">@color/ef_ink</item>
+        <item name="colorOutline">@color/ef_hairline</item>
+        <item name="colorOutlineVariant">@color/ef_hairline</item>
+        <item name="colorControlNormal">@color/ef_ink_2</item>
+        <item name="android:windowBackground">@color/ef_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+
+        <!-- Type -->
+        <item name="fontFamily">@font/poppins</item>
+        <item name="android:fontFamily">@font/poppins</item>
+        <item name="android:textAppearance">@style/TextAppearance.EventFlow.Body</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.EventFlow.Display</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.EventFlow.Headline</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.EventFlow.Title</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.EventFlow.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.EventFlow.Body</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.EventFlow.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.EventFlow.Label</item>
+
+        <!-- Shapes -->
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.EventFlow.Button</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.EventFlow.Card</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.EventFlow.Card</item>
+
+        <!-- Components -->
+        <item name="materialButtonStyle">@style/Widget.EventFlow.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.EventFlow.Button.Secondary</item>
+        <item name="borderlessButtonStyle">@style/Widget.EventFlow.Button.Text</item>
+        <item name="materialCardViewStyle">@style/Widget.EventFlow.Card</item>
+        <item name="textInputStyle">@style/Widget.EventFlow.TextInput</item>
+        <item name="chipStyle">@style/Widget.EventFlow.Chip</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.EventFlow.BottomSheet</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.EventFlow.Dialog</item>
+        <item name="snackbarStyle">@style/Widget.EventFlow.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.EventFlow.Snackbar.Text</item>
+        <item name="snackbarButtonStyle">@style/Widget.EventFlow.Snackbar.Action</item>
+        <item name="bottomNavigationStyle">@style/Widget.EventFlow.BottomNav</item>
+        <item name="materialSwitchStyle">@style/Widget.EventFlow.Switch</item>
+        <item name="circularProgressIndicatorStyle">@style/Widget.EventFlow.Progress</item>
+    </style>
+
+    <style name="Theme.EventFlow" parent="Base.Theme.EventFlow" />
+
+    <!-- Bottom sheets: 28dp top corners over a soft scrim -->
+    <style name="ThemeOverlay.EventFlow.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.EventFlow.BottomSheet</item>
+        <item name="android:backgroundDimAmount">0.32</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="enableEdgeToEdge">true</item>
+    </style>
+
+    <style name="ThemeOverlay.EventFlow.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.EventFlow.Sheet</item>
+        <item name="android:backgroundDimAmount">0.32</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Widget.EventFlow.Dialog.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Widget.EventFlow.Dialog.Body</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.EventFlow.Button.Text</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.EventFlow.Button.Text</item>
+    </style>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Very soft gold radial glow on ivory (E01 splash). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="@color/ef_background" /></item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:gradientRadius="260dp" android:startColor="#33C8A46A" android:endColor="#00C8A46A" android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

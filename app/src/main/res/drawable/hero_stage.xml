@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Venue stage photo (source in tools/assets/source/). Swap drawable-nodpi/photo_stage.webp for the venue's own photo. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/photo_stage"
+    android:filter="true" />

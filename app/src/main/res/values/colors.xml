@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EventFlow Quiet Luxury colours (stitch_eventflow_design_system/eventflow_design_system.md). -->
+<resources>
+    <!-- Ground and surfaces -->
+    <color name="ef_background">#FAF7F2</color>
+    <color name="ef_surface">#FFFFFF</color>
+    <color name="ef_hairline">#ECE6DC</color>
+    <color name="ef_scrim">#521C1B1F</color>
+
+    <!-- Text -->
+    <color name="ef_ink">#1C1B1F</color>
+    <color name="ef_ink_2">#5E5A66</color>
+    <color name="ef_ink_3">#8E8A96</color>
+    <color name="ef_on_primary">#FFFFFF</color>
+
+    <!-- Default venue brand (replaced at runtime by each venue's colour) -->
+    <color name="ef_primary">#7A1631</color>
+    <color name="ef_primary_tint">#FFECED</color>
+    <color name="ef_accent">#B8925A</color>
+    <color name="ef_accent_tint">#FFEEDB</color>
+
+    <!-- EventFlow's own brand: entry screens only -->
+    <color name="ef_indigo">#2B2A5E</color>
+    <color name="ef_gold">#C8A46A</color>
+    <!-- Worker app main buttons -->
+    <color name="ef_worker_saffron">#C8641E</color>
+
+    <!-- Status pills: text/dot colour and background -->
+    <color name="ef_status_done">#2F8F5B</color>
+    <color name="ef_status_done_bg">#E8F4EC</color>
+    <color name="ef_status_doing">#2F6FB0</color>
+    <color name="ef_status_doing_bg">#E7EFF8</color>
+    <color name="ef_status_waiting">#B7832F</color>
+    <color name="ef_status_waiting_bg">#FBF1DF</color>
+    <color name="ef_status_stuck">#C0392B</color>
+    <color name="ef_status_stuck_bg">#FBE9E7</color>
+    <color name="ef_status_todo">#6E6A75</color>
+    <color name="ef_status_todo_bg">#F0EEF2</color>
+
+    <!-- Money -->
+    <color name="ef_money_received">#2F8F5B</color>
+    <color name="ef_money_paid_out">#C0392B</color>
+    <color name="ef_money_to_receive">#B7832F</color>
+    <color name="ef_money_to_pay">#5B4BB7</color>
+
+    <!-- Skeleton shimmer -->
+    <color name="ef_skeleton">#F2EEE7</color>
+    <color name="ef_skeleton_hi">#F8F5F0</color>
+
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

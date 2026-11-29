@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- White sheet with 28dp top corners rising over a hero photo (A01, W01, C01). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/ef_surface" />
+    <corners android:topLeftRadius="@dimen/ef_radius_sheet" android:topRightRadius="@dimen/ef_radius_sheet" />
+</shape>

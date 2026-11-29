@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W05 Welcome for a one-time worker -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ef_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="220dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/hero_lawn" />
+
+        <in.loopax.ramiz.eventflow.ui.widget.StateView
+            android:id="@+id/state"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="360dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/ef_screen_padding">
+
+                <TextView
+                    android:id="@+id/hello"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.EventFlow.Headline"
+                    android:textSize="26sp" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ef_space_lg">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/working_at"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.EventFlow.Body.Secondary" />
+
+                        <TextView
+                            android:id="@+id/event"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ef_space_xs"
+                            android:textAppearance="@style/TextAppearance.EventFlow.Title" />
+
+                        <TextView
+                            android:id="@+id/department"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ef_space_xs"
+                            android:textAppearance="@style/TextAppearance.EventFlow.BodyLarge" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/valid_till"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ef_space_lg"
+                    android:background="@drawable/bg_gold_pill"
+                    android:drawableStart="@drawable/ic_schedule"
+                    android:drawablePadding="8dp"
+                    android:drawableTint="@color/ef_status_waiting"
+                    android:gravity="center_vertical"
+                    android:paddingStart="14dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="8dp"
+                    android:textAppearance="@style/TextAppearance.EventFlow.LabelLarge" />
+
+                <TextView
+                    android:id="@+id/pay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ef_space_md"
+                    android:textAppearance="@style/TextAppearance.EventFlow.Body.Secondary" />
+
+                <in.loopax.ramiz.eventflow.ui.widget.BrandButton
+                    android:id="@+id/see_work"
+                    style="@style/EventFlow.MainButton.Worker"
+                    android:layout_marginTop="@dimen/ef_space_section"
+                    android:layout_marginBottom="@dimen/ef_space_md" />
+            </LinearLayout>
+        </in.loopax.ramiz.eventflow.ui.widget.StateView>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

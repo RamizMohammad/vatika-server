@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thin antique-gold ring (A05 fingerprint, success ticks, W03 face guide). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#00000000" />
+    <stroke android:width="2dp" android:color="@color/ef_accent" />
+</shape>

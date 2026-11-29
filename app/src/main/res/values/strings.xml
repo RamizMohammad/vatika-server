@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">EventFlow</string>
+
+    <!-- ===== common actions -->
+    <string name="action_continue">Continue</string>
+    <string name="action_next">Next</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_done">Done</string>
+    <string name="action_close">Close</string>
+    <string name="action_try_again">Try again</string>
+    <string name="action_ok">OK</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_keep">Keep it</string>
+    <string name="action_yes_cancel">Yes, cancel</string>
+    <string name="action_go_back">Go back</string>
+    <string name="action_share_whatsapp">Send on WhatsApp</string>
+
+    <!-- ===== toasts -->
+    <string name="toast_saved">Saved</string>
+    <string name="toast_copied">Copied</string>
+
+    <!-- ===== states (A99 / W99 / C99) -->
+    <string name="state_loading">Loading…</string>
+    <string name="state_empty_title">Nothing here yet</string>
+    <string name="state_error_title">Something went wrong</string>
+    <string name="state_error_body">Please try again.</string>
+    <string name="state_offline_title">No internet</string>
+    <string name="state_offline_body">Check your mobile data or Wi-Fi, then try again.</string>
+    <string name="state_offline_banner">You are offline. Changes will need internet.</string>
+    <string name="state_not_allowed_title">You cannot open this</string>
+    <string name="state_not_allowed_body">Ask the owner if you need it.</string>
+    <string name="state_code_ended_title">This code has ended</string>
+    <string name="state_code_ended_body">Ask your manager for a new code.</string>
+
+    <!-- ===== biometric unlock -->
+    <string name="unlock_title">Unlock EventFlow</string>
+    <string name="unlock_subtitle">Use your fingerprint, face or phone lock</string>
+    <string name="unlock_failed">Could not unlock. Try again.</string>
+    <string name="unlock_not_set">This phone has no screen lock. Set one in phone settings to keep the app safe.</string>
+
+    <!-- ===== language -->
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_hindi" translatable="false">हिन्दी</string>
+
+    <!-- ===== error codes from the API (app/core/errors.py). Same meaning in English and Hindi. -->
+    <string name="err_unknown">Something went wrong. Please try again.</string>
+    <string name="err_offline">No internet. Check your connection and try again.</string>
+    <string name="err_timeout">The server is taking too long. Please try again.</string>
+    <string name="err_server">The server had a problem. Please try again in a minute.</string>
+    <string name="err_not_signed_in">Please sign in again.</string>
+    <string name="err_token_expired">Please sign in again.</string>
+    <string name="err_session_ended">You were signed out. Please sign in again.</string>
+    <string name="err_wrong_device">Please sign in again on this phone.</string>
+    <string name="err_new_phone">You signed in on a new phone, so the old phone was signed out.</string>
+    <string name="err_account_disabled">Your account is turned off. Ask the owner.</string>
+    <string name="err_account_not_found">We could not find this number or email at any venue.</string>
+    <string name="err_choose_venue">You work at more than one venue. Choose one.</string>
+    <string name="err_venue_paused">This venue is paused. Please contact EventFlow.</string>
+    <string name="err_venue_not_found">Venue not found.</string>
+    <string name="err_not_allowed">You cannot do this. Ask the owner if you need it.</string>
+    <string name="err_not_found">Not found.</string>
+    <string name="err_finish_setup">Please finish setting up your profile first.</string>
+    <string name="err_invalid_input">Some details are missing or not right.</string>
+    <string name="err_invalid_phone">This phone number is not right.</string>
+    <string name="err_otp_invalid">This code is not right. Try again.</string>
+    <string name="err_otp_invalid_left">This code is not right. %1$d tries left.</string>
+    <string name="err_otp_expired">This code has expired. Ask for a new code.</string>
+    <string name="err_otp_used">This code was already used. Ask for a new code.</string>
+    <string name="err_otp_attempts">Too many wrong tries. Ask for a new code.</string>
+    <string name="err_otp_wait">Please wait %1$d seconds before asking again.</string>
+    <string name="err_otp_limit">Too many codes asked. Try again after some time.</string>
+    <string name="err_wrong_password">Password is not right.</string>
+    <string name="err_code_not_found">This code is not right. Check it and try again.</string>
+    <string name="err_phone_mismatch">This is not the number your manager added. Use that number.</string>
+    <string name="err_code_ended">This code has ended. Ask your manager.</string>
+    <string name="err_phone_not_on_booking">This number is not added to the booking. Ask the venue to add it.</string>
+    <string name="err_wrong_pin">PIN is not right.</string>
+    <string name="err_wrong_pin_left">PIN is not right. %1$d tries left.</string>
+    <string name="err_pin_locked">Too many wrong PINs. Sign in with a code again.</string>
+    <string name="err_pin_too_easy">This PIN is too easy to guess. Choose another.</string>
+    <string name="err_consent_needed">Please agree to save your photo.</string>
+    <string name="err_space_clash">This hall or lawn is already booked at that time.</string>
+    <string name="err_rooms_full">Not enough rooms are free on these nights.</string>
+    <string name="err_reference_needed">Add the UPI, bank or cheque reference number.</string>
+    <string name="err_refund_too_big">Refund is more than what was received.</string>
+    <string name="err_enquiry_limit">Too many enquiries from this number. Try again later.</string>
+    <string name="err_link_expired">This link has expired.</string>
+    <string name="err_file_too_big">This file is too big.</string>
+    <string name="err_not_an_image">Please choose a photo (PNG, JPG or WEBP).</string>
+
+    <!-- ===== Phase 3: entry and sign-in -->
+    <string name="brand_wordmark" translatable="false">EventFlow</string>
+    <string name="splash_tagline">Every celebration, beautifully run</string>
+
+    <string name="lang_title">Choose your language</string>
+    <string name="lang_note">You can change this later in Me</string>
+    <string name="lang_sample_en" translatable="false">Aa</string>
+    <string name="lang_sample_hi" translatable="false">अ</string>
+
+    <string name="welcome_title">Welcome</string>
+    <string name="welcome_line">How will you use the app?</string>
+    <string name="role_admin">I run a venue</string>
+    <string name="role_admin_desc">Owner, manager or accountant</string>
+    <string name="role_worker">I work at a venue</string>
+    <string name="role_worker_desc">I have an employee code</string>
+    <string name="role_client">I booked an event</string>
+    <string name="role_client_desc">I have a booking code</string>
+    <string name="welcome_help">Need help? Ask your venue</string>
+
+    <string name="admin_title">Sign in to your venue</string>
+    <string name="tab_phone">Phone</string>
+    <string name="tab_email">Email</string>
+    <string name="field_mobile">Mobile number</string>
+    <string name="field_email">Email</string>
+    <string name="admin_phone_help">Use the number your venue was registered with</string>
+    <string name="admin_email_help">Use the email your venue was registered with</string>
+    <string name="send_code">Send code</string>
+    <string name="sign_in_password">Sign in with password</string>
+    <string name="which_venue">Which venue?</string>
+    <string name="which_venue_line">You work at more than one venue. Choose one.</string>
+
+    <string name="otp_title">Enter the 6-digit code</string>
+    <string name="otp_sent_whatsapp">Sent on WhatsApp to %1$s</string>
+    <string name="otp_sent_sms">Sent by SMS to %1$s</string>
+    <string name="otp_sent_email">Sent by email to %1$s</string>
+    <string name="otp_field_label">6-digit code</string>
+    <string name="verify">Verify</string>
+    <string name="check">Check</string>
+    <string name="resend_in">Send again in %1$s</string>
+    <string name="resend">Send again</string>
+    <string name="otp_resent">New code sent</string>
+    <string name="dev_code">Test code: %1$s</string>
+    <string name="found_venue">Found your venue</string>
+    <string name="you_are_role">You are the %1$s</string>
+    <string name="role_owner">Owner</string>
+    <string name="role_manager">Manager</string>
+    <string name="role_accountant">Accountant</string>
+    <string name="namaste_name">Namaste %1$s!</string>
+    <string name="you_work_in">You work in %1$s</string>
+    <string name="you_work_at">You work at %1$s</string>
+    <string name="welcome_ji">Welcome, %1$s ji</string>
+    <string name="open_celebration">Open my celebration</string>
+
+    <string name="password_title">Welcome back</string>
+    <string name="field_phone_or_email">Phone or email</string>
+    <string name="field_password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="use_code_instead">Use a code instead</string>
+    <string name="forgot_password">Forgot password? Ask the owner</string>
+    <string name="forgot_password_help">Owners: sign in with a code instead. Managers and accountants: ask the owner to send a new invite.</string>
+    <string name="show">Show</string>
+    <string name="hide">Hide</string>
+
+    <string name="step_of">Step %1$d of %2$d</string>
+    <string name="profile_title">Tell us about you</string>
+    <string name="add_photo">Add photo</string>
+    <string name="change_photo">Change photo</string>
+    <string name="field_full_name">Full name</string>
+    <string name="field_call_you">What should we call you?</string>
+    <string name="field_call_you_hint">For example, Anil ji</string>
+    <string name="field_email_optional">Email (optional)</string>
+    <string name="field_create_password">Create password</string>
+    <string name="password_rule">At least 8 letters or numbers</string>
+    <string name="strength_weak">Weak</string>
+    <string name="strength_okay">Okay</string>
+    <string name="strength_strong">Strong</string>
+    <string name="you_are_role_of">You are the %1$s of %2$s</string>
+    <string name="save_continue">Save and continue</string>
+    <string name="photo_upload_failed">Photo could not be saved. You can add it later.</string>
+    <string name="err_name_short">Please enter your full name.</string>
+    <string name="err_password_short">Use at least 8 letters or numbers.</string>
+    <string name="err_email_bad">This email is not right.</string>
+
+    <string name="lock_title">Keep your business private</string>
+    <string name="lock_line">Open the app with your fingerprint or face. Money and customer details stay safe.</string>
+    <string name="lock_biometric">Fingerprint or face</string>
+    <string name="lock_pin">4-digit PIN</string>
+    <string name="recommended">Recommended</string>
+    <string name="turn_on_lock">Turn on lock</string>
+    <string name="not_now">Not now</string>
+    <string name="make_pin">Make a 4-digit PIN</string>
+    <string name="make_pin_line">Use it to open the app quickly</string>
+    <string name="enter_again">Enter it again</string>
+    <string name="pin_mismatch">The two PINs are not the same. Try again.</string>
+    <string name="pin_too_easy">This PIN is too easy to guess. Choose another.</string>
+    <string name="all_set">All set, %1$s</string>
+    <string name="go_home">Go to Home</string>
+
+    <string name="welcome_back_name">Welcome back, %1$s</string>
+    <string name="unlock">Unlock</string>
+    <string name="sign_in_another_way">Sign in another way</string>
+    <string name="wrong_pin_left">Wrong PIN. %1$d tries left.</string>
+    <string name="pin_locked_signin">Too many wrong PINs. Please sign in again.</string>
+    <string name="pin_use_fingerprint">Use fingerprint</string>
+    <string name="pin_delete">Delete</string>
+    <string name="pin_entered">%1$d of 4 digits entered</string>
+
+    <string name="worker_title">Enter your code</string>
+    <string name="field_code">Employee code</string>
+    <string name="worker_code_help">Your manager sent it on WhatsApp</string>
+    <string name="get_code">Get code</string>
+    <string name="continue_next">Continue</string>
+    <string name="namaste_plain">Namaste %1$s</string>
+    <string name="sign_in_with_code">Sign in with code instead</string>
+
+    <string name="photo_title">Take your photo</string>
+    <string name="photo_tip_light">Good light</string>
+    <string name="photo_tip_cap">No cap</string>
+    <string name="photo_tip_straight">Look straight</string>
+    <string name="click">Click</string>
+    <string name="retake">Retake</string>
+    <string name="use_this">Use this</string>
+    <string name="photo_consent">I agree. Only my venue can see this photo.</string>
+    <string name="camera_needed">Allow the camera so you can take your photo.</string>
+    <string name="allow_camera">Allow camera</string>
+    <string name="camera_failed">The camera did not open. Try again.</string>
+
+    <string name="pin_ready">Ready</string>
+    <string name="go_home_short">Go home</string>
+    <string name="use_fingerprint_too">Use fingerprint too</string>
+
+    <string name="working_at_for">You are working at %1$s for</string>
+    <string name="code_works_till">Your code works till %1$s</string>
+    <string name="pay_per_day">Pay: %1$s a day</string>
+    <string name="pay_per_event">Pay: %1$s for the event</string>
+    <string name="pay_per_month">Pay: %1$s a month</string>
+    <string name="pay_fixed">Pay: %1$s</string>
+    <string name="see_my_work">See my work</string>
+
+    <string name="client_tagline">Your celebration, beautifully planned</string>
+    <string name="client_title">Enter your booking code</string>
+    <string name="field_booking_code">Booking code</string>
+    <string name="client_code_help">From the venue\'s WhatsApp message</string>
+
+    <string name="home_signed_in">Signed in</string>
+    <string name="home_next_phase">Your home screen comes in the next update.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="signed_out_message">You were signed out.</string>
+    <string name="change_language">Change language</string>
+</resources>

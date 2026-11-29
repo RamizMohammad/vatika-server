@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thin antique-gold line art for empty states (design system: gold line illustrations only for empty states). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="132dp"
+    android:height="112dp"
+    android:viewportWidth="132"
+    android:viewportHeight="112">
+    <path android:strokeColor="@color/ef_accent" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M66,8c-6,10 -30,22 -50,26h100C96,30 72,18 66,8Z" />
+    <path android:strokeColor="@color/ef_accent" android:strokeWidth="1.4" android:strokeLineCap="round"
+        android:pathData="M66,4v4M64.5,3a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0" />
+    <path android:strokeColor="@color/ef_accent" android:strokeWidth="1.4" android:strokeLineCap="round"
+        android:pathData="M16,34h100M22,34v58M110,34v58M44,34v58M88,34v58" />
+    <path android:strokeColor="@color/ef_accent" android:strokeWidth="1.4" android:strokeLineCap="round"
+        android:pathData="M22,48c7,6 15,6 22,0M44,48c7,6 15,6 22,0M66,48c7,6 15,6 22,0M88,48c7,6 15,6 22,0" />
+    <path android:strokeColor="@color/ef_accent" android:strokeWidth="1.4" android:strokeLineCap="round"
+        android:pathData="M8,92h116M14,100h104" />
+    <path android:strokeColor="@color/ef_accent" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M58,92V72a8,8 0,0 1,16 0v20" />
+</vector>

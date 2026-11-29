@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Typography. Playfair Display SemiBold for screen titles, Poppins for everything else
+     (Poppins covers Hindi and the rupee sign). Body text is never below 16sp, nothing below 14sp. -->
+<resources>
+    <style name="TextAppearance.EventFlow" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/poppins</item>
+        <item name="android:fontFamily">@font/poppins</item>
+        <item name="android:textColor">@color/ef_ink</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- 34/42 -->
+    <style name="TextAppearance.EventFlow.Display">
+        <item name="fontFamily">@font/playfair_display_semibold</item>
+        <item name="android:fontFamily">@font/playfair_display_semibold</item>
+        <item name="android:textSize">32sp</item>
+        <item name="lineHeight">40sp</item>
+        <item name="android:letterSpacing">-0.008</item>
+    </style>
+    <!-- 28/36 -->
+    <style name="TextAppearance.EventFlow.Headline">
+        <item name="fontFamily">@font/playfair_display_semibold</item>
+        <item name="android:fontFamily">@font/playfair_display_semibold</item>
+        <item name="android:textSize">28sp</item>
+        <item name="lineHeight">36sp</item>
+        <item name="android:letterSpacing">-0.005</item>
+    </style>
+    <!-- Numbers: tabular figures -->
+    <style name="TextAppearance.EventFlow.MetricLarge">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">32sp</item>
+        <item name="lineHeight">40sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:letterSpacing">-0.008</item>
+    </style>
+    <style name="TextAppearance.EventFlow.Metric">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">22sp</item>
+        <item name="lineHeight">28sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+    <style name="TextAppearance.EventFlow.Title">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="lineHeight">28sp</item>
+    </style>
+    <style name="TextAppearance.EventFlow.BodyLarge">
+        <item name="android:textSize">17sp</item>
+        <item name="lineHeight">26sp</item>
+    </style>
+    <style name="TextAppearance.EventFlow.Body">
+        <item name="android:textSize">16sp</item>
+        <item name="lineHeight">24sp</item>
+    </style>
+    <style name="TextAppearance.EventFlow.Body.Secondary">
+        <item name="android:textColor">@color/ef_ink_2</item>
+    </style>
+    <!-- 15/22 medium -->
+    <style name="TextAppearance.EventFlow.LabelLarge">
+        <item name="fontFamily">@font/poppins_medium</item>
+        <item name="android:fontFamily">@font/poppins_medium</item>
+        <item name="android:textSize">15sp</item>
+        <item name="lineHeight">22sp</item>
+    </style>
+    <!-- 14/20 medium: the smallest text anywhere -->
+    <style name="TextAppearance.EventFlow.Label">
+        <item name="fontFamily">@font/poppins_medium</item>
+        <item name="android:fontFamily">@font/poppins_medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+    </style>
+    <style name="TextAppearance.EventFlow.Label.Secondary">
+        <item name="android:textColor">@color/ef_ink_2</item>
+    </style>
+    <!-- Hindi line under a main label -->
+    <style name="TextAppearance.EventFlow.Hindi">
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+        <item name="android:textColor">@color/ef_ink_2</item>
+    </style>
+    <style name="TextAppearance.EventFlow.Button">
+        <item name="fontFamily">@font/poppins_medium</item>
+        <item name="android:fontFamily">@font/poppins_medium</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <!-- Worker app (W style prompt): bigger everywhere. Body 19, task names 22, the greeting 28. -->
+    <style name="TextAppearance.EventFlow.Worker">
+        <item name="android:textSize">19sp</item>
+        <item name="lineHeight">28sp</item>
+    </style>
+    <style name="TextAppearance.EventFlow.Worker.Secondary">
+        <item name="android:textColor">@color/ef_ink_2</item>
+    </style>
+    <style name="TextAppearance.EventFlow.Worker.Title">
+        <item name="fontFamily">@font/poppins_medium</item>
+        <item name="android:fontFamily">@font/poppins_medium</item>
+        <item name="android:textSize">22sp</item>
+        <item name="lineHeight">30sp</item>
+    </style>
+</resources>

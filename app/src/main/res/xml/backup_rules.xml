@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Sign-in and the phone's id never move to another phone. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="ef_session.xml" />
+    <exclude domain="sharedpref" path="ef_device.xml" />
+</full-backup-content>

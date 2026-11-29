@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E01 Splash -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_glow">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:layout_marginBottom="@dimen/ef_space_sm"
+            android:importantForAccessibility="no"
+            android:src="@drawable/emblem_gold" />
+
+        <TextView
+            style="@style/EventFlow.Wordmark"
+            android:textAppearance="@style/TextAppearance.EventFlow.Display"
+            android:textColor="@color/ef_indigo"
+            android:textSize="40sp" />
+
+        <View
+            android:layout_width="48dp"
+            android:layout_height="3dp"
+            android:layout_marginTop="@dimen/ef_space_sm"
+            android:background="@color/ef_gold" />
+
+        <TextView
+            android:id="@+id/tagline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_md"
+            android:text="@string/splash_tagline"
+            android:textAppearance="@style/TextAppearance.EventFlow.Body.Secondary" />
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:layout_width="120dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="72dp"
+        android:indeterminate="true"
+        app:indicatorColor="@color/ef_gold"
+        app:trackColor="@color/ef_hairline"
+        app:trackCornerRadius="2dp"
+        app:trackThickness="2dp" />
+</FrameLayout>

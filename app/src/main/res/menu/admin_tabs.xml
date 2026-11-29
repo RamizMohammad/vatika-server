@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Admin bottom navigation: icon with its word always shown (A07 style prompt). -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/adminHome" android:icon="@drawable/ic_home" android:title="@string/tab_home" />
+    <item android:id="@+id/bookings" android:icon="@drawable/ic_calendar_month" android:title="@string/tab_bookings" />
+    <item android:id="@+id/eventsTab" android:icon="@drawable/ic_event" android:title="@string/tab_events" />
+    <item android:id="@+id/hisaabTab" android:icon="@drawable/ic_account_balance" android:title="@string/tab_hisaab" />
+    <item android:id="@+id/more" android:icon="@drawable/ic_more_horiz" android:title="@string/tab_more" />
+</menu>

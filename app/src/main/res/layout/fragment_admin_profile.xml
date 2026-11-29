@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A04 Set up your profile (step 1 of 2) -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ef_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/ef_screen_padding">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/venue_logo"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@color/ef_primary_tint"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.EventFlow.Pill" />
+
+            <TextView
+                android:id="@+id/venue_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ef_space_md"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.EventFlow.LabelLarge" />
+
+            <TextView
+                android:id="@+id/step"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_md"
+            android:max="2"
+            android:progress="1"
+            app:trackColor="@color/ef_hairline"
+            app:trackCornerRadius="2dp"
+            app:trackThickness="3dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_section"
+            android:text="@string/profile_title"
+            android:textAppearance="@style/TextAppearance.EventFlow.Headline" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_xl"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/photo"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:background="@color/ef_surface"
+                android:contentDescription="@string/add_photo"
+                android:padding="28dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_add_a_photo"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.EventFlow.Pill"
+                app:strokeColor="@color/ef_hairline"
+                app:strokeWidth="1dp"
+                app:tint="@color/ef_ink_2" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/add_photo"
+                style="@style/Widget.EventFlow.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ef_space_lg"
+                android:text="@string/add_photo" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/photo_progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ef_space_md"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorSize="24dp" />
+        </LinearLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/name_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_xl"
+            android:hint="@string/field_full_name">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="name"
+                android:inputType="textPersonName|textCapWords" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/call_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_lg"
+            android:hint="@string/field_call_you"
+            app:placeholderText="@string/field_call_you_hint">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/call_you"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textPersonName|textCapWords" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/email_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_lg"
+            android:hint="@string/field_email_optional">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/email"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="emailAddress"
+                android:inputType="textEmailAddress" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/password_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_lg"
+            android:hint="@string/field_create_password"
+            app:endIconMode="password_toggle"
+            app:helperText="@string/password_rule">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/password"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="newPassword"
+                android:inputType="textPassword" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <LinearLayout
+            android:id="@+id/strength_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_sm"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/strength_bar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="3"
+                app:trackColor="@color/ef_hairline"
+                app:trackCornerRadius="2dp"
+                app:trackThickness="4dp" />
+
+            <TextView
+                android:id="@+id/strength"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ef_space_md"
+                android:textAppearance="@style/TextAppearance.EventFlow.Label" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_xl"
+            app:cardBackgroundColor="@color/ef_accent_tint"
+            app:strokeColor="#33B8925A">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_crown"
+                    app:tint="@color/ef_accent" />
+
+                <TextView
+                    android:id="@+id/role_line"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/ef_space_md"
+                    android:layout_weight="1"
+                    android:textAppearance="@style/TextAppearance.EventFlow.LabelLarge" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:id="@+id/error"
+            style="@style/EventFlow.ErrorBanner" />
+
+        <in.loopax.ramiz.eventflow.ui.widget.BrandButton
+            android:id="@+id/save"
+            style="@style/EventFlow.MainButton"
+            android:layout_marginBottom="@dimen/ef_space_md"
+            android:text="@string/save_continue" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

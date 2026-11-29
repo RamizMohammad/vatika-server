@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug only: plain http is allowed so the app can talk to an API on your laptop or LAN
+     (eventflow.apiUrl.debug in secret.properties). Release builds are HTTPS only. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

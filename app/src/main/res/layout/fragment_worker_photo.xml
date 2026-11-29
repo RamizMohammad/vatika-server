@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W03 Your photo: live camera in an oval, then 'I agree' and Use this -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ef_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="@dimen/ef_screen_padding">
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/photo_title"
+            android:textAppearance="@style/TextAppearance.EventFlow.Headline"
+            android:textSize="26sp" />
+
+        <TextView
+            android:id="@+id/title_hi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.EventFlow.Hindi"
+            android:textSize="16sp" />
+
+        <FrameLayout
+            android:id="@+id/oval"
+            android:layout_width="240dp"
+            android:layout_height="300dp"
+            android:layout_marginTop="@dimen/ef_space_xl"
+            android:background="@color/ef_ink">
+
+            <androidx.camera.view.PreviewView
+                android:id="@+id/preview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <ImageView
+                android:id="@+id/shot"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/photo_title"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_margin="12dp"
+                android:background="@drawable/ring_gold" />
+
+            <LinearLayout
+                android:id="@+id/permission_box"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/ef_surface"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="@dimen/ef_space_xl"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_photo_camera_front"
+                    app:tint="@color/ef_ink_2" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ef_space_md"
+                    android:gravity="center"
+                    android:text="@string/camera_needed"
+                    android:textAppearance="@style/TextAppearance.EventFlow.Body" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/allow"
+                    style="@style/Widget.EventFlow.Button.Secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ef_space_md"
+                    android:text="@string/allow_camera" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- tips -->
+        <LinearLayout
+            android:id="@+id/tips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_xl"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tip_light"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/ic_light_mode"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/ef_accent"
+                android:gravity="center"
+                android:text="@string/photo_tip_light"
+                android:textAppearance="@style/TextAppearance.EventFlow.Label" />
+
+            <TextView
+                android:id="@+id/tip_cap"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/ic_no_accounts"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/ef_accent"
+                android:gravity="center"
+                android:text="@string/photo_tip_cap"
+                android:textAppearance="@style/TextAppearance.EventFlow.Label" />
+
+            <TextView
+                android:id="@+id/tip_straight"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/ic_face"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/ef_accent"
+                android:gravity="center"
+                android:text="@string/photo_tip_straight"
+                android:textAppearance="@style/TextAppearance.EventFlow.Label" />
+        </LinearLayout>
+
+        <!-- before: one huge round shutter -->
+        <LinearLayout
+            android:id="@+id/capture_box"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_xl"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <in.loopax.ramiz.eventflow.ui.widget.BrandButton
+                android:id="@+id/shutter"
+                style="@style/Widget.EventFlow.Button.Worker"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
+                android:contentDescription="@string/click"
+                app:icon="@drawable/ic_photo_camera"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="36dp"
+                app:shapeAppearance="@style/ShapeAppearance.EventFlow.Pill" />
+
+            <TextView
+                android:id="@+id/shutter_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ef_space_sm"
+                android:textAppearance="@style/TextAppearance.EventFlow.LabelLarge" />
+        </LinearLayout>
+
+        <!-- after: agree, retake or use -->
+        <LinearLayout
+            android:id="@+id/review_box"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_lg"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/consent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/ef_tap"
+                android:text="@string/photo_consent"
+                android:textAppearance="@style/TextAppearance.EventFlow.Body" />
+
+            <TextView
+                android:id="@+id/error"
+                style="@style/EventFlow.ErrorBanner" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ef_space_lg"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/retake"
+                    style="@style/Widget.EventFlow.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="@dimen/ef_tap_worker" />
+
+                <Space
+                    android:layout_width="@dimen/ef_space_md"
+                    android:layout_height="1dp" />
+
+                <in.loopax.ramiz.eventflow.ui.widget.BrandButton
+                    android:id="@+id/use"
+                    style="@style/Widget.EventFlow.Button.Worker"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.4" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

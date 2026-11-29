@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gold line art: a diya with a broken signal arc, for offline / error states. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="132dp"
+    android:height="112dp"
+    android:viewportWidth="132"
+    android:viewportHeight="112">
+    <path android:strokeColor="@color/ef_accent" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M38,78c0,12 12,20 28,20s28,-8 28,-20H38Z" />
+    <path android:strokeColor="@color/ef_accent" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M66,72c-6,-6 -6,-14 0,-22c6,8 6,16 0,22Z" />
+    <path android:strokeColor="@color/ef_accent" android:strokeWidth="1.4" android:strokeLineCap="round"
+        android:pathData="M40,40a36,36 0,0 1,20 -14M72,26a36,36 0,0 1,20 14M50,48a22,22 0,0 1,8 -6M74,42a22,22 0,0 1,8 6" />
+    <path android:strokeColor="@color/ef_accent" android:strokeWidth="1.4" android:strokeLineCap="round"
+        android:pathData="M24,106h84" />
+</vector>

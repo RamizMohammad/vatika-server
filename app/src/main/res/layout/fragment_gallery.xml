@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phase 2 component gallery: lets you check the design system, venue colours, Hindi, states,
+     networking and fingerprint on a phone. Developer screen only; Phase 3 replaces the start screen. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ef_background"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/ef_screen_padding">
+
+        <TextView
+            style="@style/EventFlow.ScreenTitle"
+            android:text="Design check" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_xs"
+            android:text="Phase 2 foundation. Developer screen, not shown to venues."
+            android:textAppearance="@style/TextAppearance.EventFlow.Body.Secondary" />
+
+        <!-- ============ look -->
+        <TextView style="@style/EventFlow.SectionTitle" android:text="Look" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/looks"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip android:id="@+id/look_entry" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="Entry" />
+            <com.google.android.material.chip.Chip android:id="@+id/look_wine" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="Wine" />
+            <com.google.android.material.chip.Chip android:id="@+id/look_emerald" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="Emerald" />
+            <com.google.android.material.chip.Chip android:id="@+id/look_navy" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="Navy" />
+            <com.google.android.material.chip.Chip android:id="@+id/look_worker" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="Worker" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <TextView style="@style/EventFlow.SectionTitle" android:text="Language / भाषा" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/languages"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip android:id="@+id/lang_en" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/language_english" />
+            <com.google.android.material.chip.Chip android:id="@+id/lang_hi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/language_hindi" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- ============ type -->
+        <TextView style="@style/EventFlow.SectionTitle" android:text="Type" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Vrindavan Vatika" android:textAppearance="@style/TextAppearance.EventFlow.Display" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sharma Family Wedding" android:textAppearance="@style/TextAppearance.EventFlow.Headline" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/ef_space_sm" android:text="Today at the lawn" android:textAppearance="@style/TextAppearance.EventFlow.Title" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mehendi starts at 4:00 PM. Decor team is on the lawn. सजावट की टीम लॉन पर है।" android:textAppearance="@style/TextAppearance.EventFlow.BodyLarge" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Label large · 15sp" android:textAppearance="@style/TextAppearance.EventFlow.LabelLarge" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Label · 14sp, the smallest text" android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
+
+        <in.loopax.ramiz.eventflow.ui.widget.LabelHindiView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_md"
+            app:efLabel="@string/action_share_whatsapp" />
+
+        <!-- ============ hero + money -->
+        <TextView style="@style/EventFlow.SectionTitle" android:text="Hero card and money" />
+
+        <in.loopax.ramiz.eventflow.ui.widget.BrandHeroCard
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:tag="secondary" android:text="Received this season" android:textAppearance="@style/TextAppearance.EventFlow.LabelLarge" />
+
+                <in.loopax.ramiz.eventflow.ui.widget.MoneyTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ef_space_xs"
+                    android:textAppearance="@style/TextAppearance.EventFlow.MetricLarge"
+                    app:efAmount="1850000" />
+
+                <TextView android:id="@+id/hero_compact" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/ef_space_xs" android:tag="secondary" android:textAppearance="@style/TextAppearance.EventFlow.Label" />
+            </LinearLayout>
+        </in.loopax.ramiz.eventflow.ui.widget.BrandHeroCard>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_md">
+
+            <GridLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="2"
+                android:useDefaultMargins="false">
+
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingBottom="@dimen/ef_space_md">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Received" android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
+                    <in.loopax.ramiz.eventflow.ui.widget.MoneyTextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.EventFlow.Metric" app:efAmount="1250000" app:efMoney="received" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingBottom="@dimen/ef_space_md">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Paid out" android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
+                    <in.loopax.ramiz.eventflow.ui.widget.MoneyTextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.EventFlow.Metric" app:efAmount="342500.50" app:efMoney="paid_out" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="To receive" android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
+                    <in.loopax.ramiz.eventflow.ui.widget.MoneyTextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.EventFlow.Metric" app:efAmount="420000" app:efMoney="to_receive" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="To pay" android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
+                    <in.loopax.ramiz.eventflow.ui.widget.MoneyTextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.EventFlow.Metric" app:efAmount="86000" app:efMoney="to_pay" />
+                </LinearLayout>
+            </GridLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ============ status -->
+        <TextView style="@style/EventFlow.SectionTitle" android:text="Status" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <in.loopax.ramiz.eventflow.ui.widget.StatusPillView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Done" app:efStatus="done" />
+            <in.loopax.ramiz.eventflow.ui.widget.StatusPillView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/ef_space_sm" android:text="Doing" app:efStatus="doing" />
+            <in.loopax.ramiz.eventflow.ui.widget.StatusPillView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/ef_space_sm" android:text="Waiting" app:efStatus="waiting" />
+            <in.loopax.ramiz.eventflow.ui.widget.StatusPillView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/ef_space_sm" android:text="Stuck" app:efStatus="stuck" />
+            <in.loopax.ramiz.eventflow.ui.widget.StatusPillView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/ef_space_sm" android:text="To do" app:efStatus="todo" />
+        </LinearLayout>
+
+        <!-- ============ buttons and fields -->
+        <TextView style="@style/EventFlow.SectionTitle" android:text="Buttons and fields" />
+
+        <in.loopax.ramiz.eventflow.ui.widget.BrandButton
+            android:id="@+id/btn_saved"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Show 'Saved' toast"
+            app:icon="@drawable/ic_check" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_confirm"
+            style="@style/Widget.EventFlow.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_sm"
+            android:text="Show cancel confirmation" />
+
+        <in.loopax.ramiz.eventflow.ui.widget.BrandButton
+            android:id="@+id/btn_unlock"
+            style="@style/Widget.EventFlow.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_sm"
+            android:text="Try fingerprint unlock"
+            app:efRole="text"
+            app:icon="@drawable/ic_fingerprint" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.EventFlow.Button.Danger"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_sm"
+            android:text="Pause venue (danger style)" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_lg"
+            android:hint="Mobile number"
+            app:helperText="We send a 6-digit code on WhatsApp"
+            app:prefixText="+91 ">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="phone" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- ============ states -->
+        <TextView style="@style/EventFlow.SectionTitle" android:text="States" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/states"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip android:id="@+id/st_content" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:checked="true" android:text="Content" />
+            <com.google.android.material.chip.Chip android:id="@+id/st_loading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="Loading" />
+            <com.google.android.material.chip.Chip android:id="@+id/st_empty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="Empty" />
+            <com.google.android.material.chip.Chip android:id="@+id/st_error" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="Error" />
+            <com.google.android.material.chip.Chip android:id="@+id/st_offline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="Offline" />
+            <com.google.android.material.chip.Chip android:id="@+id/st_denied" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="Not allowed" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.EventFlow.Card.Flush"
+            android:layout_width="match_parent"
+            android:layout_height="420dp"
+            android:layout_marginTop="@dimen/ef_space_md">
+
+            <in.loopax.ramiz.eventflow.ui.widget.StateView
+                android:id="@+id/state"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:padding="@dimen/ef_space_xl"
+                    android:text="Screen content goes here"
+                    android:textAppearance="@style/TextAppearance.EventFlow.BodyLarge" />
+            </in.loopax.ramiz.eventflow.ui.widget.StateView>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ============ server -->
+        <TextView style="@style/EventFlow.SectionTitle" android:text="Server" />
+
+        <TextView
+            android:id="@+id/base_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/slug_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_md"
+            android:hint="Venue ID"
+            app:helperText="From the console, e.g. vrindavan-vatika">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/slug"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textUri"
+                android:text="vrindavan-vatika" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_sm"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_health"
+                style="@style/Widget.EventFlow.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Check server" />
+
+            <Space android:layout_width="@dimen/ef_space_sm" android:layout_height="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_brand"
+                style="@style/Widget.EventFlow.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Load venue look" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/logo"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginTop="@dimen/ef_space_md"
+            android:background="@drawable/bg_icon_circle"
+            android:contentDescription="Venue logo"
+            android:padding="2dp"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/server_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_sm"
+            android:textAppearance="@style/TextAppearance.EventFlow.Body" />
+
+        <!-- ============ main action -->
+        <in.loopax.ramiz.eventflow.ui.widget.BrandButton
+            android:id="@+id/btn_main"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ef_space_section_lg"
+            android:layout_marginBottom="@dimen/ef_space_xl"
+            android:text="@string/action_continue"
+            app:efRole="main"
+            app:icon="@drawable/ic_arrow_forward"
+            app:iconGravity="textEnd" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

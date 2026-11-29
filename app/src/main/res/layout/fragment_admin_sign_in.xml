@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A01 Admin sign-in (+ 'Which venue?' state) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ef_background">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="260dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/hero_lawn" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="260dp"
+        android:background="@drawable/scrim_bottom" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="200dp" />
+
+            <LinearLayout
+                android:id="@+id/sheet"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_sheet"
+                android:orientation="vertical"
+                android:padding="@dimen/ef_space_xl">
+
+                <!-- ===== sign-in form -->
+                <LinearLayout
+                    android:id="@+id/form"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/admin_title"
+                        android:textAppearance="@style/TextAppearance.EventFlow.Headline" />
+
+                    <TextView
+                        android:id="@+id/title_hi"
+                        style="@style/EventFlow.HindiLine" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/kind"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ef_space_xl"
+                        app:checkedButton="@id/kind_phone"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/kind_phone"
+                            style="@style/Widget.EventFlow.Button.Secondary"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/tab_phone" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/kind_email"
+                            style="@style/Widget.EventFlow.Button.Secondary"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/tab_email" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/phone_layout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ef_space_lg"
+                        android:hint="@string/field_mobile"
+                        app:helperText="@string/admin_phone_help"
+                        app:prefixText="+91 ">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/phone"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="phoneNational"
+                            android:imeOptions="actionDone"
+                            android:inputType="phone"
+                            android:maxLength="14" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/email_layout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ef_space_lg"
+                        android:hint="@string/field_email"
+                        android:visibility="gone"
+                        app:helperText="@string/admin_email_help">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/email"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="emailAddress"
+                            android:imeOptions="actionDone"
+                            android:inputType="textEmailAddress" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <TextView
+                        android:id="@+id/error"
+                        style="@style/EventFlow.ErrorBanner" />
+
+                    <in.loopax.ramiz.eventflow.ui.widget.BrandButton
+                        android:id="@+id/send"
+                        style="@style/EventFlow.MainButton"
+                        android:text="@string/send_code" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/password"
+                        style="@style/EventFlow.LinkButton"
+                        android:text="@string/sign_in_password" />
+                </LinearLayout>
+
+                <!-- ===== which venue? -->
+                <LinearLayout
+                    android:id="@+id/venues_box"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/which_venue"
+                        android:textAppearance="@style/TextAppearance.EventFlow.Headline" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ef_space_xs"
+                        android:layout_marginBottom="@dimen/ef_space_md"
+                        android:text="@string/which_venue_line"
+                        android:textAppearance="@style/TextAppearance.EventFlow.Body.Secondary" />
+
+                    <LinearLayout
+                        android:id="@+id/venues"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/venues_back"
+                        style="@style/EventFlow.LinkButton"
+                        android:layout_marginTop="@dimen/ef_space_md"
+                        android:text="@string/action_back" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <ImageButton
+        android:id="@+id/back"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_margin="@dimen/ef_space_sm"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/action_back"
+        android:src="@drawable/ic_arrow_back"
+        app:tint="@color/white" />
+
+    <TextView
+        style="@style/EventFlow.Wordmark"
+        android:layout_gravity="top|end"
+        android:layout_margin="@dimen/ef_space_md"
+        android:textColor="@color/white"
+        android:textSize="20sp" />
+</FrameLayout>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E03 role card / E02 language card: icon in a soft circle, label, Hindi line, short description, chevron. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/ef_space_md"
+    android:checkable="true"
+    android:clickable="true"
+    android:focusable="true"
+    android:minHeight="88dp"
+    app:checkedIconVisible="false"
+    app:contentPadding="@dimen/ef_space_md">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/icon_box"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_tint_circle">
+
+            <ImageView
+                android:id="@+id/icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                app:tint="@color/ef_indigo" />
+
+            <TextView
+                android:id="@+id/glyph"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.EventFlow.Title"
+                android:textColor="@color/ef_indigo"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ef_space_md"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.EventFlow.Body"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/hindi"
+                style="@style/EventFlow.HindiLine"
+                android:layout_marginTop="0dp" />
+
+            <TextView
+                android:id="@+id/desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/end_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="@dimen/ef_space_sm"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_right"
+            app:tint="@color/ef_ink_3" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
