@@ -20,6 +20,11 @@
   {%- else %}<span class="pill todo">{{ status | capitalize }}</span>{% endif -%}
 {%- endmacro %}
 
+{# Generated drawings in static/img (see EventFlow/tools/assets/gen.py): ill_* empty states, char_* characters #}
+{% macro art(name, size=132) -%}
+<img class="art" src="{{ base }}/static/img/{{ name }}.svg" alt="" width="{{ size }}" height="{{ (size * 112 / 132) | int }}">
+{%- endmacro %}
+
 {# Thin antique-gold line art, only for empty states #}
 {% macro pavilion() -%}
 <svg viewBox="0 0 132 112" fill="none" stroke="#B8925A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

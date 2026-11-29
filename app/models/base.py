@@ -42,4 +42,6 @@ TENANT_TABLES = [
     "users", "workers", "departments", "spaces", "bookings", "booking_contacts",
     # Phase 4
     "booking_events", "event_spaces", "room_blocks", "line_items", "payments", "doc_counters", "enquiries", "enquiry_notes",
+    # Phase 6
+    "vendors", "vendor_bills", "money_entries",
 ]

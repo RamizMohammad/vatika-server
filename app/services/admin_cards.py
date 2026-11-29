@@ -129,7 +129,7 @@ class NeedsItem(BaseModel):
 class MoneyMonth(BaseModel):
     received: Decimal
     to_receive: Decimal
-    # Hisaab (Phase 6): spending and vendor bills are not recorded yet.
+    # Hisaab (Phase 6): money out this month, and what is still owed to vendors and staff.
     spent: Decimal | None = None
     to_pay: Decimal | None = None
 
@@ -228,6 +228,20 @@ async def home(session: AsyncSession, tenant: Tenant, with_money: bool) -> HomeO
             came_in=sum((_signed(p) for p in todays), Decimal(0)),
             cash_in=sum((_signed(p) for p in todays if p.method == "cash"), Decimal(0)),
         )
+        # Hisaab: other money in / out from the day book, vendor and staff dues.
+        from app.services import hisaab
+
+        month_rows = [r for r in await hisaab.day_rows(session, month_start, today) if not r.voided]
+        month_in, month_out = hisaab.totals_of(month_rows)
+        out.month.received = month_in
+        out.month.spent = month_out
+        sums = await hisaab.vendor_sums(session)
+        staff = await hisaab.staff_pay(session, tenant)
+        out.month.to_pay = sum((max(b - p, Decimal(0)) for b, p in sums.values()), Decimal(0)) + sum((r.due for r in staff), Decimal(0))
+        day_in, day_out = hisaab.totals_of([r for r in month_rows if r.entry_date == today])
+        out.today_money.came_in = day_in
+        out.today_money.went_out = day_out
+        out.today_money.cash_in = sum((r.amount for r in month_rows if r.entry_date == today and r.direction == "in" and r.method == "cash"), Decimal(0))
         week_end = today + timedelta(days=7)
         for b in sorted(active, key=lambda x: x.start_date):
             t = money.get(b.id)

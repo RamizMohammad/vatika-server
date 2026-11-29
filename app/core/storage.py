@@ -77,10 +77,10 @@ def clean_logo(data: bytes) -> bytes:
     return out.getvalue()
 
 
-def clean_photo(data: bytes) -> bytes:
-    """Re-encode as JPEG, fix rotation, max 1024px, strip EXIF (location etc.)."""
+def clean_photo(data: bytes, max_px: int = 1024) -> bytes:
+    """Re-encode as JPEG, fix rotation, max [max_px] (1024 for faces, larger for bills), strip EXIF (location etc.)."""
     img = ImageOps.exif_transpose(_open_image(data))
-    img.thumbnail((1024, 1024))
+    img.thumbnail((max_px, max_px))
     img = img.convert("RGB")
     out = io.BytesIO()
     img.save(out, format="JPEG", quality=85)

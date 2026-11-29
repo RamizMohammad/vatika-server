@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import venue_avatar, owner_pill, pavilion with context %}
+{% from "_macros.html" import venue_avatar, owner_pill, pavilion, art with context %}
 {% block title %}Venues{% endblock %}
 {% block top %}<h1 class="headline">Venues</h1><p class="muted">{{ totals.all }} venue{{ 's' if totals.all != 1 }} on EventFlow</p>{% endblock %}
 {% block top_action %}<a class="btn btn-primary" href="{{ base }}/venues/new"><span class="ms">add</span>Add venue</a>{% endblock %}
@@ -40,7 +40,7 @@
   </div>
   {% else %}
   <div class="card empty">
-    {{ pavilion() }}
+    {{ art("ill_enquiries") }}
     <h2 class="title-serif">No venues match</h2>
     <p class="body-lg muted">Try another name, phone or filter.</p>
     <a class="btn" href="{{ base }}/venues">Show all venues</a>

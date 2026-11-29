@@ -42,8 +42,17 @@ def client_invite(name: str, venue: str, code: str) -> str:
     )
 
 
-def share(phone: str | None, message: str) -> dict:
-    return {"message": message, "whatsapp_url": whatsapp_link(phone, message) if phone else None}
+def share(phone: str | None, message: str, any_chat: bool = False) -> dict:
+    """WhatsApp link to [phone]; with any_chat and no phone, WhatsApp asks which chat to send it to."""
+    if phone:
+        url = whatsapp_link(phone, message)
+    elif any_chat:
+        from urllib.parse import quote
+
+        url = f"https://wa.me/?text={quote(message)}"
+    else:
+        url = None
+    return {"message": message, "whatsapp_url": url}
 
 
 def receipt_message(name: str, venue: str, amount, receipt_no: str, link: str) -> str:

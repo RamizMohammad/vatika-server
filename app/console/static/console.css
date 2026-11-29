@@ -42,6 +42,9 @@ p { margin: 0; }
   justify-content: space-between; position: sticky; top: 0; height: 100vh; }
 .wordmark { display: flex; flex-direction: column; gap: 6px; padding: 0 8px; }
 .wordmark span { font: 600 20px/28px var(--display); color: var(--indigo); }
+.wordmark .brand-row { display: flex; align-items: center; gap: 10px; }
+.wordmark .brand-row img { width: 44px; height: 44px; flex-shrink: 0; }
+.empty img.art { width: 132px; height: auto; }
 .goldbar { width: 40px; height: 4px; border-radius: 99px; background: var(--gold); }
 .nav { display: flex; flex-direction: column; gap: 4px; margin-top: 28px; }
 .nav a { min-height: 56px; padding: 0 16px; border-radius: var(--r-btn); display: flex; align-items: center; gap: 16px; color: var(--ink-2);
@@ -180,7 +183,7 @@ a.list-row:hover { background: var(--bg); text-decoration: none; }
 .submenu a[aria-current="page"] { background: var(--surface); color: var(--indigo); border: 1px solid var(--hairline); }
 
 /* venue header */
-.cover { height: 176px; background: linear-gradient(120deg, var(--brand, #7A1631), color-mix(in srgb, var(--brand, #7A1631) 55%, #000)); position: relative; overflow: hidden; }
+.cover { height: 176px; background: linear-gradient(120deg, color-mix(in srgb, var(--brand, #7A1631) 72%, transparent), color-mix(in srgb, var(--brand, #7A1631) 25%, transparent)), url("img/venue_cover.webp") center 60%/cover no-repeat; position: relative; overflow: hidden; }
 .cover::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(200,164,106,.35), transparent 55%); }
 .venue-head { padding: 16px 24px 20px; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .venue-head .avatar.lg { margin-top: -56px; position: relative; z-index: 1; }
@@ -188,9 +191,9 @@ a.list-row:hover { background: var(--bg); text-decoration: none; }
 /* auth split */
 .split { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
 .split .photo { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 48px;
-  background: #2B2A5E url("img/sign-in.jpg") center/cover no-repeat; }
-.split .photo::before { content: ""; position: absolute; inset: 0; background: rgba(43,42,94,.72); }
-.split .photo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 20%, rgba(200,164,106,.28), transparent 60%); }
+  background: #14123A url("img/signin_photo.webp") 62% center/cover no-repeat; }
+/* Illustrated night lawn (tools/assets/scenes.py); darkened at the bottom so the line of text reads. */
+.split .photo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,18,58,0) 45%, rgba(20,18,58,.85) 100%); }
 .split .photo > * { position: relative; z-index: 1; color: #fff; max-width: 440px; }
 .split .form-side { display: flex; align-items: center; justify-content: center; padding: 32px 24px; }
 .split .form-box { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 28px; }
