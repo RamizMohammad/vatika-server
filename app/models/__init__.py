@@ -9,6 +9,7 @@ from app.models.bookings import (
     Payment,
     RoomBlock,
 )
+from app.models.hisaab import MoneyEntry, Vendor, VendorBill
 from app.models.platform import ConsoleSession, ConsoleTrustedBrowser, Plan, PlatformSetting
 from app.models.tables import (
     AuditLog,
@@ -52,4 +53,7 @@ __all__ = [
     "Tenant",
     "User",
     "Worker",
+    "MoneyEntry",
+    "Vendor",
+    "VendorBill",
 ]

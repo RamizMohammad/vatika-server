@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import venue_avatar, owner_pill, status_pill, csrf_field, pavilion with context %}
+{% from "_macros.html" import venue_avatar, owner_pill, status_pill, csrf_field, pavilion, art with context %}
 {% block title %}{{ t.name }}{% endblock %}
 {% block top %}
 <div class="row">
@@ -170,7 +170,7 @@
     <ul class="timeline">
       {% for e in activity %}<li><div class="label-lg">{{ e.what }}</div><div class="label faint">{{ e.who }} · {{ e.when | datetime }}</div></li>{% endfor %}
     </ul>
-    {% else %}<div class="empty">{{ pavilion() }}<p class="muted">Nothing recorded yet.</p></div>{% endif %}
+    {% else %}<div class="empty">{{ art("ill_ledger") }}<p class="muted">Nothing recorded yet.</p></div>{% endif %}
   </article>
   {% endif %}
 </div>

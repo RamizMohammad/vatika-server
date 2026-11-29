@@ -17,3 +17,4 @@ email-validator==2.4.0
 # PDFs (invoice, receipt, confirmation letter). uharfbuzz shapes Hindi text.
 fpdf2==2.9.0
 uharfbuzz==0.57.0
+openpyxl==3.1.5
