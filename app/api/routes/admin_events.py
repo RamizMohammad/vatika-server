@@ -4,6 +4,7 @@ import uuid
 from collections import defaultdict
 from datetime import timedelta
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import delete, select
@@ -27,7 +28,7 @@ from app.schemas.tasks import (
     TaskOut,
     TeamRow,
 )
-from app.services import audit, tasks as svc
+from app.services import audit, notify, tasks as svc
 
 router = APIRouter(prefix="/admin/events", tags=["admin: events"])
 
@@ -145,9 +146,14 @@ async def _item(ctx: Ctx, event_id: uuid.UUID, item_id: uuid.UUID) -> ScheduleIt
 @router.patch("/{event_id}/schedule/{item_id}", response_model=list[ScheduleOut])
 async def edit_schedule(event_id: uuid.UUID, item_id: uuid.UUID, body: SchedulePatch, ctx: Ctx = Depends(admin_ctx(Perm.tasks_manage))):
     s = await _item(ctx, event_id, item_id)
+    old_at = s.at
     for k, v in body.model_dump(exclude_unset=True).items():
         if v is not None or k == "notes":
             setattr(s, k, v.strip() if k == "title" else v)
+    if s.at != old_at:
+        e, b = await _event(ctx, event_id)
+        when = s.at.astimezone(ZoneInfo(ctx.tenant.timezone)).strftime("%-I:%M %p")
+        notify.client(ctx.session, ctx.tenant_id, b.id, "time_changed", f"Time changed: {s.title} now at {when}", e.title, ref_type="event", ref_id=e.id)
     await ctx.session.flush()
     return await _schedule(ctx, event_id)
 

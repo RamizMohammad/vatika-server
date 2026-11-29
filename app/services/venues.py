@@ -46,8 +46,8 @@ async def send_owner_invite(t: Tenant, owner: User, *, by_email: bool = True) ->
     return ShareOut(**messages.share(owner.phone, text))
 
 
-def save_logo(t: Tenant, data: bytes) -> None:
-    t.logo_key = get_storage().put(f"tenants/{t.id}/logo.png", clean_logo(data))
+async def save_logo(t: Tenant, data: bytes) -> None:
+    t.logo_key = await get_storage().aput(f"tenants/{t.id}/logo.png", clean_logo(data))
 
 
 async def create_venue(
@@ -107,7 +107,7 @@ async def create_venue(
     )
     session.add(owner)
     if logo:
-        save_logo(tenant, logo)
+        await save_logo(tenant, logo)
     await session.flush()
     await session.refresh(tenant)
     audit.record(

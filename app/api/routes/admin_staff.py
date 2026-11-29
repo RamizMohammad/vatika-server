@@ -96,7 +96,7 @@ async def staff_photo(user_id: uuid.UUID, ctx: Ctx = Depends(admin_ctx(Perm.staf
     from app.core.storage import get_storage
 
     u = await ctx.session.get(User, user_id)
-    data = get_storage().get(u.photo_key) if u and u.photo_key else None
+    data = await get_storage().aget(u.photo_key) if u and u.photo_key else None
     if data is None:
         raise not_found("no_photo", "No photo yet.")
     return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})

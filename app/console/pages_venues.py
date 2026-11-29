@@ -312,7 +312,7 @@ async def venue_brand_save(tenant_id: uuid.UUID, request: Request):
             logo_file = form.get("logo")
             data = await logo_file.read() if logo_file is not None and hasattr(logo_file, "read") else b""
             if data:
-                venues.save_logo(t, data)  # checks the image before touching the venue row
+                await venues.save_logo(t, data)  # checks the image before touching the venue row
         except ApiError as e:
             return flash(redirect(back), e.message, kind="error")
         t.brand_color, t.highlight_color = brand, accent

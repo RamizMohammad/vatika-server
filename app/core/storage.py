@@ -1,18 +1,28 @@
-"""File storage for logos and worker photos.
+"""File storage for logos, photos and any other uploads.
 
-Local disk for now (a Docker volume). Keys are relative paths so an S3-compatible
-backend can replace this later without changing the database.
+Two backends behind one interface (put / get / delete, plus async aput / aget / adelete for routes):
+- PixelVault (https://pixelvault.vrindavanvatika.co.in): every file is sent to POST /files and kept as-is.
+  Its keys look like 'pv/<file_id>'.
+- Local disk (a Docker volume): keys are relative paths like 'tenants/<id>/logo.png'.
+
+With STORAGE_BACKEND=pixelvault new files go to PixelVault, and keys saved earlier on local disk
+are still read from disk, so nothing already uploaded breaks.
 """
 
 import io
-from pathlib import Path
+import logging
+from pathlib import Path, PurePosixPath
 
+import httpx
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.core.config import get_settings
-from app.core.errors import bad_request
+from app.core.errors import ApiError, bad_request
+
+log = logging.getLogger(__name__)
 
 ALLOWED_FORMATS = {"PNG": "png", "JPEG": "jpg", "WEBP": "webp"}
+PV_PREFIX = "pv/"
 
 
 class LocalStorage:
@@ -41,14 +51,156 @@ class LocalStorage:
         if p.exists():
             p.unlink()
 
+    async def aput(self, key: str, data: bytes) -> str:
+        return self.put(key, data)
 
-_storage: LocalStorage | None = None
+    async def aget(self, key: str) -> bytes | None:
+        return self.get(key)
+
+    async def adelete(self, key: str) -> None:
+        self.delete(key)
 
 
-def get_storage() -> LocalStorage:
+def _content_type(name: str) -> str:
+    return {
+        ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
+        ".pdf": "application/pdf", ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }.get(PurePosixPath(name).suffix.lower(), "application/octet-stream")
+
+
+def _owner(key: str) -> str:
+    """PixelVault's user_id: the venue's tenant id for 'tenants/<id>/...' keys, else 'eventflow'."""
+    parts = key.split("/")
+    return parts[1] if len(parts) > 2 and parts[0] == "tenants" else "eventflow"
+
+
+def _file_id(body) -> str:
+    """The id from the /files answer. Accepts {'file_id': ...}, {'id': ...} or the same under 'file' / 'data'."""
+    if isinstance(body, dict):
+        for k in ("file_id", "id", "object_id"):
+            if isinstance(body.get(k), (str, int)):
+                return str(body[k])
+        for k in ("file", "data", "meta"):
+            if isinstance(body.get(k), dict):
+                try:
+                    return _file_id(body[k])
+                except ValueError:
+                    pass
+    raise ValueError(f"PixelVault answer has no file id: {str(body)[:200]}")
+
+
+class PixelVaultStorage:
+    """New files go to PixelVault; old local keys are still read from (and deleted on) local disk."""
+
+    def __init__(self, base_url: str, api_key: str | None, local: LocalStorage, timeout: float = 20.0):
+        self.base = base_url.rstrip("/")
+        self.headers = {"X-API-Key": api_key} if api_key else {}
+        self.timeout = timeout
+        self.local = local
+        self._sync: httpx.Client | None = None
+        self._async: httpx.AsyncClient | None = None
+
+    # -- clients (kept open, so connections are reused)
+    @property
+    def sync(self) -> httpx.Client:
+        if self._sync is None:
+            self._sync = httpx.Client(base_url=self.base, headers=self.headers, timeout=self.timeout)
+        return self._sync
+
+    @property
+    def aclient(self) -> httpx.AsyncClient:
+        if self._async is None:
+            self._async = httpx.AsyncClient(base_url=self.base, headers=self.headers, timeout=self.timeout)
+        return self._async
+
+    @staticmethod
+    def _fail(what: str, e: Exception) -> ApiError:
+        log.error("PixelVault %s failed: %s", what, e)
+        return ApiError(502, "storage_unavailable", "Could not save the file right now. Please try again.")
+
+    @staticmethod
+    def _id(key: str) -> str:
+        return key[len(PV_PREFIX):]
+
+    # -- sync (PDF building and other non-async code)
+    def put(self, key: str, data: bytes) -> str:
+        name = PurePosixPath(key).name
+        try:
+            r = self.sync.post("/files", params={"user_id": _owner(key)}, files={"file": (name, data, _content_type(name))})
+            r.raise_for_status()
+            return PV_PREFIX + _file_id(r.json())
+        except (httpx.HTTPError, ValueError) as e:
+            raise self._fail("upload", e) from e
+
+    def get(self, key: str) -> bytes | None:
+        if not key.startswith(PV_PREFIX):
+            return self.local.get(key)
+        try:
+            r = self.sync.get(f"/files/{self._id(key)}")
+            if r.status_code == 404:
+                return None
+            r.raise_for_status()
+            return r.content
+        except httpx.HTTPError as e:
+            log.error("PixelVault download failed: %s", e)
+            return None
+
+    def delete(self, key: str) -> None:
+        if not key.startswith(PV_PREFIX):
+            return self.local.delete(key)
+        try:
+            self.sync.delete(f"/files/{self._id(key)}")
+        except httpx.HTTPError as e:
+            log.warning("PixelVault delete failed (left behind): %s", e)
+
+    # -- async (routes)
+    async def aput(self, key: str, data: bytes) -> str:
+        name = PurePosixPath(key).name
+        try:
+            r = await self.aclient.post("/files", params={"user_id": _owner(key)}, files={"file": (name, data, _content_type(name))})
+            r.raise_for_status()
+            return PV_PREFIX + _file_id(r.json())
+        except (httpx.HTTPError, ValueError) as e:
+            raise self._fail("upload", e) from e
+
+    async def aget(self, key: str) -> bytes | None:
+        if not key.startswith(PV_PREFIX):
+            return self.local.get(key)
+        try:
+            r = await self.aclient.get(f"/files/{self._id(key)}")
+            if r.status_code == 404:
+                return None
+            r.raise_for_status()
+            return r.content
+        except httpx.HTTPError as e:
+            log.error("PixelVault download failed: %s", e)
+            return None
+
+    async def adelete(self, key: str) -> None:
+        if not key.startswith(PV_PREFIX):
+            return self.local.delete(key)
+        try:
+            await self.aclient.delete(f"/files/{self._id(key)}")
+        except httpx.HTTPError as e:
+            log.warning("PixelVault delete failed (left behind): %s", e)
+
+
+Storage = LocalStorage | PixelVaultStorage
+_storage: Storage | None = None
+
+
+def local_root() -> Path:
+    """The local disk folder (old uploads; the console's disk figures)."""
+    s = get_storage()
+    return s.local.root if isinstance(s, PixelVaultStorage) else s.root
+
+
+def get_storage() -> Storage:
     global _storage
     if _storage is None:
-        _storage = LocalStorage(get_settings().storage_dir)
+        s = get_settings()
+        local = LocalStorage(s.storage_dir)
+        _storage = PixelVaultStorage(s.pixelvault_url, s.pixelvault_api_key, local) if s.storage_backend == "pixelvault" else local
     return _storage
 
 

@@ -45,8 +45,8 @@ def entry_out(e: MoneyEntry) -> EntryOut:
     return out
 
 
-def _photo_response(key: str | None) -> Response:
-    data = get_storage().get(key) if key else None
+async def _photo_response(key: str | None) -> Response:
+    data = await get_storage().aget(key) if key else None
     if data is None:
         raise not_found("no_photo", "No photo yet.")
     return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
@@ -141,13 +141,13 @@ async def void_entry(entry_id: uuid.UUID, body: VoidIn, ctx: Ctx = Depends(admin
 async def entry_photo_upload(entry_id: uuid.UUID, file: UploadFile = File(...), ctx: Ctx = Depends(admin_ctx(Perm.money_view))):
     e = await _entry(ctx, entry_id)
     ctx.require(Perm.money_edit if e.direction == "in" else Perm.money_pay)
-    e.photo_key = get_storage().put(f"tenants/{ctx.tenant_id}/hisaab/entries/{e.id}.jpg", clean_photo(await file.read(), PHOTO_PX))
+    e.photo_key = await get_storage().aput(f"tenants/{ctx.tenant_id}/hisaab/entries/{e.id}.jpg", clean_photo(await file.read(), PHOTO_PX))
     return entry_out(e)
 
 
 @router.get("/entries/{entry_id}/photo")
 async def entry_photo(entry_id: uuid.UUID, ctx: Ctx = Depends(admin_ctx(Perm.money_view))):
-    return _photo_response((await _entry(ctx, entry_id)).photo_key)
+    return await _photo_response((await _entry(ctx, entry_id)).photo_key)
 
 
 # ---------------------------------------------------------------- A41 customers to receive from
@@ -241,13 +241,13 @@ async def void_vendor_bill(vendor_id: uuid.UUID, bill_id: uuid.UUID, body: VoidI
 @router.put("/vendors/{vendor_id}/bills/{bill_id}/photo", response_model=VendorAccountOut)
 async def vendor_bill_photo_upload(vendor_id: uuid.UUID, bill_id: uuid.UUID, file: UploadFile = File(...), ctx: Ctx = Depends(admin_ctx(Perm.money_pay))):
     b = await _bill(ctx, vendor_id, bill_id)
-    b.photo_key = get_storage().put(f"tenants/{ctx.tenant_id}/hisaab/bills/{b.id}.jpg", clean_photo(await file.read(), PHOTO_PX))
+    b.photo_key = await get_storage().aput(f"tenants/{ctx.tenant_id}/hisaab/bills/{b.id}.jpg", clean_photo(await file.read(), PHOTO_PX))
     return await _account(ctx, await _vendor(ctx, vendor_id))
 
 
 @router.get("/vendors/{vendor_id}/bills/{bill_id}/photo")
 async def vendor_bill_photo(vendor_id: uuid.UUID, bill_id: uuid.UUID, ctx: Ctx = Depends(admin_ctx(Perm.money_view))):
-    return _photo_response((await _bill(ctx, vendor_id, bill_id)).photo_key)
+    return await _photo_response((await _bill(ctx, vendor_id, bill_id)).photo_key)
 
 
 @router.post("/vendors/{vendor_id}/payments", response_model=VendorPaid, status_code=201)

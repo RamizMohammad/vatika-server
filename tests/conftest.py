@@ -20,6 +20,7 @@ os.environ["OTP_MAX_PER_HOUR"] = "1000"
 os.environ["JWT_SECRET"] = "test-secret-0123456789-0123456789"
 os.environ["OTP_SECRET"] = "test-otp-secret-0123456789-012345"
 os.environ.setdefault("STORAGE_DIR", "/tmp/eventflow-test-storage")
+os.environ["STORAGE_BACKEND"] = "local"  # tests never upload to PixelVault
 
 import pytest  # noqa: E402
 import pytest_asyncio  # noqa: E402

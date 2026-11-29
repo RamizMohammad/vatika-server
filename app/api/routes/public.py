@@ -15,7 +15,7 @@ from app.core.text import normalize_phone
 from app.models import Booking, Enquiry, Tenant
 from app.schemas.bookings import PublicEnquiryIn
 from app.schemas.platform import BrandingOut
-from app.services import documents
+from app.services import documents, notify
 from app.services.branding import branding
 from app.services.doclinks import read_link
 
@@ -38,7 +38,7 @@ async def venue_branding(slug: str):
 @router.get("/public/venues/{slug}/logo")
 async def venue_logo(slug: str):
     t = await _venue(slug)
-    data = get_storage().get(t.logo_key) if t.logo_key else None
+    data = await get_storage().aget(t.logo_key) if t.logo_key else None
     if data is None:
         raise not_found("no_logo", "This venue has no logo yet.")
     return Response(content=data, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
@@ -88,6 +88,9 @@ async def website_enquiry(slug: str, body: PublicEnquiryIn, request: Request):
                 notes=[],
             )
         )
+        notify.admin(session, t.id, "enquiry", "New enquiry from website",
+                     ", ".join(x for x in (body.name.strip(), body.occasion, body.event_date.strftime("%d %b") if body.event_date else None) if x),
+                     ref_type="enquiry")
     return {"ok": True, "message": f"Thank you! {t.name} will call you soon."}
 
 

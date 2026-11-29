@@ -24,8 +24,8 @@ from app.schemas.bookings import (
     VoidIn,
 )
 from app.schemas.venue import ShareOut
-from app.services import audit, documents, messages
-from app.services.billing import build_bill, item_out, load_bill_parts, next_number, payment_out, totals
+from app.services import audit, documents, messages, notify
+from app.services.billing import build_bill, inr, item_out, load_bill_parts, next_number, payment_out, totals
 from app.services.doclinks import make_link
 
 router = APIRouter(prefix="/admin/bookings", tags=["admin: bill & payments"])
@@ -146,6 +146,11 @@ async def add_payment(booking_id: uuid.UUID, body: PaymentIn, ctx: Ctx = Depends
     ctx.session.add(p)
     await ctx.session.flush()
     after = totals(b, items, payments + [p])
+    if p.kind != "refund":
+        notify.admin(ctx.session, ctx.tenant_id, "payment", f"Payment received · {b.customer_name} paid {inr(p.amount)}", b.title,
+                     booking_id=b.id, ref_type="booking", ref_id=b.id, perm="money.view", actor_id=ctx.id)
+        if b.show_payments_to_client:
+            notify.client(ctx.session, ctx.tenant_id, b.id, "payment", f"Payment received: {inr(p.amount)}", f"Receipt {p.receipt_no}", ref_type="payment", ref_id=p.id)
     audit.record(ctx.session, actor_type="admin", actor_id=ctx.id, action="payment.add", tenant_id=ctx.tenant_id, entity="booking", entity_id=b.id, data={"amount": str(p.amount), "receipt": p.receipt_no})
     return PaymentCreated(
         payment=payment_out(p),

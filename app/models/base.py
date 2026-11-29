@@ -46,4 +46,6 @@ TENANT_TABLES = [
     "vendors", "vendor_bills", "money_entries",
     # Phase 7
     "tasks", "task_links", "task_updates", "task_photos", "schedule_items", "event_crew", "task_lists",
+    # Phase 9
+    "notifications", "dg_entries",
 ]
