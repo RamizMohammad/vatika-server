@@ -86,7 +86,7 @@ async def update_tenant(tenant_id: uuid.UUID, body: TenantPatch, ctx: Ctx = Depe
 @router.put("/tenants/{tenant_id}/logo", response_model=TenantOut)
 async def upload_logo(tenant_id: uuid.UUID, file: UploadFile = File(...), ctx: Ctx = Depends(platform_ctx)):
     t = await _get(ctx, tenant_id)
-    venues.save_logo(t, await file.read())
+    await venues.save_logo(t, await file.read())
     await ctx.session.flush()
     await ctx.session.refresh(t)
     audit.record(ctx.session, actor_type="platform", actor_id=ctx.id, action="tenant.logo", tenant_id=t.id)

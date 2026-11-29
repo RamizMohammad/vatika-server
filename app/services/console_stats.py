@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import utcnow
-from app.core.storage import get_storage
+from app.core.storage import local_root
 from app.models import AuditLog, Booking, Plan, Space, SuperAdmin, Tenant, User, Worker
 
 GB = 1024**3
@@ -43,7 +43,7 @@ def dir_bytes(path: Path) -> int:
 
 
 def tenant_storage_bytes(tenant_id: uuid.UUID) -> int:
-    return dir_bytes(get_storage().root / "tenants" / str(tenant_id))
+    return dir_bytes(local_root() / "tenants" / str(tenant_id))
 
 
 def fmt_bytes(n: int) -> str:
@@ -123,7 +123,7 @@ async def dashboard(session: AsyncSession) -> Dashboard:
     if last:
         d.bookings_change_pct = round((d.bookings_this_month - last) * 100 / last)
 
-    root = get_storage().root
+    root = local_root()
     usage = shutil.disk_usage(root)
     d.storage_used_pct = round(usage.used * 100 / usage.total) if usage.total else 0
     d.storage_line = f"{fmt_bytes(usage.used)} of {fmt_bytes(usage.total)}"

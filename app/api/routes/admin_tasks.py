@@ -33,7 +33,7 @@ from app.schemas.tasks import (
     TaskRules,
     UpdateOut,
 )
-from app.services import audit, tasks as svc
+from app.services import audit, notify, tasks as svc
 
 router = APIRouter(prefix="/admin", tags=["admin: tasks"])
 
@@ -177,6 +177,8 @@ async def edit_task(task_id: uuid.UUID, body: TaskPatch, ctx: Ctx = Depends(admi
         setattr(t, k, None)
     if t.assignee_id and str(t.assignee_id) in (t.helper_ids or []):
         t.helper_ids = [h for h in t.helper_ids if h != str(t.assignee_id)]
+    if ("due_at" in data and data["due_at"] is not None) or "due_at" in body.clear:
+        svc.log(ctx.session, t, "admin", ctx.id, actor(ctx), "changed", text=t.due_at.isoformat() if t.due_at else None)
     if "assignee_id" in data or "assignee_id" in body.clear:
         name = (await ctx.session.get(Worker, t.assignee_id)).name if t.assignee_id else None
         svc.log(ctx.session, t, "admin", ctx.id, actor(ctx), "assigned", text=name)
@@ -187,7 +189,7 @@ async def edit_task(task_id: uuid.UUID, body: TaskPatch, ctx: Ctx = Depends(admi
 async def delete_task(task_id: uuid.UUID, ctx: Ctx = Depends(admin_ctx(Perm.tasks_manage))):
     t = await get_task(ctx, task_id)
     for p in (await ctx.session.execute(select(TaskPhoto).where(TaskPhoto.task_id == t.id))).scalars():
-        get_storage().delete(p.photo_key)
+        await get_storage().adelete(p.photo_key)
     audit.record(ctx.session, actor_type="admin", actor_id=ctx.id, action="task.delete", tenant_id=ctx.tenant_id, entity="task", entity_id=t.id, data={"title": t.title})
     await ctx.session.delete(t)
     return Response(status_code=204)
@@ -246,17 +248,18 @@ async def _photo(ctx: Ctx, task_id: uuid.UUID, photo_id: uuid.UUID) -> TaskPhoto
 async def add_photo(task_id: uuid.UUID, file: UploadFile = File(...), ctx: Ctx = Depends(admin_ctx(Perm.tasks_manage))):
     t = await get_task(ctx, task_id)
     pid = uuid.uuid4()
-    key = get_storage().put(f"tenants/{ctx.tenant_id}/tasks/{t.id}/{pid}.jpg", clean_photo(await file.read(), PHOTO_PX))
+    key = await get_storage().aput(f"tenants/{ctx.tenant_id}/tasks/{t.id}/{pid}.jpg", clean_photo(await file.read(), PHOTO_PX))
     ctx.session.add(TaskPhoto(id=pid, tenant_id=ctx.tenant_id, task_id=t.id, photo_key=key, taken_by_type="admin", taken_by_id=ctx.id,
                               taken_by_name=actor(ctx), approved_at=svc.utcnow()))
     svc.log(ctx.session, t, "admin", ctx.id, actor(ctx), "photo")
+    await notify.photos_ready(ctx.session, t)
     await ctx.session.flush()
     return await detail(ctx, t)
 
 
 @router.get("/tasks/{task_id}/photos/{photo_id}")
 async def photo(task_id: uuid.UUID, photo_id: uuid.UUID, ctx: Ctx = Depends(admin_ctx(Perm.bookings_view))):
-    data = get_storage().get((await _photo(ctx, task_id, photo_id)).photo_key)
+    data = await get_storage().aget((await _photo(ctx, task_id, photo_id)).photo_key)
     if data is None:
         raise not_found("no_photo", "No photo yet.")
     return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
@@ -274,13 +277,15 @@ async def edit_photo(task_id: uuid.UUID, photo_id: uuid.UUID, body: PhotoPatch, 
         p.hidden = body.hidden
     if body.approved is not None:
         p.approved_at = svc.utcnow() if body.approved else None
+        if body.approved and not p.hidden:
+            await notify.photos_ready(ctx.session, await get_task(ctx, task_id))
     return await detail(ctx, await get_task(ctx, task_id))
 
 
 @router.delete("/tasks/{task_id}/photos/{photo_id}", response_model=TaskDetail)
 async def delete_photo(task_id: uuid.UUID, photo_id: uuid.UUID, ctx: Ctx = Depends(admin_ctx(Perm.tasks_manage))):
     p = await _photo(ctx, task_id, photo_id)
-    get_storage().delete(p.photo_key)
+    await get_storage().adelete(p.photo_key)
     await ctx.session.delete(p)
     await ctx.session.flush()
     return await detail(ctx, await get_task(ctx, task_id))

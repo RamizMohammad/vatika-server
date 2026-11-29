@@ -65,8 +65,11 @@ class Settings(BaseSettings):
     console_cookie_secure: bool | None = None  # None = secure everywhere except dev/test (plain http on localhost)
 
     # Storage
-    storage_backend: Literal["local"] = "local"
+    # pixelvault: new uploads go to PixelVault (files kept as-is); files saved earlier on disk are still read from storage_dir
+    storage_backend: Literal["local", "pixelvault"] = "local"
     storage_dir: str = "./storage"
+    pixelvault_url: str = "https://pixelvault.vrindavanvatika.co.in"
+    pixelvault_api_key: str | None = None  # sent as X-API-Key if PixelVault is given one
     max_upload_mb: int = 8
 
     @field_validator("database_url", "migration_database_url")

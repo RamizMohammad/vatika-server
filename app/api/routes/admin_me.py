@@ -71,7 +71,7 @@ async def upload_my_photo(file: UploadFile = File(...), ctx: Ctx = Depends(admin
     """A04 'Add photo'. Re-encoded as JPEG without location data."""
     u = ctx.user
     jpeg = clean_photo(await file.read())
-    u.photo_key = get_storage().put(f"tenants/{ctx.tenant_id}/users/{u.id}/photo.jpg", jpeg)
+    u.photo_key = await get_storage().aput(f"tenants/{ctx.tenant_id}/users/{u.id}/photo.jpg", jpeg)
     u.updated_at = utcnow()
     audit.record(ctx.session, actor_type="admin", actor_id=u.id, action="admin.photo", tenant_id=ctx.tenant_id)
     return await me(ctx)
@@ -79,7 +79,7 @@ async def upload_my_photo(file: UploadFile = File(...), ctx: Ctx = Depends(admin
 
 @router.get("/me/photo")
 async def my_photo(ctx: Ctx = Depends(admin_ctx(allow_setup=True))):
-    data = get_storage().get(ctx.user.photo_key) if ctx.user.photo_key else None
+    data = await get_storage().aget(ctx.user.photo_key) if ctx.user.photo_key else None
     if data is None:
         raise not_found("no_photo", "No photo yet.")
     return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})

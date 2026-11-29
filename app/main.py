@@ -20,15 +20,18 @@ from app.api.routes import (
     admin_settings,
     admin_staff,
     admin_tasks,
+    admin_updates,
     admin_workers,
     auth_admin,
     auth_client,
     auth_common,
     auth_worker,
+    client_app,
     client_me,
     platform,
     public,
     worker_me,
+    worker_tasks,
 )
 from app import console
 from app.console.core import STATIC_DIR, ConsoleRedirect, console_redirect_handler, render
@@ -100,8 +103,11 @@ def create_app() -> FastAPI:
         admin_reports.router,
         admin_events.router,
         admin_tasks.router,
+        admin_updates.router,
         worker_me.router,
+        worker_tasks.router,
         client_me.router,
+        client_app.router,
     ):
         app.include_router(r, prefix=s.api_prefix)
 

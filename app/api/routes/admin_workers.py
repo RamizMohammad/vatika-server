@@ -173,7 +173,7 @@ async def new_code(worker_id: uuid.UUID, ctx: Ctx = Depends(admin_ctx(Perm.worke
 @router.get("/{worker_id}/photo")
 async def worker_photo(worker_id: uuid.UUID, ctx: Ctx = Depends(admin_ctx(Perm.workers_manage))):
     w = await _get(ctx, worker_id)
-    data = get_storage().get(w.photo_key) if w.photo_key else None
+    data = await get_storage().aget(w.photo_key) if w.photo_key else None
     if data is None:
         raise not_found("no_photo", "No photo yet.")
     return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
