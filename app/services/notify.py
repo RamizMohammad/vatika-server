@@ -1,55 +1,89 @@
-"""In-app updates (Phase 9): the venue team's bell (A10) and the family's Updates (C08).
+"""Sending OTPs and invites: SMS, WhatsApp, email.
 
-Push notifications (FCM) can later read the same rows; for now the apps show them when opened.
+'console' providers just log, for local development. Production uses Twilio
+(SMS + WhatsApp template) and SMTP. WhatsApp OTP needs an approved template;
+when it is missing or fails we fall back to SMS.
 """
 
-import uuid
-from datetime import timedelta
+import json
+import logging
+from email.message import EmailMessage
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+import aiosmtplib
+import httpx
 
-from app.core.security import utcnow
-from app.models import Booking, Notification, Task, Tenant
+from app.core.config import get_settings
 
-
-def admin(session: AsyncSession, tenant_id: uuid.UUID, kind: str, title: str, line: str | None = None, *,
-          booking_id: uuid.UUID | None = None, ref_type: str | None = None, ref_id: uuid.UUID | None = None,
-          perm: str | None = None, actor_id: uuid.UUID | None = None) -> None:
-    """For the venue team. The person who did it has already seen it (marked read for them)."""
-    session.add(Notification(
-        tenant_id=tenant_id, audience="admin", kind=kind, title=title[:160], line=(line or "")[:300] or None,
-        booking_id=booking_id, ref_type=ref_type, ref_id=ref_id, perm=perm, read_by=[str(actor_id)] if actor_id else [],
-    ))
+log = logging.getLogger("eventflow.notify")
 
 
-def client(session: AsyncSession, tenant_id: uuid.UUID, booking_id: uuid.UUID, kind: str, title: str, line: str | None = None, *,
-           ref_type: str | None = None, ref_id: uuid.UUID | None = None) -> None:
-    session.add(Notification(
-        tenant_id=tenant_id, audience="client", kind=kind, title=title[:160], line=(line or "")[:300] or None,
-        booking_id=booking_id, ref_type=ref_type, ref_id=ref_id, read_by=[],
-    ))
+async def _twilio_send(data: dict) -> None:
+    s = get_settings()
+    url = f"https://api.twilio.com/2010-04-01/Accounts/{s.twilio_account_sid}/Messages.json"
+    async with httpx.AsyncClient(timeout=15) as client:
+        r = await client.post(url, data=data, auth=(s.twilio_account_sid, s.twilio_auth_token))
+        r.raise_for_status()
 
 
-async def task_stuck(session: AsyncSession, tenant: Tenant, task: Task, reason: str | None, by: str | None) -> None:
-    from app.services.tasks import task_rules
-
-    if not task_rules(tenant)["notify_stuck"]:
+async def send_sms(to: str, body: str) -> None:
+    s = get_settings()
+    if s.sms_provider == "console":
+        log.warning("SMS to %s: %s", to, body)
         return
-    admin(session, tenant.id, "task_stuck", f"Task stuck · {task.title}", " · ".join(x for x in (reason, by) if x),
-          booking_id=task.booking_id, ref_type="task", ref_id=task.id)
+    await _twilio_send({"To": to, "From": s.twilio_sms_from, "Body": body})
 
 
-async def photos_ready(session: AsyncSession, task: Task) -> None:
-    """Tell the family about new setup photos of a family-visible task (one line per task per hour)."""
-    if not (task.family_visible and task.booking_id):
+async def send_whatsapp_otp(to: str, code: str) -> bool:
+    """Returns False when WhatsApp is not available, so the caller can fall back to SMS."""
+    s = get_settings()
+    if s.whatsapp_provider == "none":
+        return False
+    if s.whatsapp_provider == "console":
+        log.warning("WhatsApp OTP to %s: %s", to, code)
+        return True
+    if not s.twilio_whatsapp_otp_content_sid:
+        return False
+    try:
+        await _twilio_send(
+            {
+                "To": f"whatsapp:{to}",
+                "From": s.twilio_whatsapp_from,
+                "ContentSid": s.twilio_whatsapp_otp_content_sid,
+                "ContentVariables": json.dumps({"1": code}),
+            }
+        )
+        return True
+    except httpx.HTTPError:
+        log.exception("WhatsApp OTP failed, falling back to SMS")
+        return False
+
+
+async def send_email(to: str, subject: str, body: str) -> None:
+    s = get_settings()
+    if s.email_provider == "console":
+        log.warning("Email to %s | %s | %s", to, subject, body)
         return
-    b = await session.get(Booking, task.booking_id)
-    if b is None or not b.show_photos_to_client:
-        return
-    recent = (await session.execute(
-        select(Notification.id).where(Notification.audience == "client", Notification.kind == "photos", Notification.ref_id == task.id,
-                                      Notification.created_at > utcnow() - timedelta(hours=1)).limit(1)
-    )).scalar()
-    if recent is None:
-        client(session, task.tenant_id, task.booking_id, "photos", f"New photos: {task.title}", ref_type="task", ref_id=task.id)
+    msg = EmailMessage()
+    msg["From"] = s.smtp_from
+    msg["To"] = to
+    msg["Subject"] = subject
+    msg.set_content(body)
+    await aiosmtplib.send(
+        msg,
+        hostname=s.smtp_host,
+        port=s.smtp_port,
+        username=s.smtp_username or None,
+        password=s.smtp_password or None,
+        start_tls=s.smtp_starttls,
+    )
+
+
+async def deliver_otp(channel: str, destination: str, code: str) -> str:
+    """Send the code; returns the channel actually used."""
+    if channel == "email":
+        await send_email(destination, "Your EventFlow code", f"Your EventFlow sign-in code is {code}. It works for 5 minutes.")
+        return "email"
+    if await send_whatsapp_otp(destination, code):
+        return "whatsapp"
+    await send_sms(destination, f"{code} is your EventFlow code. It works for 5 minutes. Do not share it.")
+    return "sms"

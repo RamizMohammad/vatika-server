@@ -28,7 +28,7 @@ from app.schemas.tasks import (
     TaskOut,
     TeamRow,
 )
-from app.services import audit, notify, tasks as svc
+from app.services import audit, inapp, tasks as svc
 
 router = APIRouter(prefix="/admin/events", tags=["admin: events"])
 
@@ -153,7 +153,7 @@ async def edit_schedule(event_id: uuid.UUID, item_id: uuid.UUID, body: ScheduleP
     if s.at != old_at:
         e, b = await _event(ctx, event_id)
         when = s.at.astimezone(ZoneInfo(ctx.tenant.timezone)).strftime("%-I:%M %p")
-        notify.client(ctx.session, ctx.tenant_id, b.id, "time_changed", f"Time changed: {s.title} now at {when}", e.title, ref_type="event", ref_id=e.id)
+        inapp.client(ctx.session, ctx.tenant_id, b.id, "time_changed", f"Time changed: {s.title} now at {when}", e.title, ref_type="event", ref_id=e.id)
     await ctx.session.flush()
     return await _schedule(ctx, event_id)
 

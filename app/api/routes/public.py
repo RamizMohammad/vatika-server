@@ -15,7 +15,7 @@ from app.core.text import normalize_phone
 from app.models import Booking, Enquiry, Tenant
 from app.schemas.bookings import PublicEnquiryIn
 from app.schemas.platform import BrandingOut
-from app.services import documents, notify
+from app.services import documents, inapp
 from app.services.branding import branding
 from app.services.doclinks import read_link
 
@@ -88,7 +88,7 @@ async def website_enquiry(slug: str, body: PublicEnquiryIn, request: Request):
                 notes=[],
             )
         )
-        notify.admin(session, t.id, "enquiry", "New enquiry from website",
+        inapp.admin(session, t.id, "enquiry", "New enquiry from website",
                      ", ".join(x for x in (body.name.strip(), body.occasion, body.event_date.strftime("%d %b") if body.event_date else None) if x),
                      ref_type="enquiry")
     return {"ok": True, "message": f"Thank you! {t.name} will call you soon."}

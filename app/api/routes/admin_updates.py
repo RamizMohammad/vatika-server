@@ -17,7 +17,7 @@ from app.core.permissions import Perm
 from app.core.security import utcnow
 from app.core.storage import clean_photo, get_storage
 from app.models import Booking, BookingEvent, DgEntry, MoneyEntry, Notification
-from app.services import audit, notify
+from app.services import audit, inapp
 from app.services.billing import inr
 
 router = APIRouter(prefix="/admin", tags=["admin: updates and DG"])
@@ -64,7 +64,7 @@ async def _holds(ctx: Ctx) -> None:
         )).scalar()
         if seen is None:
             when = b.hold_until.astimezone(ZoneInfo(ctx.tenant.timezone))
-            notify.admin(ctx.session, ctx.tenant_id, "hold_ending", f"Hold ending · {b.title}", when.strftime("%a, %d %b %-I:%M %p"),
+            inapp.admin(ctx.session, ctx.tenant_id, "hold_ending", f"Hold ending · {b.title}", when.strftime("%a, %d %b %-I:%M %p"),
                          booking_id=b.id, ref_type="booking", ref_id=b.id, perm="bookings.view")
     await ctx.session.flush()
 
@@ -234,7 +234,7 @@ async def add_dg(body: DgIn, ctx: Ctx = Depends(admin_ctx(Perm.bookings_view))):
     ctx.session.add(d)
     await ctx.session.flush()
     if (body.kind == "problem" and body.tell_owner) or d.result == "problem":
-        notify.admin(ctx.session, ctx.tenant_id, "dg_problem", "DG problem", body.note or "Test run had a problem", ref_type="dg", ref_id=d.id, actor_id=ctx.id)
+        inapp.admin(ctx.session, ctx.tenant_id, "dg_problem", "DG problem", body.note or "Test run had a problem", ref_type="dg", ref_id=d.id, actor_id=ctx.id)
     if body.kind == "diesel":
         audit.record(ctx.session, actor_type="admin", actor_id=ctx.id, action="dg.diesel", tenant_id=ctx.tenant_id, entity="dg_entry", entity_id=d.id,
                      data={"litres": str(d.litres), "amount": inr(d.amount)})
