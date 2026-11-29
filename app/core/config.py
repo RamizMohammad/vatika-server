@@ -93,6 +93,23 @@ class Settings(BaseSettings):
             return self.console_cookie_secure
         return self.environment not in ("dev", "test")
 
+    def launch_warnings(self) -> list[str]:
+        """Settings that work but are not ready for real venues. Logged at every start (prod and staging)."""
+        w = []
+        if self.sms_provider == "console":
+            w.append("SMS_PROVIDER=console: OTP SMS are only written to the log, not sent.")
+        if self.whatsapp_provider == "console":
+            w.append("WHATSAPP_PROVIDER=console: WhatsApp OTPs are only written to the log.")
+        if self.email_provider == "console":
+            w.append("EMAIL_PROVIDER=console: invite and OTP emails are only written to the log.")
+        if "localhost" in self.public_base_url or "127.0.0.1" in self.public_base_url:
+            w.append("PUBLIC_BASE_URL points at localhost: WhatsApp document links will not open on phones.")
+        if self.storage_backend == "local":
+            w.append("STORAGE_BACKEND=local: uploads stay on this server's disk (not PixelVault).")
+        if any("localhost" in o for o in self.cors_origins):
+            w.append("CORS_ORIGINS still allows localhost.")
+        return w
+
 
 @lru_cache
 def get_settings() -> Settings:
@@ -102,4 +119,6 @@ def get_settings() -> Settings:
             raise RuntimeError("OTP_DEBUG_ECHO must be false in prod")
         if s.jwt_secret.startswith("change-me") or s.otp_secret.startswith("change-me"):
             raise RuntimeError("Set JWT_SECRET and OTP_SECRET in prod")
+        if len(s.jwt_secret) < 32 or len(s.otp_secret) < 32:
+            raise RuntimeError("JWT_SECRET and OTP_SECRET must be at least 32 characters in prod")
     return s

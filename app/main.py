@@ -45,6 +45,10 @@ logging.basicConfig(level=logging.INFO)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await check_db_role()
+    s = get_settings()
+    if s.environment in ("prod", "staging"):
+        for w in s.launch_warnings():
+            logging.getLogger("eventflow.launch").warning(w)
     yield
 
 
@@ -53,7 +57,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         lifespan=lifespan,
         title=s.app_name,
-        version="0.3.0",
+        version="1.0.0",
         docs_url=None if s.is_prod else "/docs",
         redoc_url=None,
         openapi_url=None if s.is_prod else "/openapi.json",
