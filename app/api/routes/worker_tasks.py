@@ -15,7 +15,7 @@ from app.core.security import utcnow
 from app.core.storage import clean_photo, get_storage
 from app.models import Booking, BookingEvent, Department, Space, Task, TaskPhoto, TaskUpdate, User, Worker
 from app.schemas.tasks import TaskBrief, TaskOut
-from app.services import audit, notify, tasks as svc
+from app.services import audit, inapp, tasks as svc
 
 router = APIRouter(prefix="/worker", tags=["worker: work"])
 
@@ -261,7 +261,7 @@ async def add_photo(task_id: uuid.UUID, file: UploadFile = File(...), ctx: Ctx =
                               taken_by_name=w.name, approved_at=None if review else utcnow()))
     svc.log(ctx.session, t, "worker", w.id, w.name, "photo")
     if not review:
-        await notify.photos_ready(ctx.session, t)
+        await inapp.photos_ready(ctx.session, t)
     await ctx.session.flush()
     return await _detail(ctx, t)
 

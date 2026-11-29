@@ -33,7 +33,7 @@ from app.schemas.tasks import (
     TaskRules,
     UpdateOut,
 )
-from app.services import audit, notify, tasks as svc
+from app.services import audit, inapp, tasks as svc
 
 router = APIRouter(prefix="/admin", tags=["admin: tasks"])
 
@@ -252,7 +252,7 @@ async def add_photo(task_id: uuid.UUID, file: UploadFile = File(...), ctx: Ctx =
     ctx.session.add(TaskPhoto(id=pid, tenant_id=ctx.tenant_id, task_id=t.id, photo_key=key, taken_by_type="admin", taken_by_id=ctx.id,
                               taken_by_name=actor(ctx), approved_at=svc.utcnow()))
     svc.log(ctx.session, t, "admin", ctx.id, actor(ctx), "photo")
-    await notify.photos_ready(ctx.session, t)
+    await inapp.photos_ready(ctx.session, t)
     await ctx.session.flush()
     return await detail(ctx, t)
 
@@ -278,7 +278,7 @@ async def edit_photo(task_id: uuid.UUID, photo_id: uuid.UUID, body: PhotoPatch, 
     if body.approved is not None:
         p.approved_at = svc.utcnow() if body.approved else None
         if body.approved and not p.hidden:
-            await notify.photos_ready(ctx.session, await get_task(ctx, task_id))
+            await inapp.photos_ready(ctx.session, await get_task(ctx, task_id))
     return await detail(ctx, await get_task(ctx, task_id))
 
 

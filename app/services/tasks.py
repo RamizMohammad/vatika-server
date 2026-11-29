@@ -226,8 +226,8 @@ async def change_status(session: AsyncSession, task: Task, status: str, reason: 
     task.status = status
     log(session, task, actor_type, actor_id, actor_name, kind, status, reason.strip() if reason else None)
     if status == "stuck":
-        from app.services import notify
+        from app.services import inapp
 
         tenant = await session.get(Tenant, task.tenant_id)
         if tenant is not None:
-            await notify.task_stuck(session, tenant, task, task.stuck_reason, actor_name)
+            await inapp.task_stuck(session, tenant, task, task.stuck_reason, actor_name)
