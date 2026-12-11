@@ -105,7 +105,12 @@ class SecurityHeadersMiddleware:
                 elif path.startswith(self.legal_base):
                     add("content-security-policy", _LEGAL_CSP)
                 elif path.startswith(self.api_prefix):
-                    add("content-security-policy", _API_CSP)
+                    # JSON answers get the locked-down CSP. Files (PDF receipts and invoices opened from
+                    # WhatsApp links, photos, Excel) must not: 'sandbox' / default-src 'none' stop the
+                    # browser's PDF viewer from showing the document.
+                    ctype = dict((k.lower(), v) for k, v in headers).get(b"content-type", b"").decode("latin-1").lower()
+                    if not ctype or ctype.startswith(("application/json", "text/")):
+                        add("content-security-policy", _API_CSP)
                     # API answers carry personal data: never keep them in a shared or disk cache.
                     add("cache-control", "no-store")
                 message["headers"] = headers

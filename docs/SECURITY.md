@@ -10,7 +10,7 @@ has a test in `tests/test_security.py` that fails without the fix.
 | 1 | High | `POST /auth/admin/password-login` had no limit on wrong passwords: unlimited guessing of owner/manager passwords. | Wrong tries are counted per account (shared across workers, in `audit_log`); after `LOGIN_MAX_FAILURES` (8) in 15 minutes sign-in answers `429 login_locked`. Unknown accounts are counted too, so the lock does not reveal which accounts exist. |
 | 2 | High | `POST /auth/platform/login` gave a full Super Admin token with only a password, skipping the console's email code (2-step), and had no guess limit. | Off in staging/prod (`404`) unless `PLATFORM_API_LOGIN=true`; same lockout as #1. A launch warning is logged when it is on. |
 | 3 | High | uvicorn ran with `--forwarded-allow-ips='*'` and the website form read `X-Forwarded-For` itself, so anyone could fake their IP and get around the per-IP enquiry limit (and every IP in logs could be forged). | Proxy headers are trusted only from `FORWARDED_ALLOW_IPS` (localhost and the Docker bridge nginx uses). The form uses the client address uvicorn resolved. |
-| 4 | High | No request-rate limit at all: floods of OTP requests (SMS/WhatsApp cost, "SMS pumping"), sign-in attempts and API calls. | `RateLimitMiddleware`: per-IP sliding windows. Sign-in (`/auth/*`, console sign-in): 20/min. Public website form and deletion form: 6/min. Everything else: 240/min. Memory stays bounded under an IP flood. `/health` is never limited. |
+| 4 | High | No request-rate limit at all: floods of OTP requests (SMS/WhatsApp cost, "SMS pumping"), sign-in attempts and API calls. | `RateLimitMiddleware`: per-IP sliding windows. Sign-in (`/auth/*`, console sign-in): 60/min (venue staff share one Wi-Fi IP; OTPs also have per-number limits). Public website form and deletion form: 6/min. Everything else: 240/min. Memory stays bounded under an IP flood. `/health` is never limited. |
 | 5 | Medium | Request bodies were read into memory with no size cap (`await file.read()`), so one large upload could exhaust memory. | `BodySizeLimitMiddleware`: uploads up to `MAX_UPLOAD_MB + 1`, other bodies 1 MB, checked against `Content-Length` *and* while streaming. |
 | 6 | Medium | Image "decompression bombs": a small PNG that decodes to hundreds of megapixels. | Images over `MAX_IMAGE_PIXELS` (40 MP) are refused before decoding. |
 | 7 | Medium | No browser security headers. | `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, HSTS outside dev, a CSP for the console (`frame-ancestors 'none'`, `object-src 'none'`, `form-action 'self'`), a locked-down CSP and `Cache-Control: no-store` on every API answer (they carry personal data). |
@@ -47,7 +47,7 @@ The in-app limits are the second line. Large floods (DDoS) must be stopped befor
    ```nginx
    # http { } level
    limit_req_zone  $binary_remote_addr zone=ef_api:10m  rate=10r/s;
-   limit_req_zone  $binary_remote_addr zone=ef_auth:10m rate=30r/m;
+   limit_req_zone  $binary_remote_addr zone=ef_auth:10m rate=60r/m;
    limit_conn_zone $binary_remote_addr zone=ef_conn:10m;
 
    # server { } for the API
@@ -59,7 +59,27 @@ The in-app limits are the second line. Large floods (DDoS) must be stopped befor
    location /            { limit_req zone=ef_api  burst=40 nodelay; proxy_pass http://127.0.0.1:8001; include proxy_params; }
    ```
 
-   `proxy_params` must set `X-Forwarded-For $proxy_add_x_forwarded_for` and `X-Forwarded-Proto $scheme`.
+   `proxy_params` must set `X-Forwarded-For $remote_addr` (overwrite, do not append what the client sent) and
+   `X-Forwarded-Proto $scheme`.
+
+   **With Cloudflare in front** nginx sees Cloudflare's addresses, not the visitor's. Without the lines
+   below, every visitor coming through the same Cloudflare edge shares one rate-limit bucket (nginx and
+   the API), and real people get `429`. Restore the real IP first (http level):
+
+   ```nginx
+   # https://www.cloudflare.com/ips-v4 and ips-v6 (refresh now and then)
+   set_real_ip_from 173.245.48.0/20;  set_real_ip_from 103.21.244.0/22;  set_real_ip_from 103.22.200.0/22;
+   set_real_ip_from 103.31.4.0/22;    set_real_ip_from 141.101.64.0/18;  set_real_ip_from 108.162.192.0/18;
+   set_real_ip_from 190.93.240.0/20;  set_real_ip_from 188.114.96.0/20;  set_real_ip_from 197.234.240.0/22;
+   set_real_ip_from 198.41.128.0/17;  set_real_ip_from 162.158.0.0/15;   set_real_ip_from 104.16.0.0/13;
+   set_real_ip_from 104.24.0.0/14;    set_real_ip_from 172.64.0.0/13;    set_real_ip_from 131.0.72.0/22;
+   set_real_ip_from 2400:cb00::/32;   set_real_ip_from 2606:4700::/32;   set_real_ip_from 2803:f800::/32;
+   set_real_ip_from 2405:b500::/32;   set_real_ip_from 2405:8100::/32;   set_real_ip_from 2a06:98c0::/29;
+   set_real_ip_from 2c0f:f248::/32;
+   real_ip_header CF-Connecting-IP;
+   ```
+
+   Then `$remote_addr`, `$binary_remote_addr` and the `X-Forwarded-For $remote_addr` sent to the API are the visitor.
 3. TLS 1.2+ only, HSTS is sent by the API.
 4. PostgreSQL listens only on the Docker network, never on a public interface.
 

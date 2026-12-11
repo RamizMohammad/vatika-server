@@ -151,8 +151,29 @@ async def test_security_headers_on_api_and_console(client):
     assert r.headers["x-content-type-options"] == "nosniff"
     assert r.headers["x-frame-options"] == "DENY"
     assert r.headers["cache-control"] == "no-store"
+    assert "sandbox" in r.headers["content-security-policy"]
     r = await client.get("/console/sign-in")
     assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
+
+
+async def test_pdf_answers_have_no_sandbox_csp():
+    """WhatsApp receipt / invoice links open in the phone's browser: a sandbox CSP blocks its PDF viewer."""
+    from app.core.hardening import SecurityHeadersMiddleware
+
+    async def pdf_app(scope, receive, send):
+        await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/pdf")]})
+        await send({"type": "http.response.body", "body": b"%PDF-1.4"})
+
+    sent = []
+
+    async def send(message):
+        sent.append(message)
+
+    mw = SecurityHeadersMiddleware(pdf_app, api_prefix="/api/v1", console_base="/console", legal_base="/legal")
+    await mw({"type": "http", "path": "/api/v1/public/docs/x.pdf"}, None, send)
+    headers = dict(sent[0]["headers"])
+    assert b"content-security-policy" not in headers
+    assert headers[b"x-content-type-options"] == b"nosniff" and headers[b"cache-control"] == b"no-store"
 
 
 async def test_docs_hidden_in_prod():

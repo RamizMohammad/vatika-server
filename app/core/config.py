@@ -77,7 +77,9 @@ class Settings(BaseSettings):
     # Abuse protection (per client IP, per worker process). See app/core/hardening.py.
     rate_limit_enabled: bool = True
     rate_limit_per_minute: int = 240
-    rate_limit_auth_per_minute: int = 20
+    # 60, not lower: a venue's staff share one Wi-Fi IP (and mobile carriers share IPs), and a wedding
+    # morning can mean 20-30 one-time workers signing in at once. OTPs have their own per-number limits.
+    rate_limit_auth_per_minute: int = 60
     rate_limit_public_form_per_minute: int = 6
     # Wrong passwords allowed per account in 15 minutes before sign-in is paused.
     login_max_failures: int = 8
