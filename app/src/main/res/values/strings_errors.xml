@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Error texts for codes added in Phases 7-10 (tasks, worker app, DG, security limits). -->
+<resources>
+    <string name="err_rate_limited">Too many tries from this network. Please wait a minute and try again.</string>
+    <string name="err_login_locked">Too many wrong passwords. Wait 15 minutes, or sign in with OTP.</string>
+    <string name="err_too_large">This is too big to send. Try a smaller photo.</string>
+    <string name="err_image_too_big">This photo is too large. Please use a smaller photo.</string>
+    <string name="err_storage_unavailable">Could not save the file right now. Please try again.</string>
+    <string name="err_worker_turned_off">A worker with this phone is turned off. Turn them on in People first.</string>
+    <string name="err_task_waiting">Finish the tasks before this one first.</string>
+    <string name="err_photo_needed">Add a photo to finish this task.</string>
+    <string name="err_reason_needed">Say why it is stuck.</string>
+    <string name="err_link_loop">That would make the tasks wait for each other.</string>
+    <string name="err_other_event">Both tasks must be for the same event.</string>
+    <string name="err_list_exists">A list with this name already exists.</string>
+    <string name="err_task_done">This work is already done.</string>
+    <string name="err_task_not_found">This work is not yours or was removed.</string>
+    <string name="err_meter_back">The end reading is less than the start reading.</string>
+    <string name="err_event_needed">Pick the event.</string>
+    <string name="err_diesel_needed">Add the litres and the amount.</string>
+    <string name="err_note_needed">Say what happened.</string>
+    <string name="err_not_shared">The venue has not shared this in the app.</string>
+</resources>

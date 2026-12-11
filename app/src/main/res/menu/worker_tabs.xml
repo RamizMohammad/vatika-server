@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Worker bottom navigation (W06 style prompt): Home, My work, Alerts, Me. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/workerHome" android:icon="@drawable/ic_home" android:title="@string/tab_home" />
+    <item android:id="@+id/myWork" android:icon="@drawable/ic_task_alt" android:title="@string/w_tab_work" />
+    <item android:id="@+id/workerAlerts" android:icon="@drawable/ic_notifications" android:title="@string/w_tab_alerts" />
+    <item android:id="@+id/workerMe" android:icon="@drawable/ic_person" android:title="@string/w_tab_me" />
+</menu>
