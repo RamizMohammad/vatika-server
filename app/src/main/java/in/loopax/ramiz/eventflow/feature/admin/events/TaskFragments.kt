@@ -18,7 +18,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import coil.load
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import com.google.android.material.textfield.TextInputLayout
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
@@ -66,6 +66,7 @@ import `in`.loopax.ramiz.eventflow.feature.admin.switchRow
 import `in`.loopax.ramiz.eventflow.feature.admin.text
 import `in`.loopax.ramiz.eventflow.feature.admin.value
 import `in`.loopax.ramiz.eventflow.feature.auth.AuthSession
+import `in`.loopax.ramiz.eventflow.feature.auth.indianPhone
 import `in`.loopax.ramiz.eventflow.ui.widget.BrandButton
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -92,6 +93,7 @@ class TaskEditFragment : Fragment(R.layout.fragment_simple_list) {
     private var eventStart: ZonedDateTime? = null
 
     private var assignee: String? = null
+    private var newPerson: NewAssignee? = null // typed in 'Not in the list'
     private var helpers: List<String> = emptyList()
     private var before: List<String> = emptyList()
     private var dueDate: LocalDate? = null
@@ -142,6 +144,8 @@ class TaskEditFragment : Fragment(R.layout.fragment_simple_list) {
 
     private fun name(id: String?) = workers.firstOrNull { it.id == id }?.name
 
+    private fun whoLine(): String = newPerson?.let { getString(R.string.new_person_line, it.name) } ?: name(assignee) ?: getString(R.string.no_one_yet)
+
     private fun show() {
         val ctx = requireContext()
         val e = existing
@@ -156,8 +160,10 @@ class TaskEditFragment : Fragment(R.layout.fragment_simple_list) {
 
         lateinit var who: TextInputLayout
         lateinit var help: TextInputLayout
-        who = col.pickerField(getString(R.string.field_who), name(assignee) ?: getString(R.string.no_one_yet), R.drawable.ic_person) {
-            pickWorker(dept.checkedKey) { id -> assignee = id; who.value = name(id) ?: getString(R.string.no_one_yet); helpers = helpers - setOfNotNull(id); help.value = helperLine() }
+        who = col.pickerField(getString(R.string.field_who), whoLine(), R.drawable.ic_person) {
+            pickWorker(dept.checkedKey, onNew = { person -> newPerson = person; assignee = null; who.value = whoLine() }) { id ->
+                assignee = id; newPerson = null; who.value = whoLine(); helpers = helpers - setOfNotNull(id); help.value = helperLine()
+            }
         }
         help = col.pickerField(getString(R.string.field_helpers), helperLine(), R.drawable.ic_groups) {
             pickHelpers { help.value = helperLine() }
@@ -215,14 +221,14 @@ class TaskEditFragment : Fragment(R.layout.fragment_simple_list) {
                     apiCall {
                         api.addTask(TaskIn(
                             title = title.value, notes = notes.value.ifBlank { null }, eventId = eventId, departmentId = dept.checkedKey,
-                            assigneeId = assignee, helperIds = helpers, dueAt = due, photoRequired = photo, familyVisible = family,
+                            assigneeId = assignee, newAssignee = newPerson, helperIds = helpers, dueAt = due, photoRequired = photo, familyVisible = family,
                             repeat = repeat(), beforeIds = before,
                         ))
                     }
                 } else {
                     val clear = buildList {
                         if (dept.checkedKey == null && e.departmentId != null) add("department_id")
-                        if (assignee == null && e.assigneeId != null) add("assignee_id")
+                        if (assignee == null && newPerson == null && e.assigneeId != null) add("assignee_id")
                         if (due == null && e.dueAt != null) add("due_at")
                         if (eventId == null && repeat() == null && e.repeat != null) add("repeat")
                         if (notes.value.isBlank() && !e.notes.isNullOrBlank()) add("notes")
@@ -230,7 +236,7 @@ class TaskEditFragment : Fragment(R.layout.fragment_simple_list) {
                     apiCall {
                         api.editTask(e.id, TaskPatch(
                             title = title.value, notes = notes.value.ifBlank { null }, departmentId = dept.checkedKey, assigneeId = assignee,
-                            helperIds = helpers, dueAt = due, photoRequired = photo, familyVisible = family, repeat = repeat(), clear = clear,
+                            newAssignee = newPerson, helperIds = helpers, dueAt = due, photoRequired = photo, familyVisible = family, repeat = repeat(), clear = clear,
                         ))
                     }
                 }
@@ -238,7 +244,8 @@ class TaskEditFragment : Fragment(R.layout.fragment_simple_list) {
                 when (res) {
                     is ApiResult.Ok -> {
                         showSaved(getString(if (e == null) R.string.task_created else R.string.toast_saved))
-                        findNavController().navigateUp()
+                        val invite = res.value.newWorker
+                        if (invite != null) sendCode(invite) else findNavController().navigateUp()
                     }
                     is ApiResult.Err -> { error.text = ErrorText.of(ctx, res.error); error.isVisible = true }
                 }
@@ -250,21 +257,65 @@ class TaskEditFragment : Fragment(R.layout.fragment_simple_list) {
 
     private fun beforeLine(): String = before.mapNotNull { id -> eventTasks.firstOrNull { it.id == id }?.title }.joinToString(", ").ifBlank { getString(R.string.none) }
 
-    /** Workers of the chosen department first; 'No one yet' on top. */
-    private fun pickWorker(deptId: String?, onPick: (String?) -> Unit) {
+    /** 'No one yet', then '+ Not in the list' (adds a one-time worker), then workers of the chosen department first. */
+    private fun pickWorker(deptId: String?, onNew: (NewAssignee) -> Unit, onPick: (String?) -> Unit) {
         val sorted = workers.sortedWith(compareBy({ it.departmentId != deptId }, { it.name }))
-        val labels = listOf(getString(R.string.no_one_yet)) + sorted.map { w -> listOfNotNull(w.name, w.departmentName ?: w.jobTitle).joinToString(" · ") }
-        val sel = sorted.indexOfFirst { it.id == assignee }.let { if (it < 0) 0 else it + 1 }
-        MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.field_who)
-            .setSingleChoiceItems(labels.toTypedArray(), sel) { d, which -> d.dismiss(); onPick(if (which == 0) null else sorted[which - 1].id) }
+        val labels = listOf(getString(R.string.no_one_yet), getString(R.string.not_in_list)) +
+            sorted.map { w -> listOfNotNull(w.name, w.departmentName ?: w.jobTitle).joinToString(" · ") }
+        val sel = when {
+            newPerson != null -> 1
+            else -> sorted.indexOfFirst { it.id == assignee }.let { if (it < 0) 0 else it + 2 }
+        }
+        EfDialog(requireContext()).setTitle(R.string.field_who)
+            .setSingleChoiceItems(labels.toTypedArray(), sel) { d, which ->
+                d.dismiss()
+                when (which) {
+                    0 -> onPick(null)
+                    1 -> askNewPerson(onNew)
+                    else -> onPick(sorted[which - 2].id)
+                }
+            }
             .setNegativeButton(R.string.action_cancel, null).show()
+    }
+
+    /** Name and phone of someone who is not a worker yet. Saving the task adds them as a one-time worker. */
+    private fun askNewPerson(onNew: (NewAssignee) -> Unit) {
+        val ctx = requireContext()
+        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        box.text(getString(R.string.not_in_list_line), R.style.TextAppearance_EventFlow_Body_Secondary)
+        val name = box.input(getString(R.string.field_name), newPerson?.name)
+        val phone = box.input(getString(R.string.field_phone), newPerson?.phone?.removePrefix("+91"), InputType.TYPE_CLASS_PHONE)
+        val dialog = EfDialog(ctx).setTitle(R.string.not_in_list).setView(box)
+            .setPositiveButton(R.string.add, null).setNegativeButton(R.string.action_cancel, null).show()
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            if (name.value.trim().length < 2) { name.error = getString(R.string.err_name_short); return@setOnClickListener }
+            val p = indianPhone(phone.value) ?: run { phone.error = getString(R.string.err_invalid_phone); return@setOnClickListener }
+            dialog.dismiss()
+            onNew(NewAssignee(name.value.trim(), p))
+        }
+    }
+
+    /** After saving: the new one-time worker gets their code on WhatsApp so they can sign in and see the task. */
+    private fun sendCode(invite: NewWorkerInvite) {
+        val ctx = requireContext()
+        val person = newPerson
+        EfDialog(ctx)
+            .setTitle(if (invite.created) R.string.new_worker_added else R.string.worker_found)
+            .setMessage(getString(R.string.new_worker_code_line, person?.name.orEmpty(), invite.code))
+            .setCancelable(false)
+            .setPositiveButton(R.string.send_on_whatsapp) { _, _ ->
+                AdminUi.whatsapp(ctx, invite.whatsappUrl.ifBlank { null }, person?.phone)
+                findNavController().navigateUp()
+            }
+            .setNegativeButton(R.string.later) { _, _ -> findNavController().navigateUp() }
+            .show()
     }
 
     private fun pickHelpers(onDone: () -> Unit) {
         val list = workers.filter { it.id != assignee }
         if (list.isEmpty()) return
         val picked = BooleanArray(list.size) { list[it].id in helpers }
-        MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.field_helpers)
+        EfDialog(requireContext()).setTitle(R.string.field_helpers)
             .setMultiChoiceItems(list.map { it.name }.toTypedArray(), picked) { _, i, on -> picked[i] = on }
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(R.string.done) { _, _ -> helpers = list.filterIndexed { i, _ -> picked[i] }.map { it.id }; onDone() }
@@ -273,7 +324,7 @@ class TaskEditFragment : Fragment(R.layout.fragment_simple_list) {
 
     private fun pickBefore(onDone: () -> Unit) {
         val picked = BooleanArray(eventTasks.size) { eventTasks[it].id in before }
-        MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.field_must_first)
+        EfDialog(requireContext()).setTitle(R.string.field_must_first)
             .setMultiChoiceItems(eventTasks.map { it.title }.toTypedArray(), picked) { _, i, on -> picked[i] = on }
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(R.string.done) { _, _ -> before = eventTasks.filterIndexed { i, _ -> picked[i] }.map { it.id }; onDone() }
@@ -435,7 +486,7 @@ class TaskFragment : Fragment(R.layout.fragment_simple_list) {
             b.bottom.main.text = ctx.bilingual(R.string.mark_as_done)
             b.bottom.main.setOnClickListener {
                 if (t.photoRequired && t.photos == 0) {
-                    MaterialAlertDialogBuilder(ctx).setTitle(R.string.photo_needed).setMessage(R.string.done_without_photo_q)
+                    EfDialog(ctx).setTitle(R.string.photo_needed).setMessage(R.string.done_without_photo_q)
                         .setNegativeButton(R.string.add_photo) { _, _ -> pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                         .setPositiveButton(R.string.mark_as_done) { _, _ -> call { ctx.container.taskApi.setStatus(t.id, StatusIn("done")) } }
                         .show()
@@ -469,7 +520,7 @@ class TaskFragment : Fragment(R.layout.fragment_simple_list) {
                 if (!p.approved) add(getString(R.string.approve_photo) to 2)
             }
         }
-        MaterialAlertDialogBuilder(ctx).setItems(opts.map { it.first }.toTypedArray()) { _, which ->
+        EfDialog(ctx).setItems(opts.map { it.first }.toTypedArray()) { _, which ->
             val api = ctx.container.taskApi
             when (opts[which].second) {
                 0 -> HisaabUi.showPhoto(ctx, TaskUi.photoUrl(ctx, t.id, p.id))
@@ -488,7 +539,7 @@ class TaskFragment : Fragment(R.layout.fragment_simple_list) {
         val ctx = requireContext()
         val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; val p = ctx.dpInt(20); setPadding(p, 0, p, 0) }
         val text = box.input(getString(R.string.add_note), null, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, lines = 2)
-        MaterialAlertDialogBuilder(ctx).setTitle(R.string.add_note).setView(box)
+        EfDialog(ctx).setTitle(R.string.add_note).setView(box)
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(R.string.add) { _, _ -> if (text.value.isNotBlank()) call { ctx.container.taskApi.addNote(id, NoteIn(text.value)) } }
             .show()
@@ -496,7 +547,7 @@ class TaskFragment : Fragment(R.layout.fragment_simple_list) {
 
     private fun delete(t: TaskOut) {
         val ctx = requireContext()
-        MaterialAlertDialogBuilder(ctx).setTitle(R.string.delete_task_q).setMessage(t.title)
+        EfDialog(ctx).setTitle(R.string.delete_task_q).setMessage(t.title).setDanger()
             .setNegativeButton(R.string.action_keep, null)
             .setPositiveButton(R.string.delete_task) { _, _ ->
                 viewLifecycleOwner.lifecycleScope.launch {
@@ -585,11 +636,11 @@ class TaskOrderFragment : Fragment(R.layout.fragment_simple_list) {
         val ctx = requireContext()
         if (tasks.size < 2) { b.root.showError(getString(R.string.need_two_tasks)); return }
         val titles = tasks.map { it.title }.toTypedArray()
-        MaterialAlertDialogBuilder(ctx).setTitle(R.string.which_task_waits).setItems(titles) { _, a ->
+        EfDialog(ctx).setTitle(R.string.which_task_waits).setItems(titles) { _, a ->
             val t = tasks[a]
             val options = tasks.filter { it.id != t.id && it.id !in t.beforeIds }
             if (options.isEmpty()) return@setItems
-            MaterialAlertDialogBuilder(ctx).setTitle(getString(R.string.what_first_for, t.title)).setItems(options.map { it.title }.toTypedArray()) { _, bIdx ->
+            EfDialog(ctx).setTitle(getString(R.string.what_first_for, t.title)).setItems(options.map { it.title }.toTypedArray()) { _, bIdx ->
                 viewLifecycleOwner.lifecycleScope.launch {
                     when (val r = apiCall { ctx.container.taskApi.addLink(t.id, LinkIn(options[bIdx].id)) }) {
                         is ApiResult.Ok -> load()
@@ -604,7 +655,7 @@ class TaskOrderFragment : Fragment(R.layout.fragment_simple_list) {
         if (!TaskUi.canManage || t.beforeIds.isEmpty()) return
         val ctx = requireContext()
         val opts = t.beforeIds.filter { it in byId }
-        MaterialAlertDialogBuilder(ctx).setTitle(getString(R.string.remove_link_for, t.title))
+        EfDialog(ctx).setTitle(getString(R.string.remove_link_for, t.title))
             .setItems(opts.map { getString(R.string.no_longer_after, byId[it]!!.title) }.toTypedArray()) { _, which ->
                 viewLifecycleOwner.lifecycleScope.launch {
                     when (val r = apiCall { ctx.container.taskApi.removeLink(t.id, opts[which]) }) {

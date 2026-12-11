@@ -5,12 +5,12 @@ import android.text.InputType
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import androidx.appcompat.widget.PopupMenu
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
+import `in`.loopax.ramiz.eventflow.ui.widget.EfMenu
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
 import `in`.loopax.ramiz.eventflow.core.format.Dates
@@ -190,7 +190,7 @@ class BookingDetailFragment : Fragment(R.layout.fragment_simple_list) {
             val evs = d.events.sortedBy { it.startsAt }
             fun open(eventId: String) = AuthSession.push(findNavController(), R.id.event, bundleOf(EventFragment.ARG_ID to eventId))
             if (evs.size == 1) open(evs[0].id)
-            else com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.which_event)
+            else EfDialog(requireContext()).setTitle(R.string.which_event)
                 .setItems(evs.map { e -> e.title.ifBlank { getString(AdminUi.eventType(e.eventType)) } }.toTypedArray()) { _, which -> open(evs[which].id) }
                 .show()
         }
@@ -211,36 +211,27 @@ class BookingDetailFragment : Fragment(R.layout.fragment_simple_list) {
     // ---------------------------------------------------------------- actions
 
     private fun menu(d: BookingDetail) {
-        val popup = PopupMenu(requireContext(), b.bar.barAction)
-        val m = popup.menu
+        val menu = EfMenu(b.bar.barAction)
         if (d.status == "tentative") {
-            m.add(0, 1, 0, R.string.confirm_booking)
-            m.add(0, 2, 0, R.string.keep_dates_more)
+            menu.add(R.string.confirm_booking) { patch(BookingPatchIn(status = "confirmed")) }
+            menu.add(R.string.keep_dates_more) { val c = requireContext().container; act { c.adminApi.extendHold(id, HoldIn(7)) } }
         }
-        m.add(0, 3, 0, R.string.rename_booking)
-        if (d.status == "confirmed") m.add(0, 4, 0, R.string.mark_completed)
-        if (AdminSession.canCancel && (d.status == "tentative" || d.status == "confirmed")) m.add(0, 5, 0, R.string.cancel_booking)
-        popup.setOnMenuItemClickListener {
-            when (it.itemId) {
-                1 -> patch(BookingPatchIn(status = "confirmed"))
-                2 -> run { val c = requireContext().container; act { c.adminApi.extendHold(id, HoldIn(7)) } }
-                3 -> rename(d)
-                4 -> patch(BookingPatchIn(status = "completed"))
-                5 -> requireContext().confirm(
-                    getString(R.string.cancel_booking_q), getString(R.string.cancel_booking_line),
-                    getString(R.string.cancel_booking), keepText = getString(R.string.keep_booking),
-                ) { patch(BookingPatchIn(status = "cancelled")) }
-            }
-            true
+        menu.add(R.string.rename_booking) { rename(d) }
+        if (d.status == "confirmed") menu.add(R.string.mark_completed) { patch(BookingPatchIn(status = "completed")) }
+        if (AdminSession.canCancel && (d.status == "tentative" || d.status == "confirmed")) menu.add(R.string.cancel_booking, danger = true) {
+            requireContext().confirm(
+                getString(R.string.cancel_booking_q), getString(R.string.cancel_booking_line),
+                getString(R.string.cancel_booking), keepText = getString(R.string.keep_booking),
+            ) { patch(BookingPatchIn(status = "cancelled")) }
         }
-        popup.show()
+        menu.show()
     }
 
     private fun rename(d: BookingDetail) {
         val ctx = requireContext()
         val box = FrameLayout(ctx).apply { val p = ctx.dpInt(20); setPadding(p, 0, p, 0) }
         val field = box.input(getString(R.string.field_booking_name), d.title)
-        MaterialAlertDialogBuilder(ctx)
+        EfDialog(ctx)
             .setTitle(R.string.rename_booking)
             .setView(box)
             .setNegativeButton(R.string.action_cancel, null)

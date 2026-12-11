@@ -1,6 +1,12 @@
 package `in`.loopax.ramiz.eventflow
 
 import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.bundleOf
@@ -12,6 +18,8 @@ import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import `in`.loopax.ramiz.eventflow.core.net.ApiError
 import `in`.loopax.ramiz.eventflow.core.security.AppLock
+import `in`.loopax.ramiz.eventflow.core.security.DeviceIntegrity
+import `in`.loopax.ramiz.eventflow.core.ui.dpInt
 import `in`.loopax.ramiz.eventflow.core.session.AppMode
 import `in`.loopax.ramiz.eventflow.core.session.SessionEvent
 import `in`.loopax.ramiz.eventflow.core.ui.ErrorText
@@ -21,7 +29,10 @@ import `in`.loopax.ramiz.eventflow.databinding.ActivityMainBinding
 import `in`.loopax.ramiz.eventflow.feature.auth.AuthSession
 import `in`.loopax.ramiz.eventflow.feature.auth.UnlockFragment
 import `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme
+import `in`.loopax.ramiz.eventflow.ui.widget.BrandButton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The one activity. Screens are fragments in res/navigation/nav_graph.xml, starting at the splash (E01).
@@ -47,6 +58,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(b.root)
         b.root.padForSystemBars()
         setUpTabs()
+        checkDevice()
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -94,6 +106,47 @@ class MainActivity : AppCompatActivity() {
             b.tabsLine.isVisible = show
             if (show && b.tabs.selectedItemId != dest.id) b.tabs.menu.findItem(dest.id)?.isChecked = true
         }
+    }
+
+    /**
+     * Release builds never run on a rooted or hooked phone. The check runs off the main thread while the
+     * splash shows; if anything is found the whole screen is replaced and the session is cleared.
+     */
+    private fun checkDevice() {
+        lifecycleScope.launch {
+            val found = withContext(Dispatchers.IO) { DeviceIntegrity.check(applicationContext) }
+            if (found.isEmpty()) return@launch
+            container.signOut()
+            // Covers everything (and swallows touches) instead of swapping the content view, so the
+            // navigation underneath never loses its container.
+            addContentView(blockedView(), android.view.ViewGroup.LayoutParams(-1, -1))
+        }
+    }
+
+    private fun blockedView(): View {
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(ContextCompat.getColor(context, R.color.ef_background))
+            val p = dpInt(32); setPadding(p, p, p, p)
+            isClickable = true
+            isFocusable = true
+        }
+        col.addView(ImageView(this).apply { setImageResource(R.drawable.ill_lock) }, LinearLayout.LayoutParams(dpInt(132), dpInt(112)))
+        col.addView(TextView(this).apply {
+            setTextAppearance(R.style.TextAppearance_EventFlow_Headline); gravity = Gravity.CENTER
+            text = getString(R.string.device_blocked_title); setPadding(0, dpInt(20), 0, dpInt(8))
+        })
+        col.addView(TextView(this).apply {
+            setTextAppearance(R.style.TextAppearance_EventFlow_Body_Secondary); gravity = Gravity.CENTER
+            text = getString(R.string.device_blocked_line)
+        })
+        col.addView(BrandButton(this).apply {
+            text = getString(R.string.device_blocked_close)
+            setOnClickListener { finishAndRemoveTask() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dpInt(56)).apply { topMargin = dpInt(28) })
+        col.padForSystemBars()
+        return col
     }
 
     override fun onStart() {

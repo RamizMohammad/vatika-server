@@ -11,7 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import coil.load
 import coil.transform.CircleCropTransformation
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
 import `in`.loopax.ramiz.eventflow.core.format.Dates
@@ -186,7 +186,7 @@ class MeFragment : Fragment(R.layout.fragment_simple_list) {
         val name = box.input(getString(R.string.field_full_name), me.name)
         val call = box.input(getString(R.string.field_call_you), me.displayName, helper = getString(R.string.field_call_you_hint))
         val email = box.input(getString(R.string.field_email_optional), me.email, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
-        val dialog = MaterialAlertDialogBuilder(ctx)
+        val dialog = EfDialog(ctx)
             .setTitle(R.string.edit_profile)
             .setView(box)
             .setNegativeButton(R.string.action_cancel, null)
@@ -212,7 +212,7 @@ class MeFragment : Fragment(R.layout.fragment_simple_list) {
         val current = box.input(getString(R.string.current_password), null, pw)
         val next = box.input(getString(R.string.new_password), null, pw, helper = getString(R.string.password_rule))
         listOf(current, next).forEach { it.endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE }
-        val dialog = MaterialAlertDialogBuilder(ctx)
+        val dialog = EfDialog(ctx)
             .setTitle(R.string.change_password)
             .setView(box)
             .setNegativeButton(R.string.action_cancel, null)

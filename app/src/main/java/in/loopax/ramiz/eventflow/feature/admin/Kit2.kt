@@ -143,3 +143,93 @@ fun ViewGroup.character(@DrawableRes art: Int, top: Int = 16, size: Int = 140) {
         gravity = android.view.Gravity.CENTER_HORIZONTAL
     })
 }
+
+/** One tile of [cardGrid]. [tone] colours the icon (red for sign out); null = venue colour. */
+data class GridItem(
+    @DrawableRes val icon: Int,
+    val label: CharSequence,
+    val line: CharSequence? = null,
+    val tone: Int? = null,
+    val onClick: () -> Unit,
+)
+
+/**
+ * Settings-style cards, [columns] to a row (1, 2 or 3). With 1 a card is a wide row (icon, words,
+ * chevron); with 2 or 3 the icon sits on top. Cards in a row share the same height.
+ */
+fun ViewGroup.cardGrid(items: List<GridItem>, columns: Int, top: Int = 0) {
+    val ctx = context
+    val cols = columns.coerceIn(1, 3)
+    val gap = ctx.dpInt(10)
+    val brand = `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme.current
+    items.chunked(cols).forEachIndexed { r, rowItems ->
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
+        addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = if (r == 0) ctx.dpInt(top) else gap
+        })
+        rowItems.forEachIndexed { i, item ->
+            val card = com.google.android.material.card.MaterialCardView(ctx)
+            row.addView(card, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+                if (i < cols - 1) marginEnd = gap
+            })
+            val fg = item.tone?.let { ctx.color(it) } ?: brand.primary
+            val iconView = android.widget.ImageView(ctx).apply {
+                setImageResource(item.icon)
+                imageTintList = android.content.res.ColorStateList.valueOf(fg)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(if (item.tone == null) brand.primaryTint else (fg and 0x00FFFFFF) or 0x1F000000)
+                }
+                val p = ctx.dpInt(10); setPadding(p, p, p, p)
+                importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            val label = TextView(ctx).apply {
+                TextViewCompat.setTextAppearance(this, R.style.TextAppearance_EventFlow_LabelLarge)
+                text = item.label
+                if (item.tone != null) setTextColor(fg)
+                maxLines = 2
+            }
+            val line = item.line?.takeIf { it.isNotBlank() }?.let {
+                TextView(ctx).apply {
+                    TextViewCompat.setTextAppearance(this, R.style.TextAppearance_EventFlow_Label_Secondary)
+                    text = it
+                    maxLines = 2
+                }
+            }
+            if (cols == 1) {
+                val box = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+                    val p = ctx.dpInt(14); setPadding(p, p, p, p); minimumHeight = ctx.dpInt(64)
+                }
+                card.addView(box)
+                box.addView(iconView, LinearLayout.LayoutParams(ctx.dpInt(42), ctx.dpInt(42)).apply { marginEnd = ctx.dpInt(14) })
+                val texts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+                box.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                texts.addView(label)
+                line?.let { texts.addView(it) }
+                box.addView(android.widget.ImageView(ctx).apply {
+                    setImageResource(R.drawable.ic_chevron_right)
+                    imageTintList = android.content.res.ColorStateList.valueOf(ctx.color(R.color.ef_ink_3))
+                }, LinearLayout.LayoutParams(ctx.dpInt(20), ctx.dpInt(20)))
+            } else {
+                val box = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.VERTICAL
+                    val p = ctx.dpInt(if (cols == 3) 12 else 16); setPadding(p, p, p, p)
+                    minimumHeight = ctx.dpInt(if (cols == 3) 112 else 120)
+                }
+                card.addView(box, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                val size = ctx.dpInt(if (cols == 3) 36 else 42)
+                box.addView(iconView, LinearLayout.LayoutParams(size, size).apply { bottomMargin = ctx.dpInt(10) })
+                if (cols == 3) label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13f)
+                box.addView(label)
+                if (cols == 2) line?.let { box.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ctx.dpInt(2) }) }
+            }
+            card.contentDescription = listOfNotNull(item.label, item.line).joinToString(", ")
+            card.setOnClickListener { item.onClick() }
+        }
+        // Keep the last row's cards the same width as the others.
+        repeat(cols - rowItems.size) { k ->
+            row.addView(android.view.View(ctx), LinearLayout.LayoutParams(0, 1, 1f).apply { if (rowItems.size + k < cols - 1) marginEnd = gap })
+        }
+    }
+}

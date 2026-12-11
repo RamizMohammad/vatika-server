@@ -169,4 +169,12 @@
     <string name="who_does_it">Who does it</string>
     <string name="who_is_busy">Who is busy</string>
     <string name="who_is_busy_today">Who is busy today</string>
+    <string name="later">Later</string>
+    <string name="new_person_line">%1$s (new)</string>
+    <string name="not_in_list">+ Not in the list</string>
+    <string name="not_in_list_line">Type their name and phone. Saving the task adds them as a one-time worker with a code.</string>
+    <string name="new_worker_added">New worker added</string>
+    <string name="worker_found">Already a worker</string>
+    <string name="new_worker_code_line">Send %1$s the code %2$s on WhatsApp. They sign in with it and see this task.</string>
+    <string name="cards_per_row">Cards in a row</string>
 </resources>

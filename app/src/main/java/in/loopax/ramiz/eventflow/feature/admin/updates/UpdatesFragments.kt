@@ -13,7 +13,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import com.google.android.material.textfield.TextInputLayout
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
@@ -214,7 +214,7 @@ class DgLogFragment : Fragment(R.layout.fragment_simple_list) {
             if (problem && !e.resolved) add(getString(R.string.dg_mark_fixed) to 1)
         }
         if (opts.isEmpty()) return
-        MaterialAlertDialogBuilder(ctx).setItems(opts.map { it.first }.toTypedArray()) { _, which ->
+        EfDialog(ctx).setItems(opts.map { it.first }.toTypedArray()) { _, which ->
             when (opts[which].second) {
                 0 -> HisaabUi.showPhoto(ctx, AdminUi.apiUrl(ctx, "admin/dg/${e.id}/photo"))
                 1 -> viewLifecycleOwner.lifecycleScope.launch {

@@ -61,6 +61,11 @@ class AppPrefs(context: Context) {
         get() = p.getString("worker_pin_sealed", null)
         set(v) = p.edit { if (v == null) remove("worker_pin_sealed") else putString("worker_pin_sealed", v) }
 
+    /** More / settings page: how many cards in a row (1, 2 or 3), chosen with the switch at the top. */
+    var moreColumns: Int
+        get() = p.getInt("more_columns", 2).coerceIn(1, 3)
+        set(v) = p.edit { putInt("more_columns", v.coerceIn(1, 3)) }
+
     /** Worker alerts (W12): when the list was last opened, so newer rows show the saffron dot. */
     var workerAlertsSeenAt: String?
         get() = p.getString("worker_alerts_seen", null)

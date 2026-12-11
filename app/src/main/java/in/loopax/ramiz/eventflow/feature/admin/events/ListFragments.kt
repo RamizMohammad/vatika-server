@@ -11,7 +11,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
 import `in`.loopax.ramiz.eventflow.core.format.Dates
@@ -109,7 +109,7 @@ class TaskListsFragment : Fragment(R.layout.fragment_simple_list) {
             val events = (apiCall { ctx.container.taskApi.events("upcoming") } as? ApiResult.Ok)?.value.orEmpty()
             if (events.isEmpty()) { b.root.showError(getString(R.string.no_events_here)); return@launch }
             val labels = events.map { e -> "${e.title} · ${e.bookingTitle} · ${TaskUi.due(e.startsAt)}" }
-            MaterialAlertDialogBuilder(ctx).setTitle(R.string.which_event).setItems(labels.toTypedArray()) { _, which -> apply(events[which].id, l) }.show()
+            EfDialog(ctx).setTitle(R.string.which_event).setItems(labels.toTypedArray()) { _, which -> apply(events[which].id, l) }.show()
         }
     }
 
@@ -238,7 +238,7 @@ class TaskListEditFragment : Fragment(R.layout.fragment_simple_list) {
         box.switchRow(getString(R.string.photo_needed), photo, top = 12) { v -> photo = v }
         box.switchRow(getString(R.string.family_can_see), family) { v -> family = v }
         val scroll = androidx.core.widget.NestedScrollView(ctx).apply { addView(box) }
-        val dialog = MaterialAlertDialogBuilder(ctx).setTitle(if (cur == null) R.string.add_task else R.string.edit_task).setView(scroll)
+        val dialog = EfDialog(ctx).setTitle(if (cur == null) R.string.add_task else R.string.edit_task).setView(scroll)
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(if (cur == null) R.string.add else R.string.save_changes, null)
             .apply { if (index != null) setNeutralButton(R.string.remove) { _, _ -> removeItem(index) } }
@@ -270,7 +270,7 @@ class TaskListEditFragment : Fragment(R.layout.fragment_simple_list) {
     private fun deleteList() {
         val ctx = requireContext()
         val listId = id ?: return
-        MaterialAlertDialogBuilder(ctx).setTitle(R.string.delete_list_q).setMessage(name)
+        EfDialog(ctx).setTitle(R.string.delete_list_q).setMessage(name).setDanger()
             .setNegativeButton(R.string.action_keep, null)
             .setPositiveButton(R.string.delete_list) { _, _ ->
                 viewLifecycleOwner.lifecycleScope.launch {
@@ -365,7 +365,7 @@ class BusyFragment : Fragment(R.layout.fragment_simple_list) {
             if (TaskUi.canManage) add(getString(R.string.give_task) to 0)
             add(getString(R.string.see_tasks) to 1)
         }
-        MaterialAlertDialogBuilder(requireContext()).setTitle(r.name).setItems(opts.map { it.first }.toTypedArray()) { _, which ->
+        EfDialog(requireContext()).setTitle(r.name).setItems(opts.map { it.first }.toTypedArray()) { _, which ->
             when (opts[which].second) {
                 0 -> AuthSession.push(findNavController(), R.id.taskEdit, TaskEditFragment.newArgs(workerId = r.workerId))
                 1 -> AuthSession.push(findNavController(), R.id.taskList, TasksFragment.forWorker(r.workerId, r.name))

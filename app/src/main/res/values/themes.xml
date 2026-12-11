@@ -62,6 +62,10 @@
         <item name="bottomNavigationStyle">@style/Widget.EventFlow.BottomNav</item>
         <item name="materialSwitchStyle">@style/Widget.EventFlow.Switch</item>
         <item name="circularProgressIndicatorStyle">@style/Widget.EventFlow.Progress</item>
+        <!-- Progress bars: one flat, rounded track, no Material 3 gap or end dot (they made the bars
+             look broken next to their labels). -->
+        <item name="linearProgressIndicatorStyle">@style/Widget.EventFlow.LinearProgress</item>
+        <item name="circularProgressIndicatorStyle">@style/Widget.EventFlow.CircularProgress</item>
     </style>
 
     <style name="Theme.EventFlow" parent="Base.Theme.EventFlow" />

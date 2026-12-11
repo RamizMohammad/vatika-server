@@ -17,7 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import coil.load
 import coil.transform.CircleCropTransformation
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
@@ -110,16 +110,45 @@ object TaskUi {
         return p
     }
 
+    /** A flat 6 dp bar with fully rounded ends (radius = half the thickness), no gap, no end dot. */
     fun ViewGroup.bar(percent: Int, top: Int = 8, color: Int? = null): LinearProgressIndicator {
         val bar = LinearProgressIndicator(context)
         bar.max = 100
-        bar.progress = percent.coerceIn(0, 100)
-        bar.trackCornerRadius = context.dpInt(4)
         bar.trackThickness = context.dpInt(6)
+        bar.trackCornerRadius = context.dpInt(3)
+        bar.indicatorTrackGapSize = 0
+        bar.trackStopIndicatorSize = 0
+        bar.progress = percent.coerceIn(0, 100)
         bar.setIndicatorColor(color?.let { context.color(it) } ?: VenueTheme.current.primary)
         bar.trackColor = context.color(R.color.ef_hairline)
         addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = context.dpInt(top) })
         return bar
+    }
+
+    /**
+     * Label on the left, value on the right (tabular figures), the bar right under them, all on the same
+     * left and right edges. Use this wherever a bar has words next to it.
+     */
+    fun ViewGroup.progressRow(
+        label: CharSequence,
+        value: CharSequence?,
+        percent: Int,
+        top: Int = 0,
+        color: Int? = null,
+        valueColor: Int? = null,
+        @androidx.annotation.StyleRes labelStyle: Int = R.style.TextAppearance_EventFlow_Label,
+    ): LinearProgressIndicator {
+        val ctx = context
+        val r = row(top)
+        r.addView(TextView(ctx).apply {
+            setTextAppearance(labelStyle); text = label; maxLines = 2
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = ctx.dpInt(12) })
+        if (!value.isNullOrBlank()) r.addView(TextView(ctx).apply {
+            setTextAppearance(R.style.TextAppearance_EventFlow_Label_Secondary); text = value; fontFeatureSettings = "tnum"
+            gravity = Gravity.END
+            valueColor?.let { setTextColor(ctx.color(it)) }
+        })
+        return bar(percent, top = 6, color = color)
     }
 
     private fun dot(ctx: Context, color: Int) = GradientDrawable().apply {
@@ -171,18 +200,14 @@ object TaskUi {
         if (e.counts.total == 0) {
             body.text(ctx.getString(R.string.no_tasks_yet), R.style.TextAppearance_EventFlow_Label_Secondary, top = 10)
         } else {
-            body.pairLine(ctx.getString(R.string.ready_pct, e.counts.ready), if (e.counts.late > 0) ctx.getString(R.string.n_late, e.counts.late) else null, top = 10)
-            body.bar(e.counts.ready, top = 4, color = if (e.counts.stuck > 0) R.color.ef_status_waiting else R.color.ef_status_done)
+            body.progressRow(
+                ctx.getString(R.string.ready_pct, e.counts.ready), if (e.counts.late > 0) ctx.getString(R.string.n_late, e.counts.late) else null,
+                e.counts.ready, top = 12, color = if (e.counts.stuck > 0) R.color.ef_status_waiting else R.color.ef_status_done,
+                valueColor = R.color.ef_status_stuck, labelStyle = R.style.TextAppearance_EventFlow_LabelLarge,
+            )
             body.counts(e.counts)
         }
         card.setOnClickListener { onClick() }
-    }
-
-    private fun ViewGroup.pairLine(left: CharSequence, right: CharSequence?, top: Int) {
-        val r = row(top)
-        val l = TextView(context).apply { setTextAppearance(R.style.TextAppearance_EventFlow_LabelLarge); text = left; fontFeatureSettings = "tnum" }
-        r.addView(l, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (right != null) r.addView(TextView(context).apply { setTextAppearance(R.style.TextAppearance_EventFlow_Label); text = right; setTextColor(context.color(R.color.ef_status_stuck)) })
     }
 
     /** A31 task card: title + pill, department · person · due, 'After: …' when waiting, the reason in red when stuck. */
@@ -239,7 +264,7 @@ object TaskUi {
         if (!canManage) return
         val ctx = requireContext()
         val options = listOf("todo", "doing", "stuck", "done").filter { it != t.status }
-        MaterialAlertDialogBuilder(ctx)
+        EfDialog(ctx)
             .setTitle(t.title)
             .setItems(options.map { ctx.getString(R.string.mark_as, ctx.getString(statusLabel(it))) }.toTypedArray()) { _, which ->
                 val s = options[which]
@@ -252,7 +277,7 @@ object TaskUi {
         val ctx = requireContext()
         val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; val p = ctx.dpInt(20); setPadding(p, 0, p, 0) }
         val reason = box.input(ctx.getString(R.string.stuck_why), null, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-        val dialog = MaterialAlertDialogBuilder(ctx).setTitle(R.string.mark_stuck).setView(box)
+        val dialog = EfDialog(ctx).setTitle(R.string.mark_stuck).setView(box)
             .setNegativeButton(R.string.action_keep, null).setPositiveButton(R.string.mark_stuck, null).show()
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             if (reason.value.length < 3) { reason.error = ctx.getString(R.string.stuck_why); return@setOnClickListener }

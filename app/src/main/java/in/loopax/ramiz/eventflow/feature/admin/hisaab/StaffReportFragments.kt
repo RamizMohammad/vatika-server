@@ -16,7 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.datepicker.MaterialDatePicker
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
 import `in`.loopax.ramiz.eventflow.core.format.Dates
@@ -139,7 +139,7 @@ class StaffPayFragment : Fragment(R.layout.fragment_simple_list) {
     private fun pickPerson() {
         val rows = data?.rows.orEmpty()
         if (rows.isEmpty()) return
-        MaterialAlertDialogBuilder(requireContext())
+        EfDialog(requireContext())
             .setTitle(R.string.pay_staff)
             .setItems(rows.map { "${it.name} · ${Money.inr(it.due)}" }.toTypedArray()) { _, which -> PayStaffSheet.forRow(rows[which]).show(childFragmentManager, "pay") }
             .show()

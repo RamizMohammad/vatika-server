@@ -187,6 +187,19 @@
     <style name="Widget.EventFlow.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
         <item name="android:minHeight">@dimen/ef_tap</item>
     </style>
+    <style name="Widget.EventFlow.LinearProgress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="trackThickness">6dp</item>
+        <item name="trackCornerRadius">3dp</item>
+        <item name="indicatorTrackGapSize">0dp</item>
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="trackColor">@color/ef_hairline</item>
+    </style>
+
+    <style name="Widget.EventFlow.CircularProgress" parent="Widget.Material3.CircularProgressIndicator">
+        <item name="indicatorTrackGapSize">0dp</item>
+        <item name="trackColor">@color/ef_hairline</item>
+    </style>
+
     <style name="Widget.EventFlow.Progress" parent="Widget.Material3.CircularProgressIndicator">
         <item name="indicatorColor">@color/ef_primary</item>
         <item name="trackColor">@color/ef_hairline</item>

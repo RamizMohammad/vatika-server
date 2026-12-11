@@ -33,6 +33,19 @@ What each person may see and do is decided by the API (permissions, row-level se
 - Release builds are optimised by R8. Always install the release build on a phone and go through sign-in, a booking, a task with a photo and the family app before uploading.
 - Sign-in data and the phone id are left out of Android backups (`res/xml/backup_rules.xml`, `data_extraction_rules.xml`), because tokens are tied to the phone.
 
+## Security (release builds)
+
+- **Rooted or hooked phones are refused.** `core/security/DeviceIntegrity.kt` looks for su binaries, Magisk / KernelSU / APatch / SuperSU and similar apps, test-keys builds, insecure system properties, Frida / Xposed hooks and an attached debugger. If anything is found the app signs out and shows "This phone is not safe for EventFlow" with only a Close button. Debug builds skip the check (emulator, USB debugging). These are local checks; the server never trusts the phone for permissions. Play Integrity can be added later for a server-verified check.
+- **Certificate pinning.** The API host is pinned to the certificate authorities' public keys in `BuildConfig.CERT_PINS` (Let's Encrypt ISRG Root X1/X2 and Google Trust Services R1–R4 by default), so a fake or user-installed certificate cannot read the traffic. Override with `eventflow.certPins` in `secret.properties` (instructions there). If the API moves to a certificate authority outside the list, update the pins **before** switching, or released apps stop connecting.
+- HTTPS only, and only the phone's built-in certificate authorities (`res/xml/network_security_config.xml`).
+- Tokens are encrypted with an Android Keystore key (`SecureBox`) and left out of backups; network logging is off in release.
+
+## Look and feel
+
+- `ui/widget/EfDialog.kt`: the app's own popup (rounded card, venue colours, full-width buttons, tidy lists with a tick or check boxes) and `EfMenu`, the ⋮ drop-down. Use these instead of Material dialogs and `PopupMenu`.
+- Progress bars use `TaskUi.progressRow` (label left, value right, bar underneath on the same edges) and the theme's flat style (no Material 3 gap or end dot).
+- More (settings) shows cards; the 1 · 2 · 3 switch at the top sets how many in a row, remembered on the phone (`Kit2.cardGrid`).
+
 ## Code map
 
 ```

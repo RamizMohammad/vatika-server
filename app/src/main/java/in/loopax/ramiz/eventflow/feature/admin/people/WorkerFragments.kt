@@ -9,7 +9,6 @@ import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
-import androidx.appcompat.widget.PopupMenu
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -68,6 +67,7 @@ import `in`.loopax.ramiz.eventflow.feature.auth.indianPhone
 import `in`.loopax.ramiz.eventflow.ui.widget.BrandButton
 import kotlinx.coroutines.async
 import `in`.loopax.ramiz.eventflow.feature.admin.events.TasksFragment
+import `in`.loopax.ramiz.eventflow.ui.widget.EfMenu
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import java.time.LocalDate
@@ -416,29 +416,24 @@ class WorkerProfileFragment : Fragment(R.layout.fragment_simple_list) {
     }
 
     private fun menu(w: WorkerOut) {
-        val popup = PopupMenu(requireContext(), b.bar.barAction)
-        popup.menu.add(0, 1, 0, R.string.edit)
-        popup.menu.add(0, 2, 0, R.string.make_new_code)
-        popup.menu.add(0, 3, 0, if (w.status == "disabled") R.string.turn_on_account else R.string.turn_off_account)
-        popup.setOnMenuItemClickListener {
-            val ctx = requireContext()
-            when (it.itemId) {
-                1 -> AuthSession.push(findNavController(), R.id.addWorker, bundleOf(AddWorkerFragment.ARG_ID to w.id))
-                2 -> ctx.confirm(getString(R.string.make_new_code_worker_q), getString(R.string.make_new_code_worker_line, w.name), getString(R.string.make_new_code)) {
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        when (val r = apiCall { ctx.container.adminApi.newWorkerCode(w.id) }) {
-                            is ApiResult.Ok -> AuthSession.push(findNavController(), R.id.workerCode, bundleOf(WorkerCodeFragment.ARG_CREATED to EfJson.encodeToString(r.value)))
-                            is ApiResult.Err -> b.root.showError(r.error)
-                        }
+        val ctx = requireContext()
+        val menu = EfMenu(b.bar.barAction)
+        menu.add(R.string.edit) { AuthSession.push(findNavController(), R.id.addWorker, bundleOf(AddWorkerFragment.ARG_ID to w.id)) }
+        menu.add(R.string.make_new_code) {
+            ctx.confirm(getString(R.string.make_new_code_worker_q), getString(R.string.make_new_code_worker_line, w.name), getString(R.string.make_new_code)) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    when (val r = apiCall { ctx.container.adminApi.newWorkerCode(w.id) }) {
+                        is ApiResult.Ok -> AuthSession.push(findNavController(), R.id.workerCode, bundleOf(WorkerCodeFragment.ARG_CREATED to EfJson.encodeToString(r.value)))
+                        is ApiResult.Err -> b.root.showError(r.error)
                     }
                 }
-                3 -> if (w.status == "disabled") setStatus(w, "active") else ctx.confirm(
-                    getString(R.string.turn_off_q, w.name), getString(R.string.turn_off_line), getString(R.string.turn_off_account),
-                ) { setStatus(w, "disabled") }
             }
-            true
         }
-        popup.show()
+        if (w.status == "disabled") menu.add(R.string.turn_on_account) { setStatus(w, "active") }
+        else menu.add(R.string.turn_off_account, danger = true) {
+            ctx.confirm(getString(R.string.turn_off_q, w.name), getString(R.string.turn_off_line), getString(R.string.turn_off_account)) { setStatus(w, "disabled") }
+        }
+        menu.show()
     }
 
     private fun setStatus(w: WorkerOut, status: String) {

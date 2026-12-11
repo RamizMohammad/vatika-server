@@ -78,13 +78,18 @@ object ClientUi {
     fun ViewGroup.ring(percent: Int, size: Int = 112): FrameLayout {
         val ctx = context
         val box = FrameLayout(ctx)
+        val thick = if (size >= 120) 8 else 6
         val ring = CircularProgressIndicator(ctx).apply {
-            max = 100; progress = percent.coerceIn(0, 100); indicatorSize = ctx.dpInt(size); trackThickness = ctx.dpInt(6)
-            setIndicatorColor(ctx.color(R.color.ef_gold)); trackColor = ctx.color(R.color.ef_hairline); isIndeterminate = false
+            isIndeterminate = false; max = 100; indicatorSize = ctx.dpInt(size); trackThickness = ctx.dpInt(thick)
+            indicatorInset = 0; indicatorTrackGapSize = 0; trackCornerRadius = ctx.dpInt(thick / 2)
+            setIndicatorColor(ctx.color(R.color.ef_gold)); trackColor = ctx.color(R.color.ef_hairline)
+            progress = percent.coerceIn(0, 100)
         }
         box.addView(ring, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        // The number scales with the ring so '100%' always fits inside it.
         box.addView(TextView(ctx).apply {
             setTextAppearance(R.style.TextAppearance_EventFlow_MetricLarge); text = "$percent%"; gravity = Gravity.CENTER
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, (size / 4.2f).coerceIn(16f, 34f)); fontFeatureSettings = "tnum"; maxLines = 1
         }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         addView(box, LinearLayout.LayoutParams(ctx.dpInt(size), ctx.dpInt(size)))
         return box

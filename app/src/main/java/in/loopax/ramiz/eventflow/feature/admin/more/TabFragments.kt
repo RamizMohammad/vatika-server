@@ -28,6 +28,12 @@ import `in`.loopax.ramiz.eventflow.feature.admin.AdminUi
 import `in`.loopax.ramiz.eventflow.feature.admin.sectionTitle
 import `in`.loopax.ramiz.eventflow.feature.admin.text
 import `in`.loopax.ramiz.eventflow.feature.admin.listCard
+import `in`.loopax.ramiz.eventflow.feature.admin.row
+import `in`.loopax.ramiz.eventflow.feature.admin.onChecked
+import `in`.loopax.ramiz.eventflow.feature.admin.checkedKey
+import `in`.loopax.ramiz.eventflow.feature.admin.chip
+import `in`.loopax.ramiz.eventflow.feature.admin.cardGrid
+import `in`.loopax.ramiz.eventflow.feature.admin.GridItem
 import `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme
 import kotlinx.coroutines.launch
 
@@ -78,45 +84,55 @@ class MoreFragment : Fragment(R.layout.fragment_simple_list) {
         ) { go(R.id.me) }
 
         val settings = AdminSession.can("settings.manage")
-        col.sectionTitle(getString(R.string.more_business))
-        col.listCard().apply {
-            addRow(R.drawable.ic_storefront, getString(R.string.venue_profile)) { go(R.id.venueProfile) }
-            addRow(R.drawable.ic_meeting_room, getString(R.string.spaces)) { go(R.id.spaces) }
-            addRow(R.drawable.ic_category, getString(R.string.departments)) { go(R.id.departments) }
-        }
-
-        col.sectionTitle(getString(R.string.more_events_tasks))
-        col.listCard().apply {
-            addRow(R.drawable.ic_groups, getString(R.string.who_is_busy)) { go(R.id.busy) }
-            addRow(R.drawable.ic_view_list, getString(R.string.task_lists)) { go(R.id.taskLists) }
-            addRow(R.drawable.ic_task_alt, getString(R.string.task_rules)) { go(R.id.taskRules) }
-            addRow(R.drawable.ic_engineering, getString(R.string.dg_title)) { go(R.id.dgLog) }
-        }
-
         val people = AdminSession.can("workers.manage") || AdminSession.can("staff.manage")
-        col.sectionTitle(getString(R.string.more_people))
-        col.listCard().apply {
-            if (people) addRow(R.drawable.ic_groups, getString(R.string.people)) { go(R.id.people) }
-            addRow(R.drawable.ic_verified, getString(R.string.who_can_do_what)) { go(R.id.permissions) }
+        val prefs = ctx.container.prefs
+        val cols = prefs.moreColumns
+
+        // 1 · 2 · 3 cards in a row, remembered on this phone.
+        val switch = col.row(top = 16)
+        switch.addView(android.widget.TextView(ctx).apply {
+            setTextAppearance(R.style.TextAppearance_EventFlow_Label_Secondary); text = getString(R.string.cards_per_row)
+        }, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+        val chips = com.google.android.material.chip.ChipGroup(ctx).apply { isSingleSelection = true; isSelectionRequired = true }
+        switch.addView(chips)
+        (1..3).forEach { n -> chips.chip(n.toString(), n.toString(), checked = n == cols) }
+        chips.onChecked { val n = chips.checkedKey?.toIntOrNull() ?: 2; if (n != prefs.moreColumns) { prefs.moreColumns = n; build() } }
+
+        fun section(title: Int, items: List<GridItem>) {
+            if (items.isEmpty()) return
+            col.sectionTitle(getString(title))
+            col.cardGrid(items, cols)
         }
 
-        col.sectionTitle(getString(R.string.more_bookings_money))
-        col.listCard().apply {
-            addRow(R.drawable.ic_campaign, getString(R.string.enquiries)) { go(R.id.enquiries) }
-            addRow(R.drawable.ic_event_available, getString(R.string.booking_rules)) { go(R.id.bookingRules) }
-            if (settings || AdminSession.canSeeMoney) addRow(R.drawable.ic_receipt_long, getString(R.string.bill_and_invoice)) { go(R.id.billSettings) }
-        }
-
-        col.sectionTitle(getString(R.string.more_app))
-        col.listCard().apply {
-            addRow(R.drawable.ic_translate, getString(R.string.change_language), if (Language.isHindi()) "हिन्दी" else "English") {
+        section(R.string.more_business, listOf(
+            GridItem(R.drawable.ic_storefront, getString(R.string.venue_profile)) { go(R.id.venueProfile) },
+            GridItem(R.drawable.ic_meeting_room, getString(R.string.spaces)) { go(R.id.spaces) },
+            GridItem(R.drawable.ic_category, getString(R.string.departments)) { go(R.id.departments) },
+        ))
+        section(R.string.more_events_tasks, listOf(
+            GridItem(R.drawable.ic_groups, getString(R.string.who_is_busy)) { go(R.id.busy) },
+            GridItem(R.drawable.ic_view_list, getString(R.string.task_lists)) { go(R.id.taskLists) },
+            GridItem(R.drawable.ic_task_alt, getString(R.string.task_rules)) { go(R.id.taskRules) },
+            GridItem(R.drawable.ic_engineering, getString(R.string.dg_title)) { go(R.id.dgLog) },
+        ))
+        section(R.string.more_people, listOfNotNull(
+            if (people) GridItem(R.drawable.ic_groups, getString(R.string.people)) { go(R.id.people) } else null,
+            GridItem(R.drawable.ic_verified, getString(R.string.who_can_do_what)) { go(R.id.permissions) },
+        ))
+        section(R.string.more_bookings_money, listOfNotNull(
+            GridItem(R.drawable.ic_campaign, getString(R.string.enquiries)) { go(R.id.enquiries) },
+            GridItem(R.drawable.ic_event_available, getString(R.string.booking_rules)) { go(R.id.bookingRules) },
+            if (settings || AdminSession.canSeeMoney) GridItem(R.drawable.ic_receipt_long, getString(R.string.bill_and_invoice)) { go(R.id.billSettings) } else null,
+        ))
+        section(R.string.more_app, listOfNotNull(
+            GridItem(R.drawable.ic_translate, getString(R.string.change_language), if (Language.isHindi()) "हिन्दी" else "English") {
                 Language.set(if (Language.isHindi()) Language.ENGLISH else Language.HINDI)
-            }
-            addRow(R.drawable.ic_lock, getString(R.string.app_lock), getString(if (ctx.container.prefs.appLockEnabled) R.string.st_active else R.string.st_off)) { go(R.id.me) }
-            addRow(R.drawable.ic_notifications, getString(R.string.updates)) { go(R.id.notifications) }
-            addRow(R.drawable.ic_help, getString(R.string.help_whatsapp)) { help() }
-            if (BuildConfig.DEBUG) addRow(R.drawable.ic_settings, "Design check (debug)") { go(R.id.gallery) }
-            addRow(R.drawable.ic_logout, getString(R.string.sign_out), tone = R.color.ef_status_stuck) {
+            },
+            GridItem(R.drawable.ic_lock, getString(R.string.app_lock), getString(if (prefs.appLockEnabled) R.string.st_active else R.string.st_off)) { go(R.id.me) },
+            GridItem(R.drawable.ic_notifications, getString(R.string.updates)) { go(R.id.notifications) },
+            GridItem(R.drawable.ic_help, getString(R.string.help_whatsapp)) { help() },
+            if (BuildConfig.DEBUG) GridItem(R.drawable.ic_settings, "Design check (debug)") { go(R.id.gallery) } else null,
+            GridItem(R.drawable.ic_logout, getString(R.string.sign_out), tone = R.color.ef_status_stuck) {
                 ctx.confirm(getString(R.string.sign_out_q), getString(R.string.sign_out_line), getString(R.string.sign_out)) {
                     val c = ctx.container
                     val nav = findNavController()
@@ -125,8 +141,8 @@ class MoreFragment : Fragment(R.layout.fragment_simple_list) {
                         AuthSession.go(nav, R.id.welcome)
                     }
                 }
-            }
-        }
+            },
+        ))
         col.text(getString(R.string.made_by), R.style.TextAppearance_EventFlow_Label_Secondary, top = 24).gravity = android.view.Gravity.CENTER
     }
 

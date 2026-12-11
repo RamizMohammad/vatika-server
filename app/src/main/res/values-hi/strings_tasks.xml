@@ -169,4 +169,12 @@
     <string name="who_does_it">कौन करेगा</string>
     <string name="who_is_busy">कौन व्यस्त है</string>
     <string name="who_is_busy_today">आज कौन व्यस्त है</string>
+    <string name="later">बाद में</string>
+    <string name="new_person_line">%1$s (नया)</string>
+    <string name="not_in_list">+ सूची में नहीं है</string>
+    <string name="not_in_list_line">नाम और फ़ोन लिखें। काम सेव करने पर वे कोड के साथ एक बार के कर्मचारी बन जाएँगे।</string>
+    <string name="new_worker_added">नया कर्मचारी जुड़ गया</string>
+    <string name="worker_found">पहले से कर्मचारी हैं</string>
+    <string name="new_worker_code_line">%1$s को WhatsApp पर कोड %2$s भेजें। वे इससे साइन इन करके यह काम देखेंगे।</string>
+    <string name="cards_per_row">एक लाइन में कार्ड</string>
 </resources>

@@ -16,7 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import coil.load
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
 import `in`.loopax.ramiz.eventflow.core.format.Dates
@@ -41,6 +41,7 @@ import `in`.loopax.ramiz.eventflow.feature.admin.chipGroup
 import `in`.loopax.ramiz.eventflow.feature.admin.emptyArt
 import `in`.loopax.ramiz.eventflow.feature.admin.events.TaskUi
 import `in`.loopax.ramiz.eventflow.feature.admin.events.TaskUi.bar
+import `in`.loopax.ramiz.eventflow.feature.admin.events.TaskUi.progressRow
 import `in`.loopax.ramiz.eventflow.feature.admin.events.TaskUi.pill
 import `in`.loopax.ramiz.eventflow.feature.admin.listCard
 import `in`.loopax.ramiz.eventflow.feature.admin.note
@@ -99,7 +100,7 @@ fun Fragment.showPhotos(list: List<CPhoto>, start: Int) {
     nav.button(getString(R.string.c_share), BrandButton.Role.OUTLINE, R.drawable.ic_share) { photoFile(list[i]) { f -> FileFetch.share(ctx, f, "image/jpeg") } }
     nav.button("›", BrandButton.Role.TEXT) { if (i < list.lastIndex) { i++; paint() } }
     paint()
-    MaterialAlertDialogBuilder(ctx).setView(col).show()
+    EfDialog(ctx).setView(col).show()
 }
 
 private fun Fragment.photoFile(p: CPhoto, then: suspend (java.io.File) -> Unit) {
@@ -257,9 +258,7 @@ class ClientEventFragment : Fragment(R.layout.fragment_simple_list) {
         }
         if (e.hasTasks) {
             col.sectionTitle(getString(R.string.c_getting_ready))
-            val card = col.padCard()
-            card.text(getString(R.string.ready_pct, e.ready), R.style.TextAppearance_EventFlow_LabelLarge)
-            card.bar(e.ready, color = R.color.ef_gold)
+            col.padCard().progressRow(getString(R.string.c_getting_ready), getString(R.string.c_ready_line, e.ready), e.ready, color = R.color.ef_gold, labelStyle = R.style.TextAppearance_EventFlow_LabelLarge)
         }
         val map = d.venue.mapUrl
         b.bottom.root.isVisible = map != null
@@ -432,9 +431,10 @@ class ClientPaymentsFragment : Fragment(R.layout.fragment_simple_list) {
         val total = Money.parse(t.total)
         val paid = Money.parse(t.received)
         val card = col.padCard()
+        val paidPct = if (total.signum() > 0) paid.multiply(java.math.BigDecimal(100)).divide(total, 0, java.math.RoundingMode.DOWN).toInt().coerceIn(0, 100) else 0
         card.text(getString(R.string.c_total, Money.inr(t.total)), R.style.TextAppearance_EventFlow_Title)
-        card.bar(if (total.signum() > 0) paid.multiply(java.math.BigDecimal(100)).divide(total, 0, java.math.RoundingMode.DOWN).toInt() else 0, color = R.color.ef_money_received)
-        card.pair(getString(R.string.paid), Money.inr(t.received), strong = true, valueColor = R.color.ef_money_received, top = 10)
+        card.progressRow(getString(R.string.paid), "$paidPct%", paidPct, top = 12, color = R.color.ef_money_received)
+        card.pair(getString(R.string.paid), Money.inr(t.received), strong = true, valueColor = R.color.ef_money_received, top = 12)
         card.pair(getString(R.string.c_balance), Money.inr(t.balance), strong = true, valueColor = R.color.ef_money_to_receive)
         if (bill.payments.isNotEmpty()) {
             col.sectionTitle(getString(R.string.payments))

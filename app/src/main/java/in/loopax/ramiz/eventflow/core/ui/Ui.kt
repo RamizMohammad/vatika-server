@@ -15,7 +15,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import com.google.android.material.snackbar.Snackbar
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.core.net.ApiError
@@ -93,13 +93,13 @@ fun Context.confirm(
     danger: Boolean = true,
     onConfirm: () -> Unit,
 ) {
-    val dialog = MaterialAlertDialogBuilder(this)
+    EfDialog(this)
         .setTitle(title)
         .setMessage(message)
-        .setNegativeButton(keepText, null)
+        .setDanger(danger)
         .setPositiveButton(confirmText) { _, _ -> onConfirm() }
+        .setNegativeButton(keepText, null)
         .show()
-    if (danger) dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.setTextColor(color(R.color.ef_status_stuck))
 }
 
 fun Context.confirm(@StringRes title: Int, @StringRes message: Int, @StringRes confirmText: Int, danger: Boolean = true, onConfirm: () -> Unit) =

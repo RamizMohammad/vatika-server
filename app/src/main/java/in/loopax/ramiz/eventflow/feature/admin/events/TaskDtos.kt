@@ -78,6 +78,21 @@ data class TaskDetail(
     val after: List<TaskBrief> = emptyList(),
     val photos: List<TaskPhotoOut> = emptyList(),
     val updates: List<TaskUpdateOut> = emptyList(),
+    /** Only on the answer that added (or found by phone) the person typed in 'Not in the list'. */
+    @SerialName("new_worker") val newWorker: NewWorkerInvite? = null,
+)
+
+/** 'Not in the list': the API adds this person as a one-time worker (or reuses the worker with this phone). */
+@Serializable
+data class NewAssignee(val name: String, val phone: String)
+
+@Serializable
+data class NewWorkerInvite(
+    @SerialName("worker_id") val workerId: String,
+    val code: String,
+    val created: Boolean = true,
+    @SerialName("whatsapp_url") val whatsappUrl: String = "",
+    val text: String = "",
 )
 
 @Serializable
@@ -87,6 +102,7 @@ data class TaskIn(
     @SerialName("event_id") val eventId: String? = null,
     @SerialName("department_id") val departmentId: String? = null,
     @SerialName("assignee_id") val assigneeId: String? = null,
+    @SerialName("new_assignee") val newAssignee: NewAssignee? = null,
     @SerialName("helper_ids") val helperIds: List<String> = emptyList(),
     @SerialName("due_at") val dueAt: String? = null,
     @SerialName("photo_required") val photoRequired: Boolean? = null,
@@ -102,6 +118,7 @@ data class TaskPatch(
     val notes: String? = null,
     @SerialName("department_id") val departmentId: String? = null,
     @SerialName("assignee_id") val assigneeId: String? = null,
+    @SerialName("new_assignee") val newAssignee: NewAssignee? = null,
     @SerialName("helper_ids") val helperIds: List<String>? = null,
     @SerialName("due_at") val dueAt: String? = null,
     @SerialName("photo_required") val photoRequired: Boolean? = null,

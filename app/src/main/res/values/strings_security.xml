@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_blocked_title">This phone is not safe for EventFlow</string>
+    <string name="device_blocked_line">EventFlow keeps your venue\'s bookings, money and photos safe, so it does not open on rooted or modified phones. Please use a phone without root.</string>
+    <string name="device_blocked_close">Close app</string>
+</resources>

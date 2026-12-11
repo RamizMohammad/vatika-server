@@ -18,6 +18,21 @@ val debugApiUrl = secret("eventflow.apiUrl.debug", "http://10.0.2.2:8001/api/v1/
 val releaseApiUrl = secret("eventflow.apiUrl.release", "https://api.eventflow.loopax.online/api/v1/")
 val signingStoreFile = secret("eventflow.signing.storeFile")
 
+// Certificate pinning (release only): SHA-256 of the public keys of the certificate authorities the API's
+// HTTPS certificate is allowed to chain to. Roots, not the server certificate, so normal renewals keep
+// working. Defaults: Let's Encrypt (ISRG Root X1, X2) and Google Trust Services (GTS Root R1-R4, used by
+// Cloudflare). Override with eventflow.certPins in secret.properties (comma separated). An empty value
+// turns pinning off. See README → Certificate pinning before changing the API's certificate provider.
+val defaultPins = listOf(
+    "C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=", // ISRG Root X1
+    "diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=", // ISRG Root X2
+    "hxqRlPTu1bMS/0DITB1SSu0vd4u/8l8TjPgfaAp63Gc=", // GTS Root R1
+    "Vfd95BwDeSQo+NUYxVEEIlvkOlWY2SalKK1lPhzOx78=", // GTS Root R2
+    "QXnt2YHvdHR3tJYmQIr0Paosp6t/nggsEGD4QJZ3Q0g=", // GTS Root R3
+    "mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=", // GTS Root R4
+).joinToString(",")
+val certPins = secrets.getProperty("eventflow.certPins")?.trim() ?: defaultPins
+
 android {
     namespace = "in.loopax.ramiz.eventflow"
     compileSdk {
@@ -49,9 +64,11 @@ android {
     buildTypes {
         debug {
             buildConfigField("String", "API_BASE_URL", "\"$debugApiUrl\"")
+            buildConfigField("String", "CERT_PINS", "\"\"")
         }
         release {
             buildConfigField("String", "API_BASE_URL", "\"$releaseApiUrl\"")
+            buildConfigField("String", "CERT_PINS", "\"$certPins\"")
             if (signingStoreFile.isNotEmpty()) signingConfig = signingConfigs.getByName("release")
             optimization {
                 enable = true

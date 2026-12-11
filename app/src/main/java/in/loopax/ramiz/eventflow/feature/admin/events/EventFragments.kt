@@ -13,7 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import coil.load
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import com.google.android.material.textfield.TextInputLayout
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
@@ -36,6 +36,7 @@ import `in`.loopax.ramiz.eventflow.feature.admin.chipGroup
 import `in`.loopax.ramiz.eventflow.feature.admin.detail.BookingDetailFragment
 import `in`.loopax.ramiz.eventflow.feature.admin.emptyArt
 import `in`.loopax.ramiz.eventflow.feature.admin.events.TaskUi.bar
+import `in`.loopax.ramiz.eventflow.feature.admin.events.TaskUi.progressRow
 import `in`.loopax.ramiz.eventflow.feature.admin.events.TaskUi.changeStatus
 import `in`.loopax.ramiz.eventflow.feature.admin.events.TaskUi.counts
 import `in`.loopax.ramiz.eventflow.feature.admin.events.TaskUi.eventCard
@@ -234,11 +235,8 @@ class EventFragment : Fragment(R.layout.fragment_simple_list) {
             col.sectionTitle(getString(R.string.departments))
             val list = col.padCard()
             o.departments.forEachIndexed { i, d ->
-                val r = list.row(top = if (i == 0) 0 else 12)
-                r.addView(TextView(ctx).apply { setTextAppearance(R.style.TextAppearance_EventFlow_Label); text = d.name }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                 val pct = if (d.total == 0) 0 else d.done * 100 / d.total
-                r.addView(TextView(ctx).apply { setTextAppearance(R.style.TextAppearance_EventFlow_Label_Secondary); text = getString(R.string.n_of_m, d.done, d.total); fontFeatureSettings = "tnum" })
-                list.bar(pct, top = 4, color = if (pct == 100) R.color.ef_status_done else null)
+                list.progressRow(d.name, getString(R.string.n_of_m, d.done, d.total), pct, top = if (i == 0) 0 else 16, color = if (pct == 100) R.color.ef_status_done else null)
             }
         }
         if (o.photos.isNotEmpty()) {
@@ -306,7 +304,7 @@ class EventFragment : Fragment(R.layout.fragment_simple_list) {
     private fun scheduleMenu(s: ScheduleOut) {
         val ctx = requireContext()
         val opts = listOf(getString(if (s.done) R.string.mark_not_done else R.string.mark_done), getString(R.string.edit), getString(R.string.remove))
-        MaterialAlertDialogBuilder(ctx).setTitle(s.title).setItems(opts.toTypedArray()) { _, which ->
+        EfDialog(ctx).setTitle(s.title).setItems(opts.toTypedArray()) { _, which ->
             when (which) {
                 0 -> schedCall { ctx.container.taskApi.editSchedule(id, s.id, SchedulePatch(done = !s.done)) }
                 1 -> addSchedule(s)
@@ -336,7 +334,7 @@ class EventFragment : Fragment(R.layout.fragment_simple_list) {
         dateField = box.pickerField(getString(R.string.event_date), Dates.dayShort(date), R.drawable.ic_calendar_month) { pickDate(date) { d -> date = d; dateField.value = Dates.dayShort(d) } }
         timeField = box.pickerField(getString(R.string.field_time), Dates.time(time), R.drawable.ic_schedule) { pickTime(time) { t -> time = t; timeField.value = Dates.time(t) } }
         val notes = box.input(getString(R.string.field_notes_optional), item?.notes, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-        val dialog = MaterialAlertDialogBuilder(ctx).setTitle(if (item == null) R.string.add_to_schedule else R.string.edit).setView(box)
+        val dialog = EfDialog(ctx).setTitle(if (item == null) R.string.add_to_schedule else R.string.edit).setView(box)
             .setNegativeButton(R.string.action_cancel, null).setPositiveButton(if (item == null) R.string.add else R.string.save_changes, null).show()
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             if (title.value.length < 2) { title.error = getString(R.string.err_description); return@setOnClickListener }
@@ -385,7 +383,7 @@ class EventFragment : Fragment(R.layout.fragment_simple_list) {
             if (TaskUi.canManage) add(getString(R.string.give_task) to 1)
             if (TaskUi.canManage && p.onCrew) add(getString(R.string.remove_from_event) to 2)
         }
-        MaterialAlertDialogBuilder(ctx).setTitle(p.name).setItems(opts.map { it.first }.toTypedArray()) { _, which ->
+        EfDialog(ctx).setTitle(p.name).setItems(opts.map { it.first }.toTypedArray()) { _, which ->
             when (opts[which].second) {
                 0 -> AuthSession.push(findNavController(), R.id.taskList, TasksFragment.forWorker(p.workerId, p.name))
                 1 -> AuthSession.push(findNavController(), R.id.taskEdit, TaskEditFragment.newArgs(eventId = id, workerId = p.workerId))
@@ -406,7 +404,7 @@ class EventFragment : Fragment(R.layout.fragment_simple_list) {
                 .filter { it.status != "disabled" && team.none { t -> t.workerId == it.id } }
             if (all.isEmpty()) { b.root.showError(getString(R.string.no_one_to_add)); return@launch }
             val picked = BooleanArray(all.size)
-            MaterialAlertDialogBuilder(ctx).setTitle(R.string.add_people)
+            EfDialog(ctx).setTitle(R.string.add_people)
                 .setMultiChoiceItems(all.map { w -> listOfNotNull(w.name, w.departmentName).joinToString(" · ") }.toTypedArray(), picked) { _, i, on -> picked[i] = on }
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.add) { _, _ ->
@@ -470,7 +468,7 @@ class EventFragment : Fragment(R.layout.fragment_simple_list) {
             if (TaskUi.canManage) add(getString(R.string.use_task_list) to 1)
             add(getString(R.string.open_booking) to 2)
         }
-        MaterialAlertDialogBuilder(ctx).setItems(opts.map { it.first }.toTypedArray()) { _, which ->
+        EfDialog(ctx).setItems(opts.map { it.first }.toTypedArray()) { _, which ->
             when (opts[which].second) {
                 0 -> AuthSession.push(findNavController(), R.id.taskOrder, bundleOf(TaskOrderFragment.ARG_EVENT to id))
                 1 -> useList()
