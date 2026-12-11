@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app import console, legal
 from app.api.routes import (
     admin_availability,
     admin_billing,
@@ -33,11 +34,11 @@ from app.api.routes import (
     worker_me,
     worker_tasks,
 )
-from app import console
 from app.console.core import STATIC_DIR, ConsoleRedirect, console_redirect_handler, render
 from app.core.config import get_settings
 from app.core.db import check_db_role
 from app.core.errors import ApiError, api_error_handler
+from app.core.hardening import BodySizeLimitMiddleware, RateLimitMiddleware, SecurityHeadersMiddleware
 
 logging.basicConfig(level=logging.INFO)
 
@@ -66,9 +67,15 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=s.cors_origins,
         allow_credentials=False,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "Accept-Language"],
+        max_age=600,
     )
+    # Starlette runs the last added middleware first: rate limit -> body size -> headers -> CORS -> app.
+    paths = {"api_prefix": s.api_prefix, "console_base": console.BASE, "legal_base": legal.BASE}
+    app.add_middleware(SecurityHeadersMiddleware, **paths)
+    app.add_middleware(BodySizeLimitMiddleware, upload_bytes=(s.max_upload_mb + 1) * 1024 * 1024)
+    app.add_middleware(RateLimitMiddleware, **paths)
     app.add_exception_handler(ConsoleRedirect, console_redirect_handler)
 
     @app.exception_handler(ApiError)
@@ -118,6 +125,7 @@ def create_app() -> FastAPI:
     # EventFlow Console (Super Admin web panel)
     app.mount(f"{console.BASE}/static", StaticFiles(directory=STATIC_DIR), name="console-static")
     app.include_router(console.router)
+    app.include_router(legal.router)
     return app
 
 

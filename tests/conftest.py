@@ -21,6 +21,8 @@ os.environ["JWT_SECRET"] = "test-secret-0123456789-0123456789"
 os.environ["OTP_SECRET"] = "test-otp-secret-0123456789-012345"
 os.environ.setdefault("STORAGE_DIR", "/tmp/eventflow-test-storage")
 os.environ["STORAGE_BACKEND"] = "local"  # tests never upload to PixelVault
+# Every test request comes from the same IP; the limiter itself is tested in test_security.py.
+os.environ["RATE_LIMIT_ENABLED"] = "false"
 
 import pytest  # noqa: E402
 import pytest_asyncio  # noqa: E402

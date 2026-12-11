@@ -64,7 +64,9 @@ async def website_enquiry(slug: str, body: PublicEnquiryIn, request: Request):
     if body.website:  # honeypot filled: a bot. Pretend success.
         return {"ok": True}
     phone = normalize_phone(body.phone)
-    ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else ""))[:64]
+    # request.client is the real visitor only behind a trusted proxy (FORWARDED_ALLOW_IPS); reading
+    # X-Forwarded-For here directly would let anyone fake their IP and skip the limit below.
+    ip = (request.client.host if request.client else "")[:64]
     t = await _venue(slug)
     async with scoped_session(tenant_id=t.id) as session:
         since = utcnow() - timedelta(hours=1)

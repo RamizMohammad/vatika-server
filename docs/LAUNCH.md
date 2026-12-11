@@ -54,8 +54,8 @@ Work top to bottom. Each box is one thing to do or check. The backend README exp
 - [ ] Build: `./gradlew bundleRelease`. Install the release build on a phone and walk one full day (section 6) on it, because release builds are shrunk by R8.
 - [ ] Play Console (see the app README → Play Store):
   - [ ] Store listing text and graphics (`tools/assets/play-store-icon-512.png`; screenshots from a real phone).
-  - [ ] Privacy policy URL (phone numbers, worker photos, venue data).
-  - [ ] Data safety form (what the app collects, below).
+  - [ ] Privacy policy URL: `/legal/privacy`; account deletion URL: `/legal/delete-account` (see `docs/PLAY_CONSOLE.md`).
+  - [ ] Data safety form: answers in `docs/PLAY_CONSOLE.md`.
   - [ ] Content rating, target audience 18+ (business app).
   - [ ] Internal testing track first with the owner and two workers, then production.
 

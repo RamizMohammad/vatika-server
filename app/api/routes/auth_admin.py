@@ -1,6 +1,6 @@
 """Admin mode sign-in: owner, manager, accountant (screens 48-51)."""
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy import select
 
 from app.api.deps import Ctx, admin_ctx
@@ -18,7 +18,7 @@ from app.schemas.auth import (
     LoginOut,
     OtpSentOut,
 )
-from app.services import audit
+from app.services import audit, login_guard
 from app.services.branding import venue_brief
 from app.services.otp import consume_otp, issue_otp
 from app.services.sessions import bind_device, issue_session, issue_setup_token
@@ -108,17 +108,22 @@ async def verify_otp(body: AdminOtpVerify):
 
 
 @router.post("/password-login", response_model=LoginOut)
-async def password_login(body: AdminPasswordLogin):
+async def password_login(body: AdminPasswordLogin, request: Request):
     kind, value = _parse_identifier(body.identifier)
+    await login_guard.check_not_locked("admin", value)
+    ip = request.client.host if request.client else None
+    wrong = unauthorized("wrong_password", "Phone/email or password is not right.")
     async with scoped_session(system=True) as session:
         try:
             user, tenant = await _find_admin(session, kind, value, body.venue)
         except ApiError as e:
             if e.code == "account_not_found":
-                raise unauthorized("wrong_password", "Phone/email or password is not right.") from e
+                await login_guard.record_failure("admin", value, ip)
+                raise wrong from e
             raise
         if user.status != "active" or not verify_secret(user.password_hash, body.password):
-            raise unauthorized("wrong_password", "Phone/email or password is not right.")
+            await login_guard.record_failure("admin", value, ip)
+            raise wrong
         await set_tenant(session, tenant.id)
         user.last_login_at = utcnow()
         await bind_device(session, subject_type="admin", subject_id=user.id, tenant_id=tenant.id, device=body.device)

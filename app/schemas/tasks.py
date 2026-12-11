@@ -76,12 +76,29 @@ class UpdateOut(BaseModel):
     created_at: datetime
 
 
+class NewAssignee(BaseModel):
+    """A person who is not in the worker list yet. Giving them a task adds them as a one-time worker."""
+
+    name: str = Field(min_length=2, max_length=120)
+    phone: str = Field(min_length=6, max_length=20)
+
+
+class NewWorkerInvite(BaseModel):
+    worker_id: uuid.UUID
+    code: str
+    created: bool  # False when the phone already belonged to a worker, who was reused
+    whatsapp_url: str
+    text: str
+
+
 class TaskDetail(BaseModel):
     task: TaskOut
     before: list[TaskBrief]  # must finish first
     after: list[TaskBrief]  # waiting on this one
     photos: list[PhotoOut]
     updates: list[UpdateOut]
+    # Set only on the answer that added a one-time worker (or found one by phone): send them the code.
+    new_worker: NewWorkerInvite | None = None
 
 
 class TaskIn(BaseModel):
@@ -90,6 +107,7 @@ class TaskIn(BaseModel):
     event_id: uuid.UUID | None = None
     department_id: uuid.UUID | None = None
     assignee_id: uuid.UUID | None = None
+    new_assignee: NewAssignee | None = None  # instead of assignee_id: adds a one-time worker
     helper_ids: list[uuid.UUID] = Field(default_factory=list, max_length=10)
     due_at: datetime | None = None
     photo_required: bool | None = None  # None = the venue's task rule
@@ -103,6 +121,7 @@ class TaskPatch(BaseModel):
     notes: str | None = None
     department_id: uuid.UUID | None = None
     assignee_id: uuid.UUID | None = None
+    new_assignee: NewAssignee | None = None
     helper_ids: list[uuid.UUID] | None = None
     due_at: datetime | None = None
     photo_required: bool | None = None

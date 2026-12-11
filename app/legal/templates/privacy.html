@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Privacy policy{% endblock %}
+{% block content %}
+<h1>Privacy policy</h1>
+<p class="meta">Effective {{ effective }} · {{ app }} by {{ company }}</p>
+
+<p>{{ app }} (“the app”) helps a venue — a banquet hall, wedding lawn or guest house — run its bookings, bills,
+staff tasks and family updates. This policy explains what personal data the app and its server handle, why, and the
+choices you have. The venue that invited you (“the venue”) decides how it uses the app; {{ company }} (“we”)
+runs the app and its server for the venue.</p>
+
+<h2>Who uses the app</h2>
+<ul>
+  <li><strong>Venue team</strong> (owner, manager, accountant): run bookings, bills, staff and reports.</li>
+  <li><strong>Workers</strong>: see and finish the tasks given to them.</li>
+  <li><strong>Families / clients</strong>: follow the progress, photos and payments of their own booking.</li>
+</ul>
+<p>Accounts are created only by a venue. Nobody can sign up on their own.</p>
+
+<h2>What we collect</h2>
+<table>
+  <tr><th>Data</th><th>Whose</th><th>Why</th></tr>
+  <tr><td>Name, mobile number, email (optional)</td><td>Everyone</td><td>Sign-in with one-time codes (OTP), contacting you about your booking or work.</td></tr>
+  <tr><td>Password (stored only as a one-way hash)</td><td>Venue team</td><td>Sign-in.</td></tr>
+  <tr><td>Live photo taken once in the app</td><td>Full-time workers</td><td>So the venue can confirm who is signed in as the worker. It is not used for face recognition.</td></tr>
+  <tr><td>Task proof photos, bill and receipt photos, DG photos</td><td>Venue team and workers</td><td>Showing that work is done and keeping accounts. Location and other photo metadata are removed on upload.</td></tr>
+  <tr><td>Booking details: dates, events, guests, rooms, bills, payments, dues</td><td>Families and the venue</td><td>Running the booking and producing invoices and receipts.</td></tr>
+  <tr><td>Staff pay, vendor bills, cash book (“Hisaab”)</td><td>Venue team</td><td>The venue's own accounts.</td></tr>
+  <tr><td>Device identifier created by the app, phone model, app version</td><td>Everyone</td><td>Keeping your sign-in tied to your phone and signing out stolen or old phones.</td></tr>
+  <tr><td>IP address and sign-in events</td><td>Everyone</td><td>Security: stopping password guessing and abuse.</td></tr>
+</table>
+<p>We do <strong>not</strong> collect your location, contacts, call logs, SMS, other apps' data or advertising IDs.
+The app shows no ads and contains no third-party analytics or tracking SDKs.</p>
+
+<h2>Phone permissions</h2>
+<ul>
+  <li><strong>Camera</strong>: only when you take a photo in the app (worker photo, task proof, bill photo).</li>
+  <li><strong>Fingerprint / face unlock</strong>: handled entirely by your phone. We never receive your fingerprint or face data.</li>
+  <li><strong>Internet and network state</strong>: talking to the server and showing “no internet”.</li>
+</ul>
+
+<h2>Who can see your data</h2>
+<ul>
+  <li>Only people at <strong>your venue</strong>, according to the access the owner gives them. Each venue's data is kept apart on the server; one venue cannot see another's.</li>
+  <li>Families see only their own booking: progress per team, approved photos and, if the venue shares them, payments. They do not see worker names or internal notes.</li>
+  <li>Our service providers, only to run the app: hosting and database, file storage, and message delivery for one-time codes (SMS, WhatsApp, email). They may not use your data for anything else.</li>
+  <li>Authorities, only when the law requires it.</li>
+</ul>
+<p>We do not sell or rent personal data and do not share it for advertising.</p>
+
+<h2>Security</h2>
+<ul>
+  <li>All traffic between the app and the server is encrypted (HTTPS/TLS). The app refuses unencrypted connections.</li>
+  <li>Sign-in tokens are stored encrypted on your phone, are tied to that phone, and are never included in phone backups.</li>
+  <li>Passwords and PINs are stored only as strong one-way hashes. One-time codes expire in minutes and allow only a few tries.</li>
+  <li>The app does not run on rooted or tampered phones, to protect the venue's data.</li>
+</ul>
+
+<h2>How long we keep data</h2>
+<ul>
+  <li>Booking, bill and payment records: as long as the venue uses the app, and afterwards as long as Indian tax and accounting law requires (generally up to 8 years).</li>
+  <li>Family access ends automatically 30 days after the last day of the booking (the venue may change this).</li>
+  <li>One-time worker codes end on the booking's last day.</li>
+  <li>Sign-in records and security logs: up to 1 year.</li>
+  <li>When a venue stops using {{ app }}, its data is deleted within 90 days, apart from records the law requires us to keep.</li>
+</ul>
+
+<h2>Your choices and rights</h2>
+<p>You can ask to see, correct or delete your personal data. Ask your venue, or use
+<a href="{{ base }}/delete-account">the account deletion page</a>, or email <a href="mailto:{{ email }}">{{ email }}</a>.
+We answer within 30 days. These rights include those under India's Digital Personal Data Protection Act, 2023.</p>
+
+<h2>Children</h2>
+<p>The app is a business tool for adults. It is not meant for anyone under 18, and we do not knowingly collect
+children's data. Guest counts and names in a booking are entered by the venue, not by children.</p>
+
+<h2>Changes</h2>
+<p>If we change this policy we update the date at the top, and for important changes we tell venues in the app.</p>
+
+<h2>Contact</h2>
+<p>{{ company }}, {{ address }}. Email: <a href="mailto:{{ email }}">{{ email }}</a>.</p>
+{% endblock %}
