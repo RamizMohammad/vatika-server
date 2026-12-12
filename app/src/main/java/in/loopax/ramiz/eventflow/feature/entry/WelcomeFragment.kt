@@ -17,6 +17,9 @@ import `in`.loopax.ramiz.eventflow.databinding.FragmentWelcomeBinding
 import `in`.loopax.ramiz.eventflow.databinding.ItemChoiceCardBinding
 import `in`.loopax.ramiz.eventflow.feature.auth.AuthSession
 import `in`.loopax.ramiz.eventflow.feature.auth.AuthViewModel
+import `in`.loopax.ramiz.eventflow.ui.motion.kenBurns
+import `in`.loopax.ramiz.eventflow.ui.motion.revealChildren
+import `in`.loopax.ramiz.eventflow.ui.motion.rise
 import `in`.loopax.ramiz.eventflow.ui.theme.Look
 import `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme
 
@@ -34,6 +37,11 @@ class WelcomeFragment : Fragment(R.layout.fragment_welcome) {
         card(b.admin, R.drawable.char_owner, R.string.role_admin, R.string.role_admin_desc) { open(AppMode.ADMIN) }
         card(b.worker, R.drawable.char_worker, R.string.role_worker, R.string.role_worker_desc) { open(AppMode.WORKER) }
         card(b.client, R.drawable.char_family, R.string.role_client, R.string.role_client_desc) { open(AppMode.CLIENT) }
+
+        // The venue photo breathes slowly; the name and the three choices arrive one after another.
+        b.hero.kenBurns()
+        b.wordmark.rise(delayMs = 80)
+        if (savedInstanceState == null) b.body.revealChildren(delayMs = 120, stepMs = 70)
 
         b.language.setOnClickListener {
             Language.set(if (Language.isHindi()) Language.ENGLISH else Language.HINDI)

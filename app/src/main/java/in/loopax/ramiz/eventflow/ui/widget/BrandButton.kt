@@ -86,6 +86,12 @@ class BrandButton @JvmOverloads constructor(
         intArrayOf(disabled, enabled),
     )
 
+    /** The main action answers with a light tap of haptic feedback, so it feels like a real button. */
+    override fun performClick(): Boolean {
+        if (role == Role.MAIN && !loading) performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+        return super.performClick()
+    }
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         binding.attach()

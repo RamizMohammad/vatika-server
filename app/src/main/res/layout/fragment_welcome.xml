@@ -17,6 +17,7 @@
             android:layout_height="260dp">
 
             <ImageView
+                android:id="@+id/hero"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:importantForAccessibility="no"
@@ -29,6 +30,7 @@
                 android:background="@drawable/scrim_bottom" />
 
             <TextView
+                android:id="@+id/wordmark"
                 style="@style/EventFlow.Wordmark"
                 android:layout_gravity="bottom|start"
                 android:layout_margin="@dimen/ef_screen_padding"
@@ -48,6 +50,7 @@
         </FrameLayout>
 
         <LinearLayout
+            android:id="@+id/body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EventFlow's own tab icon (drawn for the floating bar, tinted in code). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M8.5,4.5H6.5A1.5,1.5 0 0 0 5,6V19.5A1.5,1.5 0 0 0 6.5,21H17.5A1.5,1.5 0 0 0 19,19.5V6A1.5,1.5 0 0 0 17.5,4.5H15.5"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FF1C1B1F"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9,3H15V6H9Z"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FF1C1B1F"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8.5,13.2L11,15.7L15.8,10.6"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FF1C1B1F"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

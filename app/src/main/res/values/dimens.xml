@@ -30,4 +30,10 @@
     <dimen name="ef_pill_dot">8dp</dimen>
     <dimen name="ef_avatar">48dp</dimen>
     <dimen name="ef_avatar_sm">40dp</dimen>
+
+    <!-- Floating glass bottom bar: its height, side and bottom gaps. Tab screens keep this much room
+         at the end of their scrolling content (MainActivity) so nothing hides under the bar. -->
+    <dimen name="ef_float_nav_height">64dp</dimen>
+    <dimen name="ef_float_nav_margin">16dp</dimen>
+    <dimen name="ef_float_nav_bottom">12dp</dimen>
 </resources>

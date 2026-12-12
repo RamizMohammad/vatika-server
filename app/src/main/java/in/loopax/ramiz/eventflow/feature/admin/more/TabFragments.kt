@@ -144,6 +144,13 @@ class MoreFragment : Fragment(R.layout.fragment_simple_list) {
                 }
             },
         ))
+        fun web(url: String) = AdminUi.open(ctx, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        section(R.string.more_eventflow, listOf(
+            GridItem(R.drawable.ic_help, getString(R.string.link_support)) { web(`in`.loopax.ramiz.eventflow.core.Links.SUPPORT) },
+            GridItem(R.drawable.ic_lock, getString(R.string.link_privacy)) { web(`in`.loopax.ramiz.eventflow.core.Links.PRIVACY) },
+            GridItem(R.drawable.ic_description, getString(R.string.link_terms)) { web(`in`.loopax.ramiz.eventflow.core.Links.TERMS) },
+            GridItem(R.drawable.ic_language, getString(R.string.link_website)) { web(`in`.loopax.ramiz.eventflow.core.Links.WEBSITE) },
+        ))
         col.text(getString(R.string.made_by), R.style.TextAppearance_EventFlow_Label_Secondary, top = 24).gravity = android.view.Gravity.CENTER
     }
 

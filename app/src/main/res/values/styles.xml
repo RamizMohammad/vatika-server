@@ -49,7 +49,8 @@
         <item name="iconSize">@dimen/ef_icon</item>
         <item name="iconPadding">@dimen/ef_space_sm</item>
         <item name="elevation">0dp</item>
-        <item name="android:stateListAnimator">@null</item>
+        <!-- No elevation change, just the tactile press (sink and settle). -->
+        <item name="android:stateListAnimator">@animator/ef_press</item>
         <item name="rippleColor">#33FFFFFF</item>
     </style>
     <!-- Secondary: white with a hairline border -->
@@ -77,6 +78,7 @@
         <item name="strokeColor">@color/ef_hairline</item>
         <item name="strokeWidth">@dimen/ef_hairline</item>
         <item name="rippleColor">#14000000</item>
+        <item name="android:stateListAnimator">@animator/ef_press</item>
     </style>
     <style name="Widget.EventFlow.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="android:minHeight">48dp</item>
@@ -123,6 +125,8 @@
         <item name="contentPadding">@dimen/ef_space_lg</item>
         <item name="android:outlineAmbientShadowColor">#14000000</item>
         <item name="android:outlineSpotShadowColor">#0F000000</item>
+        <!-- Tappable cards sink a little under the finger (cards that are not tappable never get pressed). -->
+        <item name="android:stateListAnimator">@animator/ef_press</item>
     </style>
     <style name="Widget.EventFlow.Card.Flush">
         <item name="contentPadding">0dp</item>
@@ -205,8 +209,10 @@
         <item name="itemTextAppearanceInactive">@style/TextAppearance.EventFlow.Label</item>
         <item name="itemIconSize">@dimen/ef_icon</item>
         <item name="itemActiveIndicatorStyle">@style/Widget.EventFlow.BottomNav.Indicator</item>
-        <item name="android:minHeight">72dp</item>
+        <item name="android:minHeight">@dimen/ef_float_nav_height</item>
         <item name="elevation">0dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
     </style>
     <style name="Widget.EventFlow.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/ef_primary_tint</item>

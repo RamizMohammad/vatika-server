@@ -41,6 +41,14 @@ class AppPrefs(context: Context) {
         get() = p.getInt("lock_pin_fails", 0)
         set(v) = p.edit { putInt("lock_pin_fails", v) }
 
+    /**
+     * Whose lock this is: the signed-in admin's account id. The lock (fingerprint or PIN) belongs to
+     * that person on this phone and survives signing out; a different person signing in starts fresh.
+     */
+    var lockOwner: String?
+        get() = p.getString("lock_owner", null)
+        set(v) = p.edit { if (v == null) remove("lock_owner") else putString("lock_owner", v) }
+
     // ---------------------------------------------------------------- worker quick sign-in (W02)
 
     /** The worker's employee code (VV-4821), kept so W02 needs only the PIN next time. */
@@ -76,13 +84,21 @@ class AppPrefs(context: Context) {
         get() = p.getString("welcomed_code", null)
         set(v) = p.edit { if (v == null) remove("welcomed_code") else putString("welcomed_code", v) }
 
-    /** Signing out of the venue: forget its look and the admin lock. Worker quick sign-in stays. */
+    /**
+     * Signing out of the venue: forget its look. The admin's app lock stays with its owner on this phone
+     * (see [lockOwner]), so signing back in does not ask to set up fingerprint again. Worker quick sign-in stays.
+     */
     fun clearVenue() = p.edit {
         remove("branding")
+    }
+
+    /** Forget the admin app lock entirely (a different person signed in, or the PIN was forgotten). */
+    fun clearLock() = p.edit {
         remove("lock_method")
         remove("lock_asked")
         remove("lock_pin_hash")
         remove("lock_pin_fails")
+        remove("lock_owner")
     }
 
     /** 'Sign in with code instead' or a code that ended: forget the worker's saved quick sign-in. */

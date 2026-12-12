@@ -42,14 +42,16 @@ fun cleanCode(raw: String?): String {
 
 /** Venue logo, or a soft brand circle when there is none. */
 fun ImageView.venueLogo(url: String? = VenueTheme.branding.value.logoUrl) {
+    // No venue logo yet: EventFlow's own gold mandap emblem instead of a generic shop icon.
     if (url.isNullOrBlank()) {
-        setImageResource(R.drawable.ic_storefront)
-        scaleType = ImageView.ScaleType.CENTER_INSIDE
+        setImageResource(R.drawable.emblem_gold)
+        imageTintList = null
+        scaleType = ImageView.ScaleType.FIT_CENTER
     } else {
         scaleType = ImageView.ScaleType.CENTER_CROP
         load(url) {
             crossfade(true)
-            error(R.drawable.ic_storefront)
+            error(R.drawable.emblem_gold)
         }
     }
 }

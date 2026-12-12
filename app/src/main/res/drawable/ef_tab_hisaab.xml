@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EventFlow's own tab icon (drawn for the floating bar, tinted in code). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M6,3.5H17.5A1.5,1.5 0 0 1 19,5V20.5H7A2,2 0 0 1 5,18.5V4.5A1,1 0 0 1 6,3.5Z"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FF1C1B1F"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M5,18.5A2,2 0 0 1 7,16.5H19"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FF1C1B1F"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.5,7.2H14.5"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FF1C1B1F"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.5,9.4H14.5"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FF1C1B1F"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M12.6,7.2C14.4,7.2 14.4,11.6 12,11.6H10.2L13.4,14"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FF1C1B1F"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

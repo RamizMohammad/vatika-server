@@ -5,9 +5,9 @@
     android:id="@+id/bottom_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/ef_background"
+    android:background="@drawable/bg_bottom_fade"
     android:paddingStart="@dimen/ef_screen_padding"
-    android:paddingTop="@dimen/ef_space_sm"
+    android:paddingTop="@dimen/ef_space_xl"
     android:paddingEnd="@dimen/ef_screen_padding"
     android:paddingBottom="@dimen/ef_space_md">
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- View tags used by ui.motion.Motion to keep its animations from piling up. -->
+<resources>
+    <item name="ef_motion_alpha" type="id" />
+    <item name="ef_motion_count" type="id" />
+    <item name="ef_motion_count_anim" type="id" />
+    <item name="ef_motion_loop" type="id" />
+    <item name="ef_motion_loop_listener" type="id" />
+    <item name="ef_brand_chip" type="id" />
+</resources>

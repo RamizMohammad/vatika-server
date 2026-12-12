@@ -40,6 +40,17 @@
             app:chipIconVisible="true" />
     </com.google.android.material.chip.ChipGroup>
 
+    <!-- List and calendar, with the main button floating over their bottom edge. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
     <!-- List -->
     <LinearLayout
         android:id="@+id/list_box"
@@ -84,7 +95,7 @@
                 app:singleSelection="true" />
         </HorizontalScrollView>
 
-        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        <in.loopax.ramiz.eventflow.ui.widget.EfRefreshLayout
             android:id="@+id/refresh"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
@@ -101,9 +112,9 @@
                     android:clipToPadding="false"
                     android:paddingStart="@dimen/ef_screen_padding"
                     android:paddingEnd="@dimen/ef_screen_padding"
-                    android:paddingBottom="96dp" />
+                    android:paddingBottom="16dp" />
             </in.loopax.ramiz.eventflow.ui.widget.StateView>
-        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        </in.loopax.ramiz.eventflow.ui.widget.EfRefreshLayout>
     </LinearLayout>
 
     <!-- Calendar -->
@@ -207,8 +218,13 @@
                 android:orientation="vertical" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
 
     <include
         android:id="@+id/bottom"
-        layout="@layout/view_bottom_action" />
+        layout="@layout/view_bottom_action"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom" />
+    </FrameLayout>
 </LinearLayout>
