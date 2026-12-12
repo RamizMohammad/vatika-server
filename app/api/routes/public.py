@@ -1,5 +1,7 @@
-"""No sign-in needed: venue branding and logo (used after the app learns the venue, and by the website)."""
+"""No sign-in needed: venue branding and logo (used after the app learns the venue, and by the website),
+venue website enquiries, and the EventFlow product website's demo and account deletion forms."""
 
+import logging
 import uuid
 from datetime import timedelta
 
@@ -7,19 +9,23 @@ from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, select, text
 
+from app.core.config import get_settings
 from app.core.db import scoped_session
-from app.core.errors import not_found, too_many
+from app.core.errors import ApiError, not_found, too_many
 from app.core.security import utcnow
 from app.core.storage import get_storage
 from app.core.text import normalize_phone
 from app.models import Booking, Enquiry, Tenant
 from app.schemas.bookings import PublicEnquiryIn
 from app.schemas.platform import BrandingOut
-from app.services import documents, inapp
+from app.schemas.website import AccountDeletionIn, DemoRequestIn
+from app.services import audit, documents, inapp
 from app.services.branding import branding
 from app.services.doclinks import read_link
+from app.services.notify import send_email
 
 router = APIRouter(tags=["public"])
+log = logging.getLogger("eventflow.public")
 
 
 async def _venue(slug: str) -> Tenant:
@@ -94,6 +100,51 @@ async def website_enquiry(slug: str, body: PublicEnquiryIn, request: Request):
                      ", ".join(x for x in (body.name.strip(), body.occasion, body.event_date.strftime("%d %b") if body.event_date else None) if x),
                      ref_type="enquiry")
     return {"ok": True, "message": f"Thank you! {t.name} will call you soon."}
+
+
+# ---------------------------------------------------------------- EventFlow product website forms
+# Rate limited like every POST under /public (RATE_LIMIT_PUBLIC_FORM_PER_MINUTE per IP).
+
+
+@router.post("/public/demo-requests", status_code=201)
+async def demo_request(body: DemoRequestIn, request: Request):
+    """'Book a demo' on the product website. Saved in the audit log and emailed to Loopax."""
+    if body.website:  # honeypot
+        return {"ok": True}
+    phone = normalize_phone(body.phone)
+    ip = (request.client.host if request.client else "")[:64] or None
+    data = body.model_dump(exclude={"website"}, mode="json") | {"phone": phone, "ip": ip}
+    async with scoped_session(system=True) as session:
+        audit.record(session, actor_type="public", actor_id=None, action="demo.requested", data=data)
+    s = get_settings()
+    lines = [
+        f"Name: {body.name}", f"Phone: {phone}", f"Email: {body.email or '-'}",
+        f"Venue: {body.venue} ({body.venue_type or '-'})", f"City: {body.city}",
+        f"Events per month: {body.events_per_month or '-'}", f"Best time to call: {body.call_time or '-'}",
+        "", body.message or "",
+    ]
+    try:
+        await send_email(s.legal_contact_email, f"[{s.legal_app_name}] Demo request: {body.venue}, {body.city}", "\n".join(lines))
+    except Exception:  # noqa: BLE001 - saved in the audit log either way
+        log.exception("Could not email the demo request; it is in the audit log (demo.requested).")
+    return {"ok": True}
+
+
+@router.post("/public/account-deletion", status_code=201)
+async def account_deletion(body: AccountDeletionIn, request: Request):
+    """The product website's 'Delete my account' form. Same handling as /legal/delete-account."""
+    from app.legal import save_deletion_request  # app.legal imports nothing from here; kept local to stay light
+
+    if body.website:  # honeypot
+        return {"ok": True}
+    data = {
+        "name": body.name.strip(), "contact": body.contact.strip(), "role": body.role,
+        "venue": (body.venue or "").strip(), "details": (body.details or "").strip(),
+    }
+    error = await save_deletion_request(data, request.client.host if request.client else None)
+    if error:
+        raise ApiError(400, "invalid_request", error)
+    return {"ok": True, "message": "Request received. We will confirm it with you and finish within 30 days."}
 
 
 # ---------------------------------------------------------------- shared document links (Phase 4)

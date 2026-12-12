@@ -31,7 +31,8 @@ Work top to bottom. Each box is one thing to do or check. The backend README exp
 
 ## 3. EventFlow Console (Super Admin)
 
-- [ ] Sign in at `https://api.eventflow.loopax.online/console`.
+- [ ] `CONSOLE_URL=https://eventflow.saas.mohammadramiz.in` and an nginx server block for that domain proxying to vatika-api with `proxy_set_header Host $host;` (the API redirects `/console` on its own domain there).
+- [ ] Sign in at `https://eventflow.saas.mohammadramiz.in`.
 - [ ] Platform settings: support phone / WhatsApp (shown in the app's Help), plans.
 - [ ] Vrindavan Vatika: plan, brand colour, logo, address and phone (the family app's "Call the venue" and directions use them). Send the owner invite.
 

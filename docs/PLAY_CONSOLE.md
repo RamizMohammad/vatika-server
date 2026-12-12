@@ -1,20 +1,23 @@
 # Play Console: what to fill in
 
-Everything Google asks for before the app can go to production. Public pages are served by this
-API, so they work as soon as the server is live (replace the host if yours differs).
+Everything Google asks for before the app can go to production. The public pages live on the EventFlow
+website (eventflow.mohammadramiz.in); its forms post to this API. The same pages are also served by
+this API at `/legal/*` as a plain-HTML fallback.
 
 | Play Console field | Value |
 |---|---|
-| Privacy policy URL | `https://api.eventflow.loopax.online/legal/privacy` |
-| Terms of service (store listing / website) | `https://api.eventflow.loopax.online/legal/terms` |
-| Delete account URL (Data safety → Data deletion) | `https://api.eventflow.loopax.online/legal/delete-account` |
+| Privacy policy URL | `https://eventflow.mohammadramiz.in/privacy` |
+| Terms of service (store listing / website) | `https://eventflow.mohammadramiz.in/terms` |
+| Delete account URL (Data safety → Data deletion) | `https://eventflow.mohammadramiz.in/delete-account` |
+| Website | `https://eventflow.mohammadramiz.in` |
+| Support page | `https://eventflow.mohammadramiz.in/support` |
 | Contact email | `LEGAL_CONTACT_EMAIL` (default `support@loopax.online`) |
 | App category | Business |
 | Target audience | 18 and over (business tool) |
 | Ads | No ads |
 | App access (for the review team) | Give a test **admin** phone/email with a fixed OTP on a staging venue, a **worker** code + PIN, and a **family** booking code. Reviewers cannot receive your SMS. |
 
-Deletion requests from the web form are saved in `audit_log` (`action = 'data_deletion.requested'`)
+Deletion requests from either form (website → `POST /api/v1/public/account-deletion`, or `/legal/delete-account`) are saved in `audit_log` (`action = 'data_deletion.requested'`)
 and emailed to `LEGAL_CONTACT_EMAIL`. Verify the person with an OTP and finish within 30 days.
 
 ## Data safety form

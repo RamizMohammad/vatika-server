@@ -63,6 +63,13 @@ class Settings(BaseSettings):
 
     # EventFlow Console (Super Admin web panel, served at /console)
     console_cookie_secure: bool | None = None  # None = secure everywhere except dev/test (plain http on localhost)
+    # The Console's own address, e.g. https://eventflow.saas.mohammadramiz.in. When set, /console on any
+    # other host (the API domain) redirects there, and "/" on that host opens the Console. Empty = the
+    # Console is served wherever the API is (dev). nginx must pass the Host header (proxy_set_header Host $host).
+    console_url: str = ""
+
+    # The EventFlow product website (legal pages, support, download). Linked from the Console and emails.
+    website_url: str = "https://eventflow.mohammadramiz.in"
 
     # Storage
     # pixelvault: new uploads go to PixelVault (files kept as-is); files saved earlier on disk are still read from storage_dir
@@ -138,6 +145,8 @@ class Settings(BaseSettings):
             w.append("RATE_LIMIT_ENABLED=false: no per-IP request limits.")
         if any("localhost" in o for o in self.cors_origins):
             w.append("CORS_ORIGINS still allows localhost.")
+        if not self.console_url:
+            w.append("CONSOLE_URL is empty: the Super Admin console is served on the API domain at /console.")
         return w
 
 

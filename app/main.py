@@ -39,6 +39,7 @@ from app.core.config import get_settings
 from app.core.db import check_db_role
 from app.core.errors import ApiError, api_error_handler
 from app.core.hardening import BodySizeLimitMiddleware, RateLimitMiddleware, SecurityHeadersMiddleware
+from app.core.hosts import ConsoleHostMiddleware
 
 logging.basicConfig(level=logging.INFO)
 
@@ -71,11 +72,13 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type", "Accept-Language"],
         max_age=600,
     )
-    # Starlette runs the last added middleware first: rate limit -> body size -> headers -> CORS -> app.
+    # Starlette runs the last added middleware first: console host -> rate limit -> body size -> headers -> CORS -> app.
     paths = {"api_prefix": s.api_prefix, "console_base": console.BASE, "legal_base": legal.BASE}
     app.add_middleware(SecurityHeadersMiddleware, **paths)
     app.add_middleware(BodySizeLimitMiddleware, upload_bytes=(s.max_upload_mb + 1) * 1024 * 1024)
     app.add_middleware(RateLimitMiddleware, **paths)
+    # Added last, so it runs first: /console on the API domain goes to the Console's own domain.
+    app.add_middleware(ConsoleHostMiddleware, console_url=s.console_url, console_base=console.BASE)
     app.add_exception_handler(ConsoleRedirect, console_redirect_handler)
 
     @app.exception_handler(ApiError)
