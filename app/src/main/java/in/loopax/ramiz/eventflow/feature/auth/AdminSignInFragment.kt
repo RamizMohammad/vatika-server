@@ -1,6 +1,8 @@
 package `in`.loopax.ramiz.eventflow.feature.auth
 
 import android.os.Bundle
+import `in`.loopax.ramiz.eventflow.ui.motion.kenBurns
+import `in`.loopax.ramiz.eventflow.ui.motion.rise
 import android.view.LayoutInflater
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -34,6 +36,16 @@ class AdminSignInFragment : Fragment(R.layout.fragment_admin_sign_in) {
         b.titleHi.text = Language.hindi(requireContext(), R.string.admin_title)
         b.titleHi.isVisible = Language.showSecond()
         b.send.text = requireContext().bilingual(R.string.send_code)
+
+        // The hero breathes, the venue (or EventFlow) sits on a glass chip over it, and the form rises in.
+        b.hero.kenBurns()
+        b.brand.background = `in`.loopax.ramiz.eventflow.ui.widget.Glass.dark(requireContext(), -1f)
+        b.logo.venueLogo()
+        b.brandName.text = `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme.branding.value.name ?: getString(R.string.brand_wordmark)
+        if (savedInstanceState == null) {
+            b.brand.rise(delayMs = 80)
+            b.sheet.rise(delayMs = 140, distance = requireContext().resources.displayMetrics.density * 40f)
+        }
 
         b.kind.check(if (auth.identifierIsEmail) R.id.kind_email else R.id.kind_phone)
         showKind(auth.identifierIsEmail)

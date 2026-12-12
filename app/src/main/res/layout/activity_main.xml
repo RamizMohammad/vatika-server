@@ -12,24 +12,31 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/nav_host"
-        android:name="androidx.navigation.fragment.NavHostFragment"
+    <!-- The page fills this frame; the bottom tabs float over it as a glass pill (BrandBottomNav). -->
+    <FrameLayout
+        android:id="@+id/stage"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        app:defaultNavHost="true"
-        app:navGraph="@navigation/nav_graph" />
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
-    <View
-        android:id="@+id/tabs_line"
-        style="@style/EventFlow.Divider"
-        android:visibility="gone" />
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/nav_host"
+            android:name="androidx.navigation.fragment.NavHostFragment"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:defaultNavHost="true"
+            app:navGraph="@navigation/nav_graph" />
 
-    <in.loopax.ramiz.eventflow.ui.widget.BrandBottomNav
-        android:id="@+id/tabs"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:menu="@menu/admin_tabs" />
+        <in.loopax.ramiz.eventflow.ui.widget.BrandBottomNav
+            android:id="@+id/tabs"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ef_float_nav_height"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="@dimen/ef_float_nav_margin"
+            android:layout_marginEnd="@dimen/ef_float_nav_margin"
+            android:layout_marginBottom="@dimen/ef_float_nav_bottom"
+            android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>

@@ -650,6 +650,9 @@ class WorkerMeFragment : Fragment(R.layout.fragment_simple_list) {
         }
         col.bigRow(R.drawable.ic_key, getString(R.string.w_change_pin)) { AuthSession.push(findNavController(), R.id.workerSetPin) }
         if (me.managerPhone != null) col.bigRow(R.drawable.ic_call, getString(R.string.w_call_manager), me.managerName) { AdminUi.call(ctx, me.managerPhone) }
+        col.bigRow(R.drawable.ic_lock, getString(R.string.link_privacy)) {
+            AdminUi.open(ctx, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(`in`.loopax.ramiz.eventflow.core.Links.PRIVACY)))
+        }
         col.button(ctx.bilingual(R.string.sign_out), BrandButton.Role.TEXT, R.drawable.ic_logout, top = 20) {
             val c = ctx.container
             val nav = findNavController()

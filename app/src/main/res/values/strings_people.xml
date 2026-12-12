@@ -188,4 +188,11 @@
     <string name="sign_out_q">Sign out?</string>
     <string name="sign_out_line">You will need your phone number or password to sign in again.</string>
     <string name="phone_unknown">Phone</string>
+    <!-- More → EventFlow: links to the product website -->
+    <string name="more_eventflow">EventFlow</string>
+    <string name="link_support">Help and support</string>
+    <string name="link_privacy">Privacy policy</string>
+    <string name="link_terms">Terms of use</string>
+    <string name="link_delete_account">Delete my account</string>
+    <string name="link_website">About EventFlow</string>
 </resources>

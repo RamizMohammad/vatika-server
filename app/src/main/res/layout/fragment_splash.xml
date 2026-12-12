@@ -14,6 +14,7 @@
         android:orientation="vertical">
 
         <ImageView
+            android:id="@+id/emblem"
             android:layout_width="112dp"
             android:layout_height="112dp"
             android:layout_marginBottom="@dimen/ef_space_sm"
@@ -21,12 +22,14 @@
             android:src="@drawable/emblem_gold" />
 
         <TextView
+            android:id="@+id/wordmark"
             style="@style/EventFlow.Wordmark"
             android:textAppearance="@style/TextAppearance.EventFlow.Display"
             android:textColor="@color/ef_indigo"
             android:textSize="40sp" />
 
         <View
+            android:id="@+id/rule"
             android:layout_width="48dp"
             android:layout_height="3dp"
             android:layout_marginTop="@dimen/ef_space_sm"

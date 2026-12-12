@@ -24,9 +24,11 @@ import `in`.loopax.ramiz.eventflow.feature.admin.text
 /** Worker app look: bigger text, 96dp task cards with a big icon, tiles, 'by 5:00 PM'. */
 object WorkerUi {
 
-    const val STYLE = R.style.TextAppearance_EventFlow_Worker
-    const val STYLE_2 = R.style.TextAppearance_EventFlow_Worker_Secondary
-    const val TITLE = R.style.TextAppearance_EventFlow_Worker_Title
+    // Plain vals, not const: R ids are not true constants in AGP 9, and inlining them as const made the
+    // Kotlin compiler's constant evaluator crash on incremental builds (Unknown function: STYLE_2).
+    @JvmField val STYLE = R.style.TextAppearance_EventFlow_Worker
+    @JvmField val STYLE_2 = R.style.TextAppearance_EventFlow_Worker_Secondary
+    @JvmField val TITLE = R.style.TextAppearance_EventFlow_Worker_Title
 
     fun photoUrl(ctx: Context, taskId: String, photoId: String) = AdminUi.apiUrl(ctx, "worker/tasks/$taskId/photos/$photoId")
 

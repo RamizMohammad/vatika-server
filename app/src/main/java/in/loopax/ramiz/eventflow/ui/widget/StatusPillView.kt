@@ -1,5 +1,6 @@
 package `in`.loopax.ramiz.eventflow.ui.widget
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
@@ -11,12 +12,20 @@ import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.core.ui.color
 import `in`.loopax.ramiz.eventflow.core.ui.dp
 import `in`.loopax.ramiz.eventflow.core.ui.dpInt
+import `in`.loopax.ramiz.eventflow.ui.motion.Motion
 
-/** Status pill with a small dot: Done, Doing, Waiting, Stuck, To do (design system status colours). */
+/**
+ * Status pill with a small dot: Done, Doing, Waiting, Stuck, To do (design system status colours).
+ * The dot of a 'Doing' pill breathes softly, so work in progress reads as live.
+ */
 class StatusPillView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
 ) : MaterialTextView(context, attrs) {
+
+    // Declared before 'status' and init: init paints, and later initialisers would wipe these.
+    private var dot: GradientDrawable? = null
+    private var pulse: ValueAnimator? = null
 
     enum class Status(val dot: Int, val bg: Int) {
         DONE(R.color.ef_status_done, R.color.ef_status_done_bg),
@@ -61,11 +70,39 @@ class StatusPillView @JvmOverloads constructor(
             setColor(context.color(status.bg))
         }
         val size = context.dpInt(8)
-        val dot = GradientDrawable().apply {
+        val d = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(context.color(status.dot))
             setSize(size, size)
         }
-        setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null)
+        dot = d
+        setCompoundDrawablesRelativeWithIntrinsicBounds(d, null, null, null)
+        updatePulse()
+    }
+
+    private fun updatePulse() {
+        pulse?.cancel()
+        pulse = null
+        val d = dot ?: return
+        d.alpha = 255
+        if (status != Status.DOING || !isAttachedToWindow || !Motion.enabled) return
+        pulse = ValueAnimator.ofInt(255, 70).apply {
+            duration = 900
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            addUpdateListener { d.alpha = it.animatedValue as Int }
+            start()
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        updatePulse()
+    }
+
+    override fun onDetachedFromWindow() {
+        pulse?.cancel()
+        pulse = null
+        super.onDetachedFromWindow()
     }
 }

@@ -188,4 +188,10 @@
     <string name="sign_out_q">साइन आउट करें?</string>
     <string name="sign_out_line">फिर से साइन इन के लिए फ़ोन नंबर या पासवर्ड लगेगा।</string>
     <string name="phone_unknown">फ़ोन</string>
+    <string name="more_eventflow">EventFlow</string>
+    <string name="link_support">मदद और सहायता</string>
+    <string name="link_privacy">प्राइवेसी पॉलिसी</string>
+    <string name="link_terms">उपयोग की शर्तें</string>
+    <string name="link_delete_account">मेरा अकाउंट हटाएँ</string>
+    <string name="link_website">EventFlow के बारे में</string>
 </resources>

@@ -617,6 +617,13 @@ class ClientMeFragment : Fragment(R.layout.fragment_simple_list) {
         list.addRow(R.drawable.ic_calendar_month, getString(R.string.c_your_days)) { AuthSession.push(findNavController(), R.id.clientDays) }
         list.addRow(R.drawable.ic_call, getString(R.string.c_call_venue), venue?.phoneLabel, chevron = false) { callVenue(venue) }
         venue?.mapUrl?.let { url -> list.addRow(R.drawable.ic_storefront, getString(R.string.c_location), venue.address) { AdminUi.open(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
+        // EventFlow: help and the legal pages on the product website.
+        col.sectionTitle(getString(R.string.more_eventflow))
+        val links = col.listCard()
+        fun web(url: String) = AdminUi.open(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        links.addRow(R.drawable.ic_help, getString(R.string.link_support)) { web(`in`.loopax.ramiz.eventflow.core.Links.SUPPORT) }
+        links.addRow(R.drawable.ic_lock, getString(R.string.link_privacy)) { web(`in`.loopax.ramiz.eventflow.core.Links.PRIVACY) }
+        links.addRow(R.drawable.ic_delete, getString(R.string.link_delete_account)) { web(`in`.loopax.ramiz.eventflow.core.Links.DELETE_ACCOUNT) }
         col.button(ctx.bilingual(R.string.sign_out), BrandButton.Role.TEXT, R.drawable.ic_logout, top = 20) {
             val c = ctx.container
             val nav = findNavController()

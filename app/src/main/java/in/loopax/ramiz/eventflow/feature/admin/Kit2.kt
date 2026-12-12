@@ -15,6 +15,7 @@ import `in`.loopax.ramiz.eventflow.core.i18n.Language
 import `in`.loopax.ramiz.eventflow.core.ui.color
 import `in`.loopax.ramiz.eventflow.core.ui.dpInt
 import `in`.loopax.ramiz.eventflow.databinding.ItemChoiceCardBinding
+import `in`.loopax.ramiz.eventflow.ui.motion.floatGently
 import `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme
 
 /** One large choice card (A48 Full-time / One-time, A51 Manager / Accountant), label with Hindi under it. */
@@ -122,12 +123,14 @@ fun ViewGroup.stepper(
 fun ViewGroup.emptyArt(@DrawableRes art: Int, title: CharSequence, line: CharSequence? = null, top: Int = 24) {
     val ctx = context
     val img = android.widget.ImageView(ctx)
-    img.setImageResource(art)
+    img.setImageDrawable(`in`.loopax.ramiz.eventflow.ui.widget.EmptyFigureDrawable.of(ctx, art))
     img.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
-    addView(img, LinearLayout.LayoutParams(ctx.dpInt(132), ctx.dpInt(112)).apply {
+    addView(img, LinearLayout.LayoutParams(ctx.dpInt(156), ctx.dpInt(156)).apply {
         topMargin = ctx.dpInt(top)
         gravity = android.view.Gravity.CENTER_HORIZONTAL
     })
+    // The drawing drifts gently, so an empty page still feels alive.
+    img.floatGently()
     text(title, R.style.TextAppearance_EventFlow_Title, top = 12).gravity = android.view.Gravity.CENTER
     if (!line.isNullOrBlank()) text(line, R.style.TextAppearance_EventFlow_Body_Secondary, top = 4).gravity = android.view.Gravity.CENTER
 }
@@ -235,8 +238,9 @@ fun ViewGroup.cardGrid(items: List<GridItem>, columns: Int, top: Int = 0) {
 }
 
 /**
- * Segmented control: one row of equal options in a soft rounded track, the chosen one on a white pill.
- * Never wraps (labels shrink a little instead). Use it for tabs on a screen and small either/or switches.
+ * Segmented control: one row of equal options in a soft rounded track, the chosen one on a white pill
+ * that slides across when the choice changes. Never wraps (labels shrink a little instead). Use it for
+ * tabs on a screen and small either/or switches.
  */
 fun ViewGroup.segmented(
     options: List<Pair<String, CharSequence>>,
@@ -246,22 +250,40 @@ fun ViewGroup.segmented(
     onPick: (String) -> Unit,
 ): LinearLayout {
     val ctx = context
+    val pad = ctx.dpInt(4)
+    val pill = `in`.loopax.ramiz.eventflow.ui.widget.SegmentTrackDrawable(
+        trackColor = ctx.color(R.color.ef_status_todo_bg),
+        pillColor = ctx.color(R.color.ef_surface),
+        edgeColor = ctx.color(R.color.ef_hairline),
+        count = options.size.coerceAtLeast(1),
+        pad = pad.toFloat(),
+        trackRadius = ctx.dpInt(16).toFloat(),
+        pillRadius = ctx.dpInt(12).toFloat(),
+    )
     val track = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL
-        val p = ctx.dpInt(4); setPadding(p, p, p, p)
-        background = android.graphics.drawable.GradientDrawable().apply {
-            setColor(ctx.color(R.color.ef_status_todo_bg)); cornerRadius = ctx.dpInt(16).toFloat()
-        }
+        setPadding(pad, pad, pad, pad)
+        background = pill
     }
     addView(track, LinearLayout.LayoutParams(width, ctx.dpInt(48)).apply { topMargin = ctx.dpInt(top) })
     val cells = mutableListOf<Pair<String, TextView>>()
-    fun paint(key: String) = cells.forEach { (k, tv) ->
-        val on = k == key
-        tv.background = if (on) android.graphics.drawable.GradientDrawable().apply {
-            setColor(ctx.color(R.color.ef_surface)); cornerRadius = ctx.dpInt(12).toFloat()
-        } else null
-        tv.elevation = if (on) ctx.dpInt(1).toFloat() else 0f
-        tv.setTextColor(if (on) `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme.current.primary else ctx.color(R.color.ef_ink_2))
+    var current = selected
+    var slide: android.animation.ValueAnimator? = null
+    fun paint(key: String, animate: Boolean) {
+        val brand = `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme.current.primary
+        cells.forEach { (k, tv) -> tv.setTextColor(if (k == key) brand else ctx.color(R.color.ef_ink_2)) }
+        val to = options.indexOfFirst { it.first == key }.coerceAtLeast(0).toFloat()
+        slide?.cancel()
+        if (animate && `in`.loopax.ramiz.eventflow.ui.motion.Motion.enabled) {
+            slide = android.animation.ValueAnimator.ofFloat(pill.position, to).apply {
+                duration = 320
+                interpolator = `in`.loopax.ramiz.eventflow.ui.motion.Motion.EASE
+                addUpdateListener { pill.position = it.animatedValue as Float }
+                start()
+            }
+        } else {
+            pill.position = to
+        }
     }
     options.forEach { (key, label) ->
         val tv = TextView(ctx).apply {
@@ -272,11 +294,17 @@ fun ViewGroup.segmented(
             TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 11, 15, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
             setPadding(ctx.dpInt(6), 0, ctx.dpInt(6), 0)
             isClickable = true
-            setOnClickListener { if (key != selected) { paint(key); onPick(key) } }
+            setOnClickListener {
+                if (key != current) {
+                    current = key
+                    paint(key, animate = true)
+                    onPick(key)
+                }
+            }
         }
         cells += key to tv
         track.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
     }
-    paint(selected)
+    paint(selected, animate = false)
     return track
 }

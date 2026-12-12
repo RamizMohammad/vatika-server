@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind a screen's fixed main button: the page fades into ivory instead of stopping at a hard edge. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:centerColor="#F2FAF7F2"
+        android:centerY="0.3"
+        android:endColor="@color/ef_background"
+        android:startColor="#00FAF7F2" />
+</shape>

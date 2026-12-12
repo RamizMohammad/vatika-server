@@ -11,11 +11,16 @@
         android:id="@+id/bar"
         layout="@layout/view_admin_top_bar" />
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/refresh"
+    <!-- The page and, floating over its bottom-right corner, the 'New booking' pill. -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
+
+    <in.loopax.ramiz.eventflow.ui.widget.EfRefreshLayout
+        android:id="@+id/refresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
@@ -150,22 +155,42 @@
                                 </LinearLayout>
                             </LinearLayout>
 
-                            <TextView
-                                android:id="@+id/month_to_receive"
+                            <!-- Two frosted-glass chips on the hero: what is still to come in, and to go out. -->
+                            <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/ef_space_md"
-                                android:fontFeatureSettings="tnum"
-                                android:tag="secondary"
-                                android:textAppearance="@style/TextAppearance.EventFlow.Label" />
+                                android:orientation="horizontal">
 
-                            <TextView
-                                android:id="@+id/month_to_pay"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:fontFeatureSettings="tnum"
-                                android:tag="secondary"
-                                android:textAppearance="@style/TextAppearance.EventFlow.Label" />
+                                <TextView
+                                    android:id="@+id/month_to_receive"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:ellipsize="end"
+                                    android:fontFeatureSettings="tnum"
+                                    android:maxLines="2"
+                                    android:paddingStart="12dp"
+                                    android:paddingTop="8dp"
+                                    android:paddingEnd="12dp"
+                                    android:paddingBottom="8dp"
+                                    android:textAppearance="@style/TextAppearance.EventFlow.Label" />
+
+                                <TextView
+                                    android:id="@+id/month_to_pay"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/ef_space_sm"
+                                    android:layout_weight="1"
+                                    android:ellipsize="end"
+                                    android:fontFeatureSettings="tnum"
+                                    android:maxLines="2"
+                                    android:paddingStart="12dp"
+                                    android:paddingTop="8dp"
+                                    android:paddingEnd="12dp"
+                                    android:paddingBottom="8dp"
+                                    android:textAppearance="@style/TextAppearance.EventFlow.Label" />
+                            </LinearLayout>
                         </LinearLayout>
                     </in.loopax.ramiz.eventflow.ui.widget.BrandHeroCard>
 
@@ -308,6 +333,15 @@
                             android:orientation="vertical" />
                     </com.google.android.material.card.MaterialCardView>
 
+                    <!-- Quick actions: round shortcuts, built in code (only what this person may do). -->
+                    <LinearLayout
+                        android:id="@+id/quick"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ef_space_lg"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal" />
+
                     <!-- Today -->
                     <TextView
                         android:id="@+id/today_title"
@@ -376,17 +410,19 @@
                             android:orientation="vertical" />
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Quiet tiles -->
+                    <!-- Two tiles of equal height: a round icon, a big count, what it counts. -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/ef_space_section"
+                        android:baselineAligned="false"
                         android:orientation="horizontal">
 
                         <com.google.android.material.card.MaterialCardView
                             android:id="@+id/tile_enquiries"
+                            style="@style/Widget.EventFlow.Card.Flush"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:layout_marginEnd="@dimen/ef_space_sm"
                             android:layout_weight="1"
                             android:clickable="true"
@@ -394,28 +430,60 @@
 
                             <LinearLayout
                                 android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical">
+                                android:layout_height="match_parent"
+                                android:orientation="vertical"
+                                android:padding="@dimen/ef_space_md">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
+                                <LinearLayout
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="@string/new_enquiries"
-                                    android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <ImageView
+                                        android:id="@+id/tile_enquiries_icon"
+                                        android:layout_width="40dp"
+                                        android:layout_height="40dp"
+                                        android:background="@drawable/bg_tint_circle"
+                                        android:importantForAccessibility="no"
+                                        android:padding="9dp"
+                                        android:src="@drawable/ic_campaign" />
+
+                                    <View
+                                        android:layout_width="0dp"
+                                        android:layout_height="1dp"
+                                        android:layout_weight="1" />
+
+                                    <ImageView
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:importantForAccessibility="no"
+                                        android:src="@drawable/ic_arrow_forward"
+                                        app:tint="@color/ef_ink_3" />
+                                </LinearLayout>
 
                                 <TextView
                                     android:id="@+id/tile_enquiries_n"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/ef_space_md"
                                     android:fontFeatureSettings="tnum"
-                                    android:textAppearance="@style/TextAppearance.EventFlow.Metric" />
+                                    android:textAppearance="@style/TextAppearance.EventFlow.MetricLarge" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:maxLines="2"
+                                    android:text="@string/new_enquiries"
+                                    android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
 
                         <com.google.android.material.card.MaterialCardView
                             android:id="@+id/tile_upcoming"
+                            style="@style/Widget.EventFlow.Card.Flush"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:layout_marginStart="@dimen/ef_space_sm"
                             android:layout_weight="1"
                             android:clickable="true"
@@ -423,30 +491,67 @@
 
                             <LinearLayout
                                 android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical">
+                                android:layout_height="match_parent"
+                                android:orientation="vertical"
+                                android:padding="@dimen/ef_space_md">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
+                                <LinearLayout
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="@string/upcoming_bookings"
-                                    android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <ImageView
+                                        android:id="@+id/tile_upcoming_icon"
+                                        android:layout_width="40dp"
+                                        android:layout_height="40dp"
+                                        android:background="@drawable/bg_tint_circle"
+                                        android:importantForAccessibility="no"
+                                        android:padding="9dp"
+                                        android:src="@drawable/ic_event_available" />
+
+                                    <View
+                                        android:layout_width="0dp"
+                                        android:layout_height="1dp"
+                                        android:layout_weight="1" />
+
+                                    <ImageView
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:importantForAccessibility="no"
+                                        android:src="@drawable/ic_arrow_forward"
+                                        app:tint="@color/ef_ink_3" />
+                                </LinearLayout>
 
                                 <TextView
                                     android:id="@+id/tile_upcoming_n"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/ef_space_md"
                                     android:fontFeatureSettings="tnum"
-                                    android:textAppearance="@style/TextAppearance.EventFlow.Metric" />
+                                    android:textAppearance="@style/TextAppearance.EventFlow.MetricLarge" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:maxLines="2"
+                                    android:text="@string/upcoming_bookings"
+                                    android:textAppearance="@style/TextAppearance.EventFlow.Label.Secondary" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
                 </LinearLayout>
             </in.loopax.ramiz.eventflow.ui.widget.StateView>
         </androidx.core.widget.NestedScrollView>
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    </in.loopax.ramiz.eventflow.ui.widget.EfRefreshLayout>
 
     <include
         android:id="@+id/bottom"
-        layout="@layout/view_bottom_action" />
+        layout="@layout/view_bottom_action"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom" />
+    </FrameLayout>
+
+
 </LinearLayout>

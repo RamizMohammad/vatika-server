@@ -6,17 +6,57 @@
     android:layout_height="match_parent"
     android:background="@color/ef_background">
 
-    <ImageView
+    <!-- Photo hero that slowly breathes, with the venue's logo (or EventFlow's emblem) on glass. -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="260dp"
-        android:importantForAccessibility="no"
-        android:scaleType="centerCrop"
-        android:src="@drawable/hero_lawn" />
+        android:clipChildren="true">
+
+        <ImageView
+            android:id="@+id/hero"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/hero_lawn" />
+    </FrameLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="260dp"
         android:background="@drawable/scrim_bottom" />
+
+    <LinearLayout
+        android:id="@+id/brand"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/ef_screen_padding"
+        android:layout_marginTop="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="6dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/logo"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@color/white"
+            android:importantForAccessibility="no"
+            android:padding="4dp"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.EventFlow.Pill" />
+
+        <TextView
+            android:id="@+id/brand_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.EventFlow.Title"
+            android:textColor="@color/white" />
+    </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"

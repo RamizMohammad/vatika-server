@@ -11,6 +11,9 @@ import `in`.loopax.ramiz.eventflow.core.session.SessionStore
 import `in`.loopax.ramiz.eventflow.ui.theme.Branding
 import `in`.loopax.ramiz.eventflow.ui.theme.Look
 import `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /** What happens after a successful sign-in, and where each person goes next. */
 object AuthSession {
@@ -25,8 +28,29 @@ object AuthSession {
             c.prefs.workerName = login.name
             c.prefs.workerHasPin = login.nextStep == "home"
         }
+        if (mode == AppMode.ADMIN) keepLockForSamePerson(c, login)
         AppLock.markUnlocked()
     }
+
+    /**
+     * The app lock is set up once per person per phone. Signing out and back in as the same admin keeps
+     * it (no 'Keep it safe' screen again); someone else signing in on this phone starts fresh.
+     */
+    private fun keepLockForSamePerson(c: AppContainer, login: LoginOut) {
+        val owner = accountId(login.tokens.accessToken) ?: "${login.venue?.slug}|${login.role}|${login.name}"
+        val prefs = c.prefs
+        if (prefs.lockOwner != owner) {
+            prefs.clearLock()
+            prefs.lockOwner = owner
+        }
+    }
+
+    /** The account id ('sub') inside the access token. Read only to recognise the person; never trusted for access. */
+    private fun accountId(jwt: String): String? = runCatching {
+        val part = jwt.split(".")[1]
+        val json = String(android.util.Base64.decode(part, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP))
+        `in`.loopax.ramiz.eventflow.core.net.EfJson.parseToJsonElement(json).jsonObject["sub"]?.jsonPrimitive?.contentOrNull
+    }.getOrNull()
 
     /** Screen after the login answer. */
     fun nextAfterLogin(c: AppContainer, mode: AppMode, login: LoginOut): Int = when (mode) {

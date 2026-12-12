@@ -13,6 +13,10 @@ import `in`.loopax.ramiz.eventflow.core.security.AppLock
 import `in`.loopax.ramiz.eventflow.core.security.BiometricGate
 import `in`.loopax.ramiz.eventflow.core.security.LocalPin
 import `in`.loopax.ramiz.eventflow.core.ui.color
+import `in`.loopax.ramiz.eventflow.core.ui.dp
+import `in`.loopax.ramiz.eventflow.core.ui.dpInt
+import `in`.loopax.ramiz.eventflow.ui.motion.kenBurns
+import `in`.loopax.ramiz.eventflow.ui.motion.revealChildren
 import `in`.loopax.ramiz.eventflow.core.ui.viewBinding
 import `in`.loopax.ramiz.eventflow.databinding.FragmentPinBinding
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +47,7 @@ class UnlockFragment : Fragment(R.layout.fragment_pin) {
         b.pad.onComplete = { checkPin(it) }
         b.bigFingerprint.setOnClickListener { askBiometric() }
         if (!pinMode && savedInstanceState == null) view.post { askBiometric() }
+        dressUp(view, pinMode, animate = savedInstanceState == null)
 
         // Back leaves the app instead of skipping the lock.
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
@@ -50,6 +55,42 @@ class UnlockFragment : Fragment(R.layout.fragment_pin) {
                 requireActivity().finish()
             }
         })
+    }
+
+    /**
+     * The welcome-back screen: the page sits on the soft aura, the venue's logo (or EventFlow's emblem)
+     * floats in a glass circle ringed in gold, and the fingerprint button is a venue-coloured disc that
+     * breathes gently, inviting a touch. Everything rises in on arrival.
+     */
+    private fun dressUp(view: View, pinMode: Boolean, animate: Boolean) {
+        val ctx = requireContext()
+        val brand = `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme.current
+        view.background = `in`.loopax.ramiz.eventflow.ui.widget.AuraDrawable(ctx)
+
+        b.logo.layoutParams = b.logo.layoutParams.apply { width = ctx.dpInt(96); height = ctx.dpInt(96) }
+        b.logo.background = `in`.loopax.ramiz.eventflow.ui.widget.Glass.light(ctx)
+        b.logo.strokeColor = android.content.res.ColorStateList.valueOf(brand.accent)
+        b.logo.strokeWidth = ctx.dp(1.5f)
+        val pad = ctx.dpInt(if (b.logo.scaleType == android.widget.ImageView.ScaleType.FIT_CENTER) 10 else 3)
+        b.logo.setPadding(pad, pad, pad, pad)
+        b.logo.elevation = ctx.dp(6f)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) b.logo.outlineSpotShadowColor = brand.primary
+
+        if (!pinMode) {
+            val fp = b.bigFingerprint
+            fp.layoutParams = fp.layoutParams.apply { width = ctx.dpInt(128); height = ctx.dpInt(128) }
+            fp.backgroundTintList = android.content.res.ColorStateList.valueOf(brand.primary)
+            fp.iconTint = android.content.res.ColorStateList.valueOf(brand.onPrimary)
+            fp.strokeColor = android.content.res.ColorStateList.valueOf(brand.accent)
+            fp.strokeWidth = ctx.dpInt(3)
+            fp.elevation = ctx.dp(12f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                fp.outlineSpotShadowColor = brand.primary
+                fp.outlineAmbientShadowColor = brand.primary
+            }
+            fp.kenBurns(scaleTo = 1.06f, periodMs = 2600)
+        }
+        if (animate) b.entry.revealChildren(delayMs = 60, stepMs = 70)
     }
 
     private fun askBiometric() {
@@ -76,6 +117,8 @@ class UnlockFragment : Fragment(R.layout.fragment_pin) {
             c.prefs.lockPinFails = fails
             if (fails >= LocalPin.MAX_FAILS) {
                 b.line.setText(R.string.pin_locked_signin)
+                // Too many wrong PINs: forget the lock too, so it is set up again after signing in.
+                c.prefs.clearLock()
                 signInAgain()
                 return@launch
             }

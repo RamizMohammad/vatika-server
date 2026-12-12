@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ef_background"
+    android:background="@android:color/transparent"
     android:clickable="true"
     android:focusable="false">
 
@@ -56,8 +56,8 @@
 
         <ImageView
             android:id="@+id/art"
-            android:layout_width="132dp"
-            android:layout_height="112dp"
+            android:layout_width="156dp"
+            android:layout_height="156dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ill_pavilion" />
 

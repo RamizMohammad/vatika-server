@@ -15,10 +15,15 @@
         layout="@layout/view_admin_top_bar"
         android:visibility="gone" />
 
-    <androidx.core.widget.NestedScrollView
+    <!-- The page, with the main button floating over its bottom edge (MainActivity keeps room for it). -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_weight="1">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:fillViewport="true">
 
         <in.loopax.ramiz.eventflow.ui.widget.StateView
@@ -39,5 +44,9 @@
     <include
         android:id="@+id/bottom"
         layout="@layout/view_bottom_action"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
         android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>
