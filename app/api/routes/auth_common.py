@@ -1,17 +1,17 @@
 """Token refresh, sign out, and the Loopax platform login."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from sqlalchemy import select
 
 from app.api.deps import worker_is_expired
 from app.core.config import get_settings
 from app.core.db import scoped_session
-from app.core.errors import unauthorized
+from app.core.errors import not_found, unauthorized
 from app.core.security import sha256, utcnow, verify_secret
 from app.core.text import normalize_email
 from app.models import Booking, RefreshSession, SuperAdmin, Tenant, User, Worker
 from app.schemas.auth import PlatformLogin, RefreshIn, TokenOut
-from app.services import audit
+from app.services import audit, login_guard
 from app.services.sessions import access_for, issue_session, rotate_refresh
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -64,12 +64,17 @@ async def logout(body: RefreshIn):
 
 
 @router.post("/platform/login", response_model=TokenOut, tags=["platform"])
-async def platform_login(body: PlatformLogin):
+async def platform_login(body: PlatformLogin, request: Request):
+    """Password-only Super Admin sign-in for scripts and tests. It skips the console's email code,
+    so it is turned off in staging/prod unless PLATFORM_API_LOGIN=true."""
+    if not get_settings().platform_login_allowed:
+        raise not_found()
+    email = normalize_email(body.email)
+    await login_guard.check_not_locked("platform", email)
     async with scoped_session(system=True) as session:
-        admin = (
-            await session.execute(select(SuperAdmin).where(SuperAdmin.email == normalize_email(body.email)))
-        ).scalar_one_or_none()
+        admin = (await session.execute(select(SuperAdmin).where(SuperAdmin.email == email))).scalar_one_or_none()
         if admin is None or not admin.is_active or not verify_secret(admin.password_hash, body.password):
+            await login_guard.record_failure("platform", email, request.client.host if request.client else None)
             raise unauthorized("wrong_password", "Email or password is not right.")
         audit.record(session, actor_type="platform", actor_id=admin.id, action="platform.login")
         return await issue_session(session, subject_type="platform", subject_id=admin.id, tenant_id=None)

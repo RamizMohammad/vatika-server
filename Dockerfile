@@ -20,4 +20,7 @@ HEALTHCHECK --interval=10s --timeout=5s --start-period=90s --retries=3 \
 
 # 1. Wait for PostgreSQL and apply only new migrations (app/migrate.py).
 # 2. Start the API. If migrations fail, the API does not start and the container exits.
-CMD ["sh", "-c", "python -m app.migrate && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --workers 2 --proxy-headers --forwarded-allow-ips='*'"]
+# Proxy headers (real client IP) are trusted only from these addresses: localhost and the Docker
+# bridge that nginx reaches the container through. Override with FORWARDED_ALLOW_IPS in .env.
+ENV FORWARDED_ALLOW_IPS=127.0.0.1,172.16.0.0/12
+CMD ["sh", "-c", "python -m app.migrate && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --workers 2 --proxy-headers --limit-concurrency ${LIMIT_CONCURRENCY:-200} --timeout-keep-alive 5 --no-server-header"]

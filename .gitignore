@@ -8,3 +8,4 @@ storage/
 tests/
 sql/
 *.sh
+.env.prod

@@ -23,6 +23,12 @@ Version 1.0.0. Every phase (0–10) is built. Going live: follow [`docs/LAUNCH.m
 | DG and diesel | Test runs, event runs, diesel bought (also a Hisaab entry), problems. |
 | Files | PixelVault (`STORAGE_BACKEND=pixelvault`) or local disk; older local files stay readable. |
 
+## Security and Play Store pages
+
+- Abuse protection (per-IP rate limits, body-size caps, sign-in lockouts, security headers): `app/core/hardening.py`, findings and the nginx/Cloudflare setup in [`docs/SECURITY.md`](docs/SECURITY.md).
+- Public legal pages for the Play listing: `/legal/privacy`, `/legal/terms`, `/legal/delete-account`. What to put in each Play Console field: [`docs/PLAY_CONSOLE.md`](docs/PLAY_CONSOLE.md).
+- Task assign: `POST/PATCH /admin/tasks` accept `new_assignee: {name, phone}` instead of `assignee_id`. The person is added as a one-time worker (or found by phone) and the answer's `new_worker` has the code and WhatsApp link to send.
+
 ## How venues are kept apart
 
 Every venue table has a `tenant_id`. PostgreSQL **row-level security** hides rows of other venues:

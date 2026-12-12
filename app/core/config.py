@@ -71,6 +71,26 @@ class Settings(BaseSettings):
     pixelvault_url: str = "https://pixelvault.vrindavanvatika.co.in"
     pixelvault_api_key: str | None = None  # sent as X-API-Key if PixelVault is given one
     max_upload_mb: int = 8
+    # Biggest image (in pixels) we agree to decode. Stops "decompression bomb" uploads.
+    max_image_pixels: int = 40_000_000
+
+    # Abuse protection (per client IP, per worker process). See app/core/hardening.py.
+    rate_limit_enabled: bool = True
+    rate_limit_per_minute: int = 240
+    # 60, not lower: a venue's staff share one Wi-Fi IP (and mobile carriers share IPs), and a wedding
+    # morning can mean 20-30 one-time workers signing in at once. OTPs have their own per-number limits.
+    rate_limit_auth_per_minute: int = 60
+    rate_limit_public_form_per_minute: int = 6
+    # Wrong passwords allowed per account in 15 minutes before sign-in is paused.
+    login_max_failures: int = 8
+    # POST /auth/platform/login (Super Admin by API, no email code). None = only in dev/test.
+    platform_api_login: bool | None = None
+
+    # Legal pages (Play Console: privacy policy and account deletion URLs)
+    legal_company: str = "Loopax Technologies"
+    legal_app_name: str = "EventFlow"
+    legal_contact_email: str = "support@loopax.online"
+    legal_address: str = "Gaya Road, Islampur, Nalanda, Bihar, India"
 
     @field_validator("database_url", "migration_database_url")
     @classmethod
@@ -86,6 +106,12 @@ class Settings(BaseSettings):
     @property
     def is_prod(self) -> bool:
         return self.environment == "prod"
+
+    @property
+    def platform_login_allowed(self) -> bool:
+        if self.platform_api_login is not None:
+            return self.platform_api_login
+        return self.environment in ("dev", "test")
 
     @property
     def cookie_secure(self) -> bool:
@@ -106,6 +132,10 @@ class Settings(BaseSettings):
             w.append("PUBLIC_BASE_URL points at localhost: WhatsApp document links will not open on phones.")
         if self.storage_backend == "local":
             w.append("STORAGE_BACKEND=local: uploads stay on this server's disk (not PixelVault).")
+        if self.platform_login_allowed:
+            w.append("PLATFORM_API_LOGIN is on: Super Admin can sign in by API with only a password (no email code).")
+        if not self.rate_limit_enabled:
+            w.append("RATE_LIMIT_ENABLED=false: no per-IP request limits.")
         if any("localhost" in o for o in self.cors_origins):
             w.append("CORS_ORIGINS still allows localhost.")
         return w
@@ -121,4 +151,8 @@ def get_settings() -> Settings:
             raise RuntimeError("Set JWT_SECRET and OTP_SECRET in prod")
         if len(s.jwt_secret) < 32 or len(s.otp_secret) < 32:
             raise RuntimeError("JWT_SECRET and OTP_SECRET must be at least 32 characters in prod")
+        if s.jwt_secret == s.otp_secret:
+            raise RuntimeError("JWT_SECRET and OTP_SECRET must be different in prod")
+        if "*" in s.cors_origins:
+            raise RuntimeError("CORS_ORIGINS must list the venue websites, not '*', in prod")
     return s

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Legal{% endblock %}
+{% block content %}
+<h1>{{ app }} legal pages</h1>
+<p class="meta">{{ app }} is a venue-operations app made by {{ company }} for banquet halls, lawns and wedding venues.</p>
+<div class="card"><a href="{{ base }}/privacy"><strong>Privacy policy</strong></a><br>What we collect, why, who sees it, and how long we keep it.</div>
+<div class="card"><a href="{{ base }}/terms"><strong>Terms of use</strong></a><br>The rules for using the app.</div>
+<div class="card"><a href="{{ base }}/delete-account"><strong>Delete your account and data</strong></a><br>How to ask us to delete your account and what is deleted.</div>
+{% endblock %}

@@ -208,9 +208,14 @@ def _open_image(data: bytes) -> Image.Image:
     limit = get_settings().max_upload_mb * 1024 * 1024
     if len(data) > limit:
         raise bad_request("file_too_big", f"File is bigger than {get_settings().max_upload_mb} MB.")
+    Image.MAX_IMAGE_PIXELS = get_settings().max_image_pixels
     try:
         img = Image.open(io.BytesIO(data))
+        if img.width * img.height > get_settings().max_image_pixels:
+            raise bad_request("image_too_big", "This photo is too large. Please use a smaller photo.")
         img.load()
+    except Image.DecompressionBombError as e:
+        raise bad_request("image_too_big", "This photo is too large. Please use a smaller photo.") from e
     except (UnidentifiedImageError, OSError) as e:
         raise bad_request("not_an_image", "Please upload a PNG, JPG or WEBP image.") from e
     if img.format not in ALLOWED_FORMATS:

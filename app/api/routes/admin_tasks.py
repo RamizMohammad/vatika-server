@@ -10,16 +10,20 @@ from pydantic import BaseModel
 from sqlalchemy import delete, or_, select
 from sqlalchemy.orm.attributes import flag_modified
 
-from app.api.deps import Ctx, admin_ctx
+from app.api.deps import Ctx, admin_ctx, worker_is_expired
+from app.core.db import system_mode
 from app.core.errors import bad_request, conflict, not_found
 from app.core.permissions import Perm
 from app.core.storage import clean_photo, get_storage
+from app.core.text import normalize_phone
 from app.models import BookingEvent, Department, Task, TaskLink, TaskList, TaskPhoto, TaskUpdate, Worker
 from app.schemas.tasks import (
     BusyOut,
     BusyRow,
     LinkIn,
     ListItem,
+    NewAssignee,
+    NewWorkerInvite,
     NoteIn,
     PhotoOut,
     StatusIn,
@@ -33,7 +37,9 @@ from app.schemas.tasks import (
     TaskRules,
     UpdateOut,
 )
-from app.services import audit, inapp, tasks as svc
+from app.services import audit, inapp
+from app.services import tasks as svc
+from app.services.codes import end_of_day, new_worker_code
 
 router = APIRouter(prefix="/admin", tags=["admin: tasks"])
 
@@ -73,6 +79,52 @@ async def _check(ctx: Ctx, department_id=None, worker_ids=(), event_id=None) -> 
             raise not_found("event_not_found", "Event not found.")
         return ev
     return None
+
+
+async def _one_time_assignee(ctx: Ctx, person: NewAssignee, ev: BookingEvent | None, due_at: datetime | None) -> tuple[Worker, NewWorkerInvite]:
+    """'Not in the list': find the worker by phone, or add them as a one-time worker.
+
+    The code ends with the event's booking, else at the end of the due day, else at the end of today.
+    Adding someone needs the workers permission as well as the tasks one.
+    """
+    from app.api.routes.admin_workers import invite_for
+
+    phone = normalize_phone(person.phone)
+    w = (await ctx.session.execute(select(Worker).where(Worker.phone == phone))).unique().scalar_one_or_none()
+    created = False
+    if w is not None and w.status == "disabled":
+        raise conflict("worker_turned_off", "A worker with this phone number is turned off. Turn them on in People first.")
+    if w is not None and worker_is_expired(w):
+        # An old one-time code for this phone: extend it for this work.
+        ctx.require(Perm.workers_manage)
+        w.valid_until = await _task_validity(ctx, ev, due_at)
+    elif w is None:
+        ctx.require(Perm.workers_manage)
+        async with system_mode(ctx.session, ctx.tenant_id):
+            code = await new_worker_code(ctx.session, ctx.tenant.code_prefix)
+        w = Worker(
+            tenant_id=ctx.tenant_id, code=code, phone=phone, name=person.name.strip(), employment_type="one_time",
+            booking_id=ev.booking_id if ev else None, valid_until=await _task_validity(ctx, ev, due_at),
+            status="invited", created_by_id=ctx.id,
+        )
+        ctx.session.add(w)
+        await ctx.session.flush()
+        await ctx.session.refresh(w)
+        created = True
+        audit.record(ctx.session, actor_type="admin", actor_id=ctx.id, action="worker.create", tenant_id=ctx.tenant_id,
+                     entity="worker", entity_id=w.id, data={"from": "task_assign"})
+    invite = invite_for(w, ctx)
+    return w, NewWorkerInvite(worker_id=w.id, code=w.code, created=created, whatsapp_url=invite.whatsapp_url or "", text=invite.message)
+
+
+async def _task_validity(ctx: Ctx, ev: BookingEvent | None, due_at: datetime | None) -> datetime:
+    from app.api.routes.admin_workers import _validity
+
+    if ev and ev.booking_id:
+        return await _validity(ctx, ev.booking_id, None)
+    tz = ZoneInfo(ctx.tenant.timezone)
+    day = max(due_at.astimezone(tz).date(), datetime.now(tz).date()) if due_at else datetime.now(tz).date()
+    return end_of_day(day, ctx.tenant.timezone)
 
 
 async def view(ctx: Ctx, t: Task) -> TaskOut:
@@ -131,6 +183,10 @@ async def list_tasks(
 @router.post("/tasks", response_model=TaskDetail, status_code=201)
 async def create_task(body: TaskIn, ctx: Ctx = Depends(admin_ctx(Perm.tasks_manage))):
     ev = await _check(ctx, body.department_id, [body.assignee_id, *body.helper_ids], body.event_id)
+    invite = None
+    if body.new_assignee:
+        w, invite = await _one_time_assignee(ctx, body.new_assignee, ev, body.due_at)
+        body.assignee_id = w.id
     rules = svc.task_rules(ctx.tenant)
     t = Task(
         tenant_id=ctx.tenant_id, booking_id=ev.booking_id if ev else None, event_id=body.event_id, department_id=body.department_id,
@@ -148,7 +204,9 @@ async def create_task(body: TaskIn, ctx: Ctx = Depends(admin_ctx(Perm.tasks_mana
     svc.log(ctx.session, t, "admin", ctx.id, actor(ctx), "created", "todo")
     audit.record(ctx.session, actor_type="admin", actor_id=ctx.id, action="task.create", tenant_id=ctx.tenant_id, entity="task", entity_id=t.id)
     await ctx.session.flush()
-    return await detail(ctx, t)
+    out = await detail(ctx, t)
+    out.new_worker = invite
+    return out
 
 
 @router.get("/tasks/{task_id}", response_model=TaskDetail)
@@ -159,8 +217,13 @@ async def task_detail(task_id: uuid.UUID, ctx: Ctx = Depends(admin_ctx(Perm.book
 @router.patch("/tasks/{task_id}", response_model=TaskDetail)
 async def edit_task(task_id: uuid.UUID, body: TaskPatch, ctx: Ctx = Depends(admin_ctx(Perm.tasks_manage))):
     t = await get_task(ctx, task_id)
-    data = body.model_dump(exclude_unset=True, exclude={"clear"})
+    data = body.model_dump(exclude_unset=True, exclude={"clear", "new_assignee"})
     await _check(ctx, data.get("department_id"), [data.get("assignee_id"), *(data.get("helper_ids") or [])])
+    invite = None
+    if body.new_assignee:
+        ev = await ctx.session.get(BookingEvent, t.event_id) if t.event_id else None
+        w, invite = await _one_time_assignee(ctx, body.new_assignee, ev, data.get("due_at") or t.due_at)
+        data["assignee_id"] = w.id
     for k, v in data.items():
         if v is None:
             continue
@@ -182,7 +245,9 @@ async def edit_task(task_id: uuid.UUID, body: TaskPatch, ctx: Ctx = Depends(admi
     if "assignee_id" in data or "assignee_id" in body.clear:
         name = (await ctx.session.get(Worker, t.assignee_id)).name if t.assignee_id else None
         svc.log(ctx.session, t, "admin", ctx.id, actor(ctx), "assigned", text=name)
-    return await detail(ctx, t)
+    out = await detail(ctx, t)
+    out.new_worker = invite
+    return out
 
 
 @router.delete("/tasks/{task_id}", status_code=204)
