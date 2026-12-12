@@ -33,6 +33,8 @@ import `in`.loopax.ramiz.eventflow.feature.admin.onChecked
 import `in`.loopax.ramiz.eventflow.feature.admin.checkedKey
 import `in`.loopax.ramiz.eventflow.feature.admin.chip
 import `in`.loopax.ramiz.eventflow.feature.admin.cardGrid
+import `in`.loopax.ramiz.eventflow.feature.admin.segmented
+import `in`.loopax.ramiz.eventflow.core.ui.dpInt
 import `in`.loopax.ramiz.eventflow.feature.admin.GridItem
 import `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme
 import kotlinx.coroutines.launch
@@ -93,10 +95,9 @@ class MoreFragment : Fragment(R.layout.fragment_simple_list) {
         switch.addView(android.widget.TextView(ctx).apply {
             setTextAppearance(R.style.TextAppearance_EventFlow_Label_Secondary); text = getString(R.string.cards_per_row)
         }, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
-        val chips = com.google.android.material.chip.ChipGroup(ctx).apply { isSingleSelection = true; isSelectionRequired = true }
-        switch.addView(chips)
-        (1..3).forEach { n -> chips.chip(n.toString(), n.toString(), checked = n == cols) }
-        chips.onChecked { val n = chips.checkedKey?.toIntOrNull() ?: 2; if (n != prefs.moreColumns) { prefs.moreColumns = n; build() } }
+        switch.segmented(listOf("1" to "1", "2" to "2", "3" to "3"), cols.toString(), width = ctx.dpInt(156)) { k ->
+            prefs.moreColumns = k.toInt(); build()
+        }
 
         fun section(title: Int, items: List<GridItem>) {
             if (items.isEmpty()) return

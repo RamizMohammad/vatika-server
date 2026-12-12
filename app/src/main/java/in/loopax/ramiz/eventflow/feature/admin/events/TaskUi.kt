@@ -161,7 +161,8 @@ object TaskUi {
     /** 'Done 18 · Doing 4 · Stuck 1' with coloured dots; [all] shows every status, even at zero. */
     fun ViewGroup.counts(c: Counts, all: Boolean = false, top: Int = 8) {
         val ctx = context
-        val r = row(top)
+        val r = `in`.loopax.ramiz.eventflow.ui.widget.FlowRow(ctx, ctx.dpInt(16), ctx.dpInt(6))
+        addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ctx.dpInt(top) })
         listOf("done" to c.done, "doing" to c.doing, "waiting" to c.waiting, "stuck" to c.stuck, "todo" to c.todo)
             .filter { all || it.second > 0 || it.first == "done" }
             .forEach { (s, n) ->
@@ -171,7 +172,8 @@ object TaskUi {
                 t.setCompoundDrawablesRelativeWithIntrinsicBounds(dot(ctx, statusColor(s)), null, null, null)
                 t.compoundDrawablePadding = ctx.dpInt(6)
                 t.fontFeatureSettings = "tnum"
-                r.addView(t, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = ctx.dpInt(14) })
+                t.maxLines = 1
+                r.addView(t, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             }
     }
 

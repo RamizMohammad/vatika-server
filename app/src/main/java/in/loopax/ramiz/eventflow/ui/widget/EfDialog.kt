@@ -5,12 +5,14 @@ import android.content.DialogInterface
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -18,7 +20,6 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDialog
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.TextViewCompat
-import com.google.android.material.card.MaterialCardView
 import com.google.android.material.checkbox.MaterialCheckBox
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.core.ui.color
@@ -91,59 +92,68 @@ class EfDialog(private val context: Context) {
         val shown = Shown(dialog)
         onCancel?.let { l -> dialog.setOnCancelListener { l(shown) } }
 
-        val card = MaterialCardView(ctx).apply {
-            radius = ctx.dpInt(24).toFloat()
-            cardElevation = ctx.dpInt(6).toFloat()
-            strokeWidth = 0
-            setCardBackgroundColor(ctx.color(R.color.ef_surface))
+        // A plain white sheet with 28 dp corners (no card tint, no outline).
+        val sheet = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply { setColor(ctx.color(R.color.ef_surface)); cornerRadius = ctx.dpInt(28).toFloat() }
+            elevation = ctx.dpInt(8).toFloat()
+            setPadding(ctx.dpInt(24), ctx.dpInt(24), ctx.dpInt(24), ctx.dpInt(20))
         }
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; val p = ctx.dpInt(22); setPadding(p, p, p, ctx.dpInt(16)) }
-        card.addView(col)
-
-        title?.let { col.addView(text(it, R.style.TextAppearance_EventFlow_Title)) }
-        message?.let { col.addView(text(it, R.style.TextAppearance_EventFlow_Body_Secondary).apply { setPadding(0, if (title != null) ctx.dpInt(8) else 0, 0, 0) }) }
+        val hasHead = title != null || message != null
+        title?.let { sheet.addView(text(it, R.style.TextAppearance_EventFlow_Title)) }
+        message?.let {
+            sheet.addView(text(it, R.style.TextAppearance_EventFlow_Body_Secondary), LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (title != null) ctx.dpInt(8) else 0 })
+        }
         custom?.let { v ->
             (v.parent as? ViewGroup)?.removeView(v)
-            // Custom views usually bring their own side padding (20 dp); the card already has it.
+            // Views built for the old dialog brought their own 20 dp side padding; the sheet has it already.
             if (v.paddingLeft >= ctx.dpInt(16)) v.setPadding(0, v.paddingTop, 0, v.paddingBottom)
-            col.addView(v, LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (title != null || message != null) ctx.dpInt(8) else 0 })
+            sheet.addView(v, LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (hasHead) ctx.dpInt(12) else 0 })
         }
-        if (mode != 0) col.addView(list(shown), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dpInt(if (title != null || message != null) 10 else 0) })
+        if (mode != 0) sheet.addView(list(shown), LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (hasHead) ctx.dpInt(16) else 0 })
 
-        if (buttons.isNotEmpty()) {
-            val row = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, ctx.dpInt(14), 0, 0) }
-            col.addView(row)
-            listOf(DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_NEUTRAL).forEach { which ->
-                val (label, action) = buttons[which] ?: return@forEach
-                val role = when (which) {
-                    DialogInterface.BUTTON_POSITIVE -> BrandButton.Role.MAIN
-                    DialogInterface.BUTTON_NEGATIVE -> BrandButton.Role.OUTLINE
-                    else -> BrandButton.Role.TEXT
-                }
-                val btn = when (role) {
-                    BrandButton.Role.MAIN -> BrandButton(ctx)
-                    BrandButton.Role.OUTLINE -> BrandButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle)
-                    BrandButton.Role.TEXT -> BrandButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle)
-                }
-                btn.role = role
-                btn.text = label
-                if (which == DialogInterface.BUTTON_POSITIVE && danger) {
-                    btn.post { btn.backgroundTintList = ColorStateList.valueOf(ctx.color(R.color.ef_status_stuck)) }
-                }
-                btn.setOnClickListener { action?.invoke(shown, which); dialog.dismiss() }
-                row.addView(btn, LinearLayout.LayoutParams(-1, ctx.dpInt(52)).apply { topMargin = ctx.dpInt(if (row.childCount == 0) 0 else 6) })
-                shown.buttons[which] = btn
+        val pos = buttons[DialogInterface.BUTTON_POSITIVE]
+        val neg = buttons[DialogInterface.BUTTON_NEGATIVE]
+        val neu = buttons[DialogInterface.BUTTON_NEUTRAL]
+        fun make(which: Int, spec: Pair<CharSequence, ((DialogInterface, Int) -> Unit)?>, role: BrandButton.Role): BrandButton {
+            val btn = when (role) {
+                BrandButton.Role.MAIN -> BrandButton(ctx)
+                BrandButton.Role.OUTLINE -> BrandButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle)
+                BrandButton.Role.TEXT -> BrandButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle)
+            }
+            btn.role = role
+            btn.text = spec.first
+            if (which == DialogInterface.BUTTON_POSITIVE && danger) btn.post { btn.backgroundTintList = ColorStateList.valueOf(ctx.color(R.color.ef_status_stuck)) }
+            btn.setOnClickListener { spec.second?.invoke(shown, which); dialog.dismiss() }
+            shown.buttons[which] = btn
+            return btn
+        }
+        val tap = ctx.resources.getDimensionPixelSize(R.dimen.ef_tap)
+        if (pos != null || neg != null) {
+            val top = ctx.dpInt(if (mode != 0) 12 else 24)
+            if (pos != null && neg != null) {
+                // Two answers side by side, same size: safe choice on the left.
+                val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+                sheet.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = top })
+                row.addView(make(DialogInterface.BUTTON_NEGATIVE, neg, BrandButton.Role.OUTLINE), LinearLayout.LayoutParams(0, tap, 1f).apply { marginEnd = ctx.dpInt(10) })
+                row.addView(make(DialogInterface.BUTTON_POSITIVE, pos, BrandButton.Role.MAIN), LinearLayout.LayoutParams(0, tap, 1f))
+            } else if (pos != null) {
+                sheet.addView(make(DialogInterface.BUTTON_POSITIVE, pos, BrandButton.Role.MAIN), LinearLayout.LayoutParams(-1, tap).apply { topMargin = top })
+            } else if (neg != null) {
+                // Lists: a quiet 'Cancel' under the rows.
+                sheet.addView(make(DialogInterface.BUTTON_NEGATIVE, neg, if (mode != 0) BrandButton.Role.TEXT else BrandButton.Role.OUTLINE), LinearLayout.LayoutParams(-1, if (mode != 0) ctx.dpInt(48) else tap).apply { topMargin = top })
             }
         }
+        neu?.let { sheet.addView(make(DialogInterface.BUTTON_NEUTRAL, it, BrandButton.Role.TEXT), LinearLayout.LayoutParams(-1, ctx.dpInt(48)).apply { topMargin = ctx.dpInt(4) }) }
 
-        val frame = LinearLayout(ctx).apply { gravity = Gravity.CENTER; val p = ctx.dpInt(20); setPadding(p, p, p, p) }
-        frame.addView(card, LinearLayout.LayoutParams(-1, -2))
+        val frame = FrameLayout(ctx).apply { val p = ctx.dpInt(20); setPadding(p, p, p, p) }
+        frame.addView(sheet, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         dialog.setContentView(frame)
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             val screen = ctx.resources.displayMetrics.widthPixels
-            setLayout(minOf(screen, ctx.dpInt(480)), WindowManager.LayoutParams.WRAP_CONTENT)
-            setDimAmount(0.45f)
+            setLayout(minOf(screen, ctx.dpInt(460)), WindowManager.LayoutParams.WRAP_CONTENT)
+            setDimAmount(0.5f)
             setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         }
         dialog.show()
@@ -155,60 +165,83 @@ class EfDialog(private val context: Context) {
         text = value
     }
 
-    /** Rows of 52 dp with a hairline between them; scrolls inside the popup when long. */
+    /**
+     * Rows of at least 56 dp with 12 dp rounded highlights. 'Name · detail' labels show the detail on
+     * a second, quieter line. Labels starting with '+ ' are actions (brand colour, plus icon). The chosen
+     * row of a single choice is tinted with a tick. Long lists scroll inside the popup.
+     */
     private fun list(shown: Shown): View {
         val ctx = context
+        val brand = VenueTheme.current
         val scroll = NestedScrollView(ctx)
         val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(box)
-        val ripple = TypedValue().also { ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true) }.resourceId
-        val ticks = mutableListOf<ImageView>()
-        items.forEachIndexed { i, label ->
-            if (i > 0) box.addView(View(ctx).apply { setBackgroundColor(ctx.color(R.color.ef_hairline)) }, LinearLayout.LayoutParams(-1, 1))
+        val rows = mutableListOf<LinearLayout>()
+        val ticks = mutableListOf<ImageView?>()
+        fun paintSelected(sel: Int) = rows.forEachIndexed { j, r ->
+            r.background = rowBackground(if (j == sel) brand.primaryTint else Color.TRANSPARENT, brand.primary)
+            ticks[j]?.visibility = if (j == sel) View.VISIBLE else View.INVISIBLE
+        }
+        items.forEachIndexed { i, raw ->
+            val action = raw.startsWith("+ ")
+            val parts = raw.toString().removePrefix("+ ").split(" · ", limit = 2)
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = ctx.dpInt(52)
-                setPadding(ctx.dpInt(4), ctx.dpInt(8), ctx.dpInt(4), ctx.dpInt(8))
-                setBackgroundResource(ripple)
+                minimumHeight = ctx.dpInt(56)
+                setPadding(ctx.dpInt(12), ctx.dpInt(8), ctx.dpInt(12), ctx.dpInt(8))
+                background = rowBackground(Color.TRANSPARENT, brand.primary)
+                isClickable = true
             }
-            row.addView(text(label, R.style.TextAppearance_EventFlow_BodyLarge), LinearLayout.LayoutParams(0, -2, 1f))
+            if (action) {
+                row.addView(ImageView(ctx).apply {
+                    setImageResource(R.drawable.ic_person_add)
+                    imageTintList = ColorStateList.valueOf(brand.primary)
+                }, LinearLayout.LayoutParams(ctx.dpInt(22), ctx.dpInt(22)).apply { marginEnd = ctx.dpInt(12) })
+            }
+            val texts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+            texts.addView(text(parts[0], R.style.TextAppearance_EventFlow_LabelLarge).apply { if (action) setTextColor(brand.primary) })
+            if (parts.size > 1) texts.addView(text(parts[1], R.style.TextAppearance_EventFlow_Label_Secondary))
+            row.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
+            var tick: ImageView? = null
             when (mode) {
                 2 -> {
-                    val tick = ImageView(ctx).apply {
-                        setImageResource(R.drawable.ic_check)
-                        imageTintList = ColorStateList.valueOf(VenueTheme.current.primary)
-                        visibility = if (i == checkedIndex) View.VISIBLE else View.INVISIBLE
-                    }
-                    ticks += tick
-                    row.addView(tick, LinearLayout.LayoutParams(ctx.dpInt(22), ctx.dpInt(22)))
-                    row.setOnClickListener {
-                        ticks.forEachIndexed { j, t -> t.visibility = if (j == i) View.VISIBLE else View.INVISIBLE }
-                        onItem?.invoke(shown, i)
-                    }
+                    tick = ImageView(ctx).apply { setImageResource(R.drawable.ic_check); imageTintList = ColorStateList.valueOf(brand.primary) }
+                    row.addView(tick, LinearLayout.LayoutParams(ctx.dpInt(22), ctx.dpInt(22)).apply { marginStart = ctx.dpInt(8) })
+                    row.setOnClickListener { paintSelected(i); onItem?.invoke(shown, i) }
                 }
                 3 -> {
-                    val box2 = MaterialCheckBox(ctx).apply {
+                    val check = MaterialCheckBox(ctx).apply {
                         isChecked = checked?.getOrNull(i) == true
-                        buttonTintList = ColorStateList.valueOf(VenueTheme.current.primary)
+                        buttonTintList = ColorStateList.valueOf(brand.primary)
                         isClickable = false
+                        isFocusable = false
                     }
-                    row.addView(box2)
+                    row.addView(check)
                     row.setOnClickListener {
-                        box2.isChecked = !box2.isChecked
+                        check.isChecked = !check.isChecked
                         val arr = checked
-                        if (arr != null && i < arr.size) arr[i] = box2.isChecked
-                        onMulti?.invoke(shown, i, box2.isChecked)
+                        if (arr != null && i < arr.size) arr[i] = check.isChecked
+                        onMulti?.invoke(shown, i, check.isChecked)
                     }
                 }
                 else -> row.setOnClickListener { onItem?.invoke(shown, i); shown.dismiss() }
             }
-            box.addView(row)
+            rows += row
+            ticks += tick
+            box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { if (i > 0) topMargin = ctx.dpInt(2) })
         }
-        // Long lists scroll: at most about 60% of the screen.
-        val max = (ctx.resources.displayMetrics.heightPixels * 0.6f).toInt()
+        if (mode == 2) paintSelected(checkedIndex)
+        val max = (ctx.resources.displayMetrics.heightPixels * 0.55f).toInt()
         scroll.post { if (box.height > max) scroll.layoutParams = scroll.layoutParams.apply { height = max } }
         return scroll
+    }
+
+    /** Tinted (or clear) 12 dp rounded row with a brand-coloured ripple. */
+    private fun rowBackground(fill: Int, ripple: Int): android.graphics.drawable.Drawable {
+        val shape = GradientDrawable().apply { setColor(fill); cornerRadius = context.dpInt(12).toFloat() }
+        val mask = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = context.dpInt(12).toFloat() }
+        return android.graphics.drawable.RippleDrawable(ColorStateList.valueOf((ripple and 0x00FFFFFF) or 0x22000000), shape, mask)
     }
 
     /** The open popup. Works as a DialogInterface for the listeners, and gives its buttons back. */
@@ -237,15 +270,16 @@ class EfMenu(private val anchor: View) {
     fun show() {
         val ctx = anchor.context
         if (items.isEmpty()) return
-        val card = MaterialCardView(ctx).apply {
-            radius = ctx.dpInt(16).toFloat()
-            cardElevation = ctx.dpInt(8).toFloat()
-            strokeWidth = ctx.dpInt(1)
-            strokeColor = ctx.color(R.color.ef_hairline)
-            setCardBackgroundColor(ctx.color(R.color.ef_surface))
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(ctx.dpInt(6), ctx.dpInt(6), ctx.dpInt(6), ctx.dpInt(6))
+            background = GradientDrawable().apply {
+                setColor(ctx.color(R.color.ef_surface)); cornerRadius = ctx.dpInt(16).toFloat()
+                setStroke(ctx.dpInt(1), ctx.color(R.color.ef_hairline))
+            }
+            elevation = ctx.dpInt(8).toFloat()
         }
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, ctx.dpInt(6), 0, ctx.dpInt(6)) }
-        card.addView(col)
+        val card = FrameLayout(ctx).apply { setPadding(ctx.dpInt(4), ctx.dpInt(4), ctx.dpInt(4), ctx.dpInt(12)); clipToPadding = false; addView(col) }
         val popup = android.widget.PopupWindow(card, ctx.dpInt(240), ViewGroup.LayoutParams.WRAP_CONTENT, true).apply {
             elevation = ctx.dpInt(8).toFloat()
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -259,7 +293,7 @@ class EfMenu(private val anchor: View) {
                 if (item.danger) setTextColor(ctx.color(R.color.ef_status_stuck))
                 gravity = Gravity.CENTER_VERTICAL
                 minHeight = ctx.dpInt(48)
-                setPadding(ctx.dpInt(18), 0, ctx.dpInt(18), 0)
+                setPadding(ctx.dpInt(14), 0, ctx.dpInt(14), 0)
                 setBackgroundResource(ripple)
                 setOnClickListener { popup.dismiss(); item.action() }
             }, LinearLayout.LayoutParams(-1, -2))

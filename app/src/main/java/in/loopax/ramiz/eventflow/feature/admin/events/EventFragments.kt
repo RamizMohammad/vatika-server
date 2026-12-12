@@ -50,6 +50,7 @@ import `in`.loopax.ramiz.eventflow.feature.admin.pickTime
 import `in`.loopax.ramiz.eventflow.feature.admin.pickerField
 import `in`.loopax.ramiz.eventflow.feature.admin.row
 import `in`.loopax.ramiz.eventflow.feature.admin.sectionTitle
+import `in`.loopax.ramiz.eventflow.feature.admin.segmented
 import `in`.loopax.ramiz.eventflow.feature.admin.setUp
 import `in`.loopax.ramiz.eventflow.feature.admin.text
 import `in`.loopax.ramiz.eventflow.feature.admin.value
@@ -92,10 +93,10 @@ class EventsFragment : Fragment(R.layout.fragment_simple_list) {
     private fun show(events: List<EventCard>) {
         val col = b.content
         col.removeAllViews()
-        val chips = col.chipGroup(single = true, top = 0)
-        listOf("today" to R.string.today, "week" to R.string.this_week, "upcoming" to R.string.upcoming, "done" to R.string.chip_done)
-            .forEach { (k, l) -> chips.chip(getString(l), k, checked = k == range) }
-        chips.onChecked { range = chips.checkedKey ?: "today"; load() }
+        col.segmented(
+            listOf("today" to getString(R.string.today), "week" to getString(R.string.this_week), "upcoming" to getString(R.string.upcoming), "done" to getString(R.string.chip_done)),
+            range,
+        ) { k -> range = k; load() }
         if (events.isEmpty()) {
             col.emptyArt(R.drawable.ill_tasks, getString(if (range == "today") R.string.no_events_today else R.string.no_events_here), getString(R.string.no_events_line))
             return
@@ -173,12 +174,12 @@ class EventFragment : Fragment(R.layout.fragment_simple_list) {
         head.text("${e.title} · ${e.bookingTitle}", R.style.TextAppearance_EventFlow_Title)
         head.text(TaskUi.whenLine(ctx, e.startsAt, e.endsAt, e.spaces, e.guests), R.style.TextAppearance_EventFlow_Body_Secondary, top = 2)
 
-        val chips = col.chipGroup(single = true, top = 12)
-        listOf("overview" to R.string.tab_overview, "schedule" to R.string.tab_schedule, "team" to R.string.tab_team, "tasks" to R.string.tab_tasks)
-            .forEach { (k, l) -> chips.chip(getString(l), k, checked = k == tab) }
         tabBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        col.segmented(
+            listOf("overview" to getString(R.string.tab_overview), "schedule" to getString(R.string.tab_schedule), "team" to getString(R.string.tab_team), "tasks" to getString(R.string.tab_tasks)),
+            tab, top = 16,
+        ) { k -> tab = k; showTab() }
         col.addView(tabBox)
-        chips.onChecked { tab = chips.checkedKey ?: "overview"; showTab() }
         showTab()
     }
 
@@ -220,9 +221,11 @@ class EventFragment : Fragment(R.layout.fragment_simple_list) {
                 })
             }
         } else {
-            card.text(getString(R.string.ready_pct, c.ready), R.style.TextAppearance_EventFlow_MetricLarge).fontFeatureSettings = "tnum"
-            card.bar(c.ready, color = if (c.stuck > 0) R.color.ef_status_waiting else R.color.ef_status_done)
-            card.counts(c, all = true)
+            card.progressRow(
+                getString(R.string.ready_pct, c.ready), getString(R.string.n_of_m, c.done, c.total), c.ready,
+                color = if (c.stuck > 0) R.color.ef_status_waiting else R.color.ef_status_done, labelStyle = R.style.TextAppearance_EventFlow_Title,
+            )
+            card.counts(c, all = true, top = 14)
             if (c.late > 0) card.text(getString(R.string.n_late, c.late), R.style.TextAppearance_EventFlow_Label, top = 6, colorRes = R.color.ef_status_stuck)
         }
         card.text(getString(R.string.on_duty_line, o.onDuty, o.vendors), R.style.TextAppearance_EventFlow_Label_Secondary, top = 8)
@@ -437,7 +440,11 @@ class EventFragment : Fragment(R.layout.fragment_simple_list) {
             return
         }
         val byStatus = tasks.groupBy { it.shownStatus }
-        val chips = col.chipGroup(single = true, top = 12)
+        // One scrolling line of filters (six of them never fit on a phone without wrapping).
+        val scroll = HorizontalScrollView(requireContext()).apply { isHorizontalScrollBarEnabled = false }
+        col.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = requireContext().dpInt(16) })
+        val chips = com.google.android.material.chip.ChipGroup(requireContext()).apply { isSingleSelection = true; isSelectionRequired = true; isSingleLine = true }
+        scroll.addView(chips)
         chips.chip(getString(R.string.count_of, getString(R.string.chip_all), tasks.size), "all", checked = filter == "all")
         TaskUi.STATUSES.forEach { s -> chips.chip(getString(R.string.count_of, getString(TaskUi.statusLabel(s)), byStatus[s]?.size ?: 0), s, checked = filter == s) }
         val box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }

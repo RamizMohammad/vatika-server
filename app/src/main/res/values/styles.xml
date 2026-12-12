@@ -31,8 +31,16 @@
         <item name="android:minHeight">@dimen/ef_tap</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingStart">@dimen/ef_space_xl</item>
-        <item name="android:paddingEnd">@dimen/ef_space_xl</item>
+        <item name="android:paddingStart">@dimen/ef_space_md</item>
+        <item name="android:paddingEnd">@dimen/ef_space_md</item>
+        <!-- One line always: long words shrink a little instead of wrapping ("WhatsA pp"); the icon sits
+             right next to the words, not at the far edge. -->
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">12sp</item>
+        <item name="autoSizeMaxTextSize">16sp</item>
+        <item name="iconGravity">textStart</item>
         <item name="shapeAppearance">@style/ShapeAppearance.EventFlow.Button</item>
         <item name="android:textAppearance">@style/TextAppearance.EventFlow.Button</item>
         <item name="backgroundTint">@color/ef_primary</item>
@@ -49,8 +57,16 @@
         <item name="android:minHeight">@dimen/ef_tap</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingStart">@dimen/ef_space_xl</item>
-        <item name="android:paddingEnd">@dimen/ef_space_xl</item>
+        <item name="android:paddingStart">@dimen/ef_space_md</item>
+        <item name="android:paddingEnd">@dimen/ef_space_md</item>
+        <!-- One line always: long words shrink a little instead of wrapping ("WhatsA pp"); the icon sits
+             right next to the words, not at the far edge. -->
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">12sp</item>
+        <item name="autoSizeMaxTextSize">16sp</item>
+        <item name="iconGravity">textStart</item>
         <item name="shapeAppearance">@style/ShapeAppearance.EventFlow.Button</item>
         <item name="android:textAppearance">@style/TextAppearance.EventFlow.Button</item>
         <item name="backgroundTint">@color/ef_surface</item>
@@ -64,6 +80,18 @@
     </style>
     <style name="Widget.EventFlow.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconSize">@dimen/ef_icon</item>
+        <item name="iconPadding">@dimen/ef_space_sm</item>
+        <!-- One line always: long words shrink a little instead of wrapping ("WhatsA pp"); the icon sits
+             right next to the words, not at the far edge. -->
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">12sp</item>
+        <item name="autoSizeMaxTextSize">16sp</item>
+        <item name="iconGravity">textStart</item>
         <item name="android:textAppearance">@style/TextAppearance.EventFlow.Button</item>
         <item name="android:textColor">@color/ef_primary</item>
         <item name="iconTint">@color/ef_primary</item>

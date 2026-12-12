@@ -52,6 +52,8 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.EventFlow.Button.Secondary</item>
         <item name="borderlessButtonStyle">@style/Widget.EventFlow.Button.Text</item>
         <item name="materialCardViewStyle">@style/Widget.EventFlow.Card</item>
+        <!-- Cards and sheets stay the white of the design, not tinted with the venue colour by elevation. -->
+        <item name="elevationOverlayEnabled">false</item>
         <item name="textInputStyle">@style/Widget.EventFlow.TextInput</item>
         <item name="chipStyle">@style/Widget.EventFlow.Chip</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.EventFlow.BottomSheet</item>

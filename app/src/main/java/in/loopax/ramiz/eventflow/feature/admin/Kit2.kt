@@ -155,24 +155,30 @@ data class GridItem(
 
 /**
  * Settings-style cards, [columns] to a row (1, 2 or 3). With 1 a card is a wide row (icon, words,
- * chevron); with 2 or 3 the icon sits on top. Cards in a row share the same height.
+ * chevron). With 2 or 3 every tile has the same fixed height (icon on top, up to two lines of words),
+ * so rows line up and a short last row never squashes.
  */
 fun ViewGroup.cardGrid(items: List<GridItem>, columns: Int, top: Int = 0) {
     val ctx = context
     val cols = columns.coerceIn(1, 3)
-    val gap = ctx.dpInt(10)
+    val gap = ctx.dpInt(12)
     val brand = `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme.current
+    val tileHeight = ctx.dpInt(if (cols == 3) 112 else 116)
     items.chunked(cols).forEachIndexed { r, rowItems ->
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             topMargin = if (r == 0) ctx.dpInt(top) else gap
         })
-        rowItems.forEachIndexed { i, item ->
-            val card = com.google.android.material.card.MaterialCardView(ctx)
-            row.addView(card, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+        for (i in 0 until cols) {
+            val item = rowItems.getOrNull(i)
+            val lp = LinearLayout.LayoutParams(0, if (cols == 1) ViewGroup.LayoutParams.WRAP_CONTENT else tileHeight, 1f).apply {
                 if (i < cols - 1) marginEnd = gap
-            })
+            }
+            if (item == null) { row.addView(android.view.View(ctx), lp); continue }
+            val card = com.google.android.material.card.MaterialCardView(ctx).apply { setContentPadding(0, 0, 0, 0) }
+            row.addView(card, lp)
             val fg = item.tone?.let { ctx.color(it) } ?: brand.primary
+            val iconSize = ctx.dpInt(if (cols == 3) 36 else 40)
             val iconView = android.widget.ImageView(ctx).apply {
                 setImageResource(item.icon)
                 imageTintList = android.content.res.ColorStateList.valueOf(fg)
@@ -180,7 +186,7 @@ fun ViewGroup.cardGrid(items: List<GridItem>, columns: Int, top: Int = 0) {
                     shape = android.graphics.drawable.GradientDrawable.OVAL
                     setColor(if (item.tone == null) brand.primaryTint else (fg and 0x00FFFFFF) or 0x1F000000)
                 }
-                val p = ctx.dpInt(10); setPadding(p, p, p, p)
+                val p = iconSize / 4; setPadding(p, p, p, p)
                 importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
             val label = TextView(ctx).apply {
@@ -188,25 +194,24 @@ fun ViewGroup.cardGrid(items: List<GridItem>, columns: Int, top: Int = 0) {
                 text = item.label
                 if (item.tone != null) setTextColor(fg)
                 maxLines = 2
-            }
-            val line = item.line?.takeIf { it.isNotBlank() }?.let {
-                TextView(ctx).apply {
-                    TextViewCompat.setTextAppearance(this, R.style.TextAppearance_EventFlow_Label_Secondary)
-                    text = it
-                    maxLines = 2
-                }
+                ellipsize = android.text.TextUtils.TruncateAt.END
             }
             if (cols == 1) {
                 val box = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
-                    val p = ctx.dpInt(14); setPadding(p, p, p, p); minimumHeight = ctx.dpInt(64)
+                    setPadding(ctx.dpInt(16), ctx.dpInt(12), ctx.dpInt(12), ctx.dpInt(12)); minimumHeight = ctx.dpInt(64)
                 }
                 card.addView(box)
-                box.addView(iconView, LinearLayout.LayoutParams(ctx.dpInt(42), ctx.dpInt(42)).apply { marginEnd = ctx.dpInt(14) })
+                box.addView(iconView, LinearLayout.LayoutParams(iconSize, iconSize).apply { marginEnd = ctx.dpInt(14) })
                 val texts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
                 box.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 texts.addView(label)
-                line?.let { texts.addView(it) }
+                item.line?.takeIf { it.isNotBlank() }?.let { l ->
+                    texts.addView(TextView(ctx).apply {
+                        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_EventFlow_Label_Secondary); text = l; maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    })
+                }
                 box.addView(android.widget.ImageView(ctx).apply {
                     setImageResource(R.drawable.ic_chevron_right)
                     imageTintList = android.content.res.ColorStateList.valueOf(ctx.color(R.color.ef_ink_3))
@@ -215,21 +220,63 @@ fun ViewGroup.cardGrid(items: List<GridItem>, columns: Int, top: Int = 0) {
                 val box = LinearLayout(ctx).apply {
                     orientation = LinearLayout.VERTICAL
                     val p = ctx.dpInt(if (cols == 3) 12 else 16); setPadding(p, p, p, p)
-                    minimumHeight = ctx.dpInt(if (cols == 3) 112 else 120)
                 }
                 card.addView(box, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-                val size = ctx.dpInt(if (cols == 3) 36 else 42)
-                box.addView(iconView, LinearLayout.LayoutParams(size, size).apply { bottomMargin = ctx.dpInt(10) })
+                box.addView(iconView, LinearLayout.LayoutParams(iconSize, iconSize))
+                // Words sit at the bottom of the tile, so every tile in a row reads the same.
+                box.addView(android.view.View(ctx), LinearLayout.LayoutParams(1, 0, 1f))
                 if (cols == 3) label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13f)
                 box.addView(label)
-                if (cols == 2) line?.let { box.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ctx.dpInt(2) }) }
             }
             card.contentDescription = listOfNotNull(item.label, item.line).joinToString(", ")
             card.setOnClickListener { item.onClick() }
         }
-        // Keep the last row's cards the same width as the others.
-        repeat(cols - rowItems.size) { k ->
-            row.addView(android.view.View(ctx), LinearLayout.LayoutParams(0, 1, 1f).apply { if (rowItems.size + k < cols - 1) marginEnd = gap })
+    }
+}
+
+/**
+ * Segmented control: one row of equal options in a soft rounded track, the chosen one on a white pill.
+ * Never wraps (labels shrink a little instead). Use it for tabs on a screen and small either/or switches.
+ */
+fun ViewGroup.segmented(
+    options: List<Pair<String, CharSequence>>,
+    selected: String,
+    top: Int = 0,
+    width: Int = ViewGroup.LayoutParams.MATCH_PARENT,
+    onPick: (String) -> Unit,
+): LinearLayout {
+    val ctx = context
+    val track = LinearLayout(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL
+        val p = ctx.dpInt(4); setPadding(p, p, p, p)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(ctx.color(R.color.ef_status_todo_bg)); cornerRadius = ctx.dpInt(16).toFloat()
         }
     }
+    addView(track, LinearLayout.LayoutParams(width, ctx.dpInt(48)).apply { topMargin = ctx.dpInt(top) })
+    val cells = mutableListOf<Pair<String, TextView>>()
+    fun paint(key: String) = cells.forEach { (k, tv) ->
+        val on = k == key
+        tv.background = if (on) android.graphics.drawable.GradientDrawable().apply {
+            setColor(ctx.color(R.color.ef_surface)); cornerRadius = ctx.dpInt(12).toFloat()
+        } else null
+        tv.elevation = if (on) ctx.dpInt(1).toFloat() else 0f
+        tv.setTextColor(if (on) `in`.loopax.ramiz.eventflow.ui.theme.VenueTheme.current.primary else ctx.color(R.color.ef_ink_2))
+    }
+    options.forEach { (key, label) ->
+        val tv = TextView(ctx).apply {
+            TextViewCompat.setTextAppearance(this, R.style.TextAppearance_EventFlow_LabelLarge)
+            text = label
+            gravity = android.view.Gravity.CENTER
+            maxLines = 1
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 11, 15, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+            setPadding(ctx.dpInt(6), 0, ctx.dpInt(6), 0)
+            isClickable = true
+            setOnClickListener { if (key != selected) { paint(key); onPick(key) } }
+        }
+        cells += key to tv
+        track.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+    }
+    paint(selected)
+    return track
 }
