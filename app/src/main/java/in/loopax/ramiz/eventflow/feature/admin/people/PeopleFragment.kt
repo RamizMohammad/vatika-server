@@ -10,7 +10,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
 import `in`.loopax.ramiz.eventflow.core.format.Dates
@@ -160,7 +160,7 @@ class PeopleFragment : Fragment(R.layout.fragment_simple_list) {
         val canStaff = AdminSession.can("staff.manage")
         val canWorkers = AdminSession.can("workers.manage")
         when {
-            canStaff && canWorkers -> MaterialAlertDialogBuilder(requireContext())
+            canStaff && canWorkers -> EfDialog(requireContext())
                 .setTitle(R.string.add_person_q)
                 .setItems(arrayOf(getString(R.string.worker), getString(R.string.manager_or_accountant))) { _, which ->
                     AuthSession.push(findNavController(), if (which == 0) R.id.addWorker else R.id.inviteStaff)

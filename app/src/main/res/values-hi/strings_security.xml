@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_blocked_title">यह फ़ोन EventFlow के लिए सुरक्षित नहीं है</string>
+    <string name="device_blocked_line">EventFlow आपके वेन्यू की बुकिंग, पैसे और फ़ोटो सुरक्षित रखता है, इसलिए यह रूट किए या बदले गए फ़ोन पर नहीं खुलता। कृपया बिना रूट वाला फ़ोन इस्तेमाल करें।</string>
+    <string name="device_blocked_close">ऐप बंद करें</string>
+</resources>

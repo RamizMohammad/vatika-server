@@ -15,7 +15,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
 import `in`.loopax.ramiz.eventflow.core.format.Dates
@@ -69,7 +69,7 @@ internal fun Fragment.cancelEntry(id: String, onDone: () -> Unit) {
     val ctx = requireContext()
     val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; val p = ctx.dpInt(20); setPadding(p, 0, p, 0) }
     val reason = box.input(getString(R.string.cancel_payment_reason), null, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-    val dialog = MaterialAlertDialogBuilder(ctx)
+    val dialog = EfDialog(ctx)
         .setTitle(R.string.cancel_entry)
         .setView(box)
         .setNegativeButton(R.string.action_keep, null)
@@ -209,7 +209,7 @@ class HisaabFragment : Fragment(R.layout.fragment_simple_list) {
             if (canCancel) add(getString(R.string.cancel_entry) to 3)
         }
         if (options.isEmpty()) return
-        MaterialAlertDialogBuilder(ctx)
+        EfDialog(ctx)
             .setTitle("${getString(HisaabUi.label(e.category))} · ${Money.inr(e.amount)}")
             .setItems(options.map { it.first }.toTypedArray()) { _, which ->
                 when (options[which].second) {
@@ -354,7 +354,7 @@ class AddEntryFragment : Fragment(R.layout.fragment_simple_list) {
 
     private fun pickBookingToPay(bookings: List<BookingCard>) {
         if (bookings.isEmpty()) return
-        MaterialAlertDialogBuilder(requireContext())
+        EfDialog(requireContext())
             .setTitle(R.string.pick_booking_to_pay)
             .setItems(bookings.map { "${it.title} · ${it.customerName}" }.toTypedArray()) { _, which ->
                 AuthSession.push(findNavController(), R.id.payment, bundleOf(PaymentFragment.ARG_ID to bookings[which].id))
@@ -457,7 +457,7 @@ class DuesFragment : Fragment(R.layout.fragment_simple_list) {
     private fun pickBooking() {
         val rows = data?.rows.orEmpty().filter { Money.parse(it.balance).signum() > 0 }
         if (rows.isEmpty()) return
-        MaterialAlertDialogBuilder(requireContext())
+        EfDialog(requireContext())
             .setTitle(R.string.pick_booking_to_pay)
             .setItems(rows.map { "${it.customerName} · ${Money.inr(it.balance)}" }.toTypedArray()) { _, which ->
                 AuthSession.push(findNavController(), R.id.payment, bundleOf(PaymentFragment.ARG_ID to rows[which].bookingId))

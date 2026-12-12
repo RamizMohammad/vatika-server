@@ -10,6 +10,8 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Authenticator
+import okhttp3.CertificatePinner
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -53,8 +55,20 @@ class ApiClient(
         )
     }
 
+    /**
+     * Release builds pin the API host to the certificate authorities in BuildConfig.CERT_PINS, so a
+     * fake certificate (a proxy, a user-installed CA, a compromised CA) cannot read or change traffic.
+     */
+    private val pinner: CertificatePinner? = BuildConfig.CERT_PINS.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        .takeIf { it.isNotEmpty() }
+        ?.let { pins ->
+            val host = baseUrl.toHttpUrl().host
+            CertificatePinner.Builder().apply { pins.forEach { add(host, "sha256/$it") } }.build()
+        }
+
     /** Plain client with no tokens: used for refresh itself and for public calls. */
     private val bare: OkHttpClient = OkHttpClient.Builder()
+        .apply { pinner?.let { certificatePinner(it) } }
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)

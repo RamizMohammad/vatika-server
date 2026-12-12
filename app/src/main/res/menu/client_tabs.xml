@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Family app bottom navigation (C style prompt): Home, Progress, Photos, Payments, Me. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/clientHome" android:icon="@drawable/ic_home" android:title="@string/tab_home" />
+    <item android:id="@+id/clientProgress" android:icon="@drawable/ic_task_alt" android:title="@string/c_tab_progress" />
+    <item android:id="@+id/clientPhotos" android:icon="@drawable/ic_photo_camera" android:title="@string/photos" />
+    <item android:id="@+id/clientPayments" android:icon="@drawable/ic_payments" android:title="@string/payments" />
+    <item android:id="@+id/clientMe" android:icon="@drawable/ic_person" android:title="@string/w_tab_me" />
+</menu>

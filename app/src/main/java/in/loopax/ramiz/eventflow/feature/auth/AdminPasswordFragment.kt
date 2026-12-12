@@ -7,7 +7,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
 import `in`.loopax.ramiz.eventflow.core.net.ApiResult
@@ -28,7 +28,7 @@ class AdminPasswordFragment : Fragment(R.layout.fragment_admin_password) {
         b.back.setOnClickListener { findNavController().navigateUp() }
         b.useCode.setOnClickListener { findNavController().navigateUp() }
         b.forgot.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
+            EfDialog(requireContext())
                 .setTitle(R.string.forgot_password)
                 .setMessage(R.string.forgot_password_help)
                 .setPositiveButton(R.string.action_ok, null)
@@ -61,7 +61,7 @@ class AdminPasswordFragment : Fragment(R.layout.fragment_admin_password) {
                 is ApiResult.Ok -> AuthSession.go(findNavController(), AuthSession.nextAfterLogin(requireContext().container, AppMode.ADMIN, r.value))
                 is ApiResult.Err -> if (r.error.code == "choose_venue") {
                     val venues = AuthViewModel.venuesFrom(r.error)
-                    MaterialAlertDialogBuilder(requireContext())
+                    EfDialog(requireContext())
                         .setTitle(R.string.which_venue)
                         .setItems(venues.map { it.name }.toTypedArray()) { _, i ->
                             auth.venueSlug = venues[i].slug

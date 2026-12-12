@@ -21,7 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.checkbox.MaterialCheckBox
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
 import `in`.loopax.ramiz.eventflow.core.format.Dates
@@ -312,7 +312,7 @@ class VendorAccountFragment : Fragment(R.layout.fragment_simple_list) {
             if (canPay && !l.voided) add(getString(if (bill) R.string.cancel_bill else R.string.cancel_entry) to 2)
         }
         if (options.isEmpty()) return
-        MaterialAlertDialogBuilder(ctx)
+        EfDialog(ctx)
             .setTitle("${l.line} · ${Money.inr(l.amount)}")
             .setItems(options.map { it.first }.toTypedArray()) { _, which ->
                 when (options[which].second) {
@@ -327,7 +327,7 @@ class VendorAccountFragment : Fragment(R.layout.fragment_simple_list) {
         val ctx = requireContext()
         val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; val p = ctx.dpInt(20); setPadding(p, 0, p, 0) }
         val reason = box.input(getString(R.string.cancel_payment_reason), null, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-        val dialog = MaterialAlertDialogBuilder(ctx).setTitle(R.string.cancel_bill).setView(box)
+        val dialog = EfDialog(ctx).setTitle(R.string.cancel_bill).setView(box)
             .setNegativeButton(R.string.action_keep, null).setPositiveButton(R.string.cancel_bill, null).show()
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             if (reason.value.length < 3) { reason.error = getString(R.string.cancel_payment_reason); return@setOnClickListener }

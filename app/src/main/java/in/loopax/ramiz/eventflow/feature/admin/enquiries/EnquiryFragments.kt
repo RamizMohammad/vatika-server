@@ -11,7 +11,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
 import `in`.loopax.ramiz.eventflow.core.format.Dates
@@ -279,7 +279,7 @@ class EnquiryDetailFragment : Fragment(R.layout.fragment_simple_list) {
         val ctx = requireContext()
         val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; val p = ctx.dpInt(20); setPadding(p, 0, p, 0) }
         val reason = box.input(getString(R.string.lost_reason_hint), null, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-        MaterialAlertDialogBuilder(ctx)
+        EfDialog(ctx)
             .setTitle(R.string.lost_reason_q)
             .setView(box)
             .setNegativeButton(R.string.action_cancel) { _, _ -> show(e) }

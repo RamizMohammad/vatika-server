@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Error texts for codes added in Phases 7-10 (tasks, worker app, DG, security limits). -->
+<resources>
+    <string name="err_rate_limited">इस नेटवर्क से बहुत ज़्यादा कोशिशें हुईं। एक मिनट रुककर फिर कोशिश करें।</string>
+    <string name="err_login_locked">बहुत बार गलत पासवर्ड। 15 मिनट रुकें या OTP से साइन इन करें।</string>
+    <string name="err_too_large">यह भेजने के लिए बहुत बड़ा है। छोटी फ़ोटो भेजें।</string>
+    <string name="err_image_too_big">यह फ़ोटो बहुत बड़ी है। छोटी फ़ोटो लें।</string>
+    <string name="err_storage_unavailable">अभी फ़ाइल सेव नहीं हो पाई। फिर कोशिश करें।</string>
+    <string name="err_worker_turned_off">इस फ़ोन का कर्मचारी बंद है। पहले लोग में उसे चालू करें।</string>
+    <string name="err_task_waiting">पहले इससे पहले वाले काम पूरे करें।</string>
+    <string name="err_photo_needed">काम पूरा करने के लिए फ़ोटो जोड़ें।</string>
+    <string name="err_reason_needed">बताएँ क्यों अटका है।</string>
+    <string name="err_link_loop">इससे काम एक-दूसरे का इंतज़ार करेंगे।</string>
+    <string name="err_other_event">दोनों काम एक ही कार्यक्रम के होने चाहिए।</string>
+    <string name="err_list_exists">इस नाम की सूची पहले से है।</string>
+    <string name="err_task_done">यह काम पहले ही पूरा हो गया है।</string>
+    <string name="err_task_not_found">यह काम आपका नहीं है या हटा दिया गया।</string>
+    <string name="err_meter_back">आख़िरी रीडिंग शुरू वाली से कम है।</string>
+    <string name="err_event_needed">कार्यक्रम चुनें।</string>
+    <string name="err_diesel_needed">लीटर और रकम डालें।</string>
+    <string name="err_note_needed">बताएँ क्या हुआ।</string>
+    <string name="err_not_shared">वेन्यू ने यह ऐप में नहीं दिखाया है।</string>
+</resources>

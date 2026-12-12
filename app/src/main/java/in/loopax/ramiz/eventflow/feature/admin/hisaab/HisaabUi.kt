@@ -9,7 +9,7 @@ import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import coil.load
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import com.google.android.material.textfield.TextInputLayout
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.core.format.Money
@@ -92,6 +92,6 @@ object HisaabUi {
         }
         iv.load(url) { placeholder(R.drawable.ic_receipt_long); error(R.drawable.ic_error) }
         val box = LinearLayout(ctx).apply { addView(iv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
-        MaterialAlertDialogBuilder(ctx).setView(box).setPositiveButton(R.string.action_close, null).show()
+        EfDialog(ctx).setView(box).setPositiveButton(R.string.action_close, null).show()
     }
 }

@@ -10,7 +10,7 @@ import android.view.View
 import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
 import `in`.loopax.ramiz.eventflow.core.format.Dates
@@ -130,7 +130,7 @@ class FamilyAccessFragment : Fragment(R.layout.fragment_simple_list) {
         }
         val name = box.input(getString(R.string.field_name))
         val phone = box.input(getString(R.string.field_phone), type = InputType.TYPE_CLASS_PHONE)
-        val dialog = MaterialAlertDialogBuilder(ctx)
+        val dialog = EfDialog(ctx)
             .setTitle(R.string.add_number)
             .setView(box)
             .setNegativeButton(R.string.action_cancel, null)

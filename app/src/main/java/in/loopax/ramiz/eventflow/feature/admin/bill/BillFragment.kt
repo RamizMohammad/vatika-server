@@ -10,7 +10,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import `in`.loopax.ramiz.eventflow.ui.widget.EfDialog
 import `in`.loopax.ramiz.eventflow.R
 import `in`.loopax.ramiz.eventflow.container
 import `in`.loopax.ramiz.eventflow.core.format.Dates
@@ -166,7 +166,7 @@ class BillFragment : Fragment(R.layout.fragment_simple_list) {
         val ctx = requireContext()
         val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; val p = ctx.dpInt(20); setPadding(p, 0, p, 0) }
         val field = box.input(getString(R.string.discount) + " (₹)", Money.parse(bill.totals.discount).stripTrailingZeros().toPlainString(), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        MaterialAlertDialogBuilder(ctx)
+        EfDialog(ctx)
             .setTitle(R.string.set_discount)
             .setView(box)
             .setNegativeButton(R.string.action_cancel, null)
@@ -189,7 +189,7 @@ class BillFragment : Fragment(R.layout.fragment_simple_list) {
         val ctx = requireContext()
         val options = mutableListOf(getString(R.string.view_receipt) to 1, getString(R.string.send_receipt_wa) to 2)
         if (AdminSession.canEditMoney && !p.voided) options += getString(R.string.cancel_payment) to 3
-        MaterialAlertDialogBuilder(ctx)
+        EfDialog(ctx)
             .setTitle("${getString(AdminUi.payKind(p.kind))} · ${Money.inr(p.amount)}")
             .setItems(options.map { it.first }.toTypedArray()) { _, which ->
                 when (options[which].second) {
@@ -211,7 +211,7 @@ class BillFragment : Fragment(R.layout.fragment_simple_list) {
         val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; val pad = ctx.dpInt(20); setPadding(pad, 0, pad, 0) }
         box.note(getString(R.string.cancel_payment_reason), warn = true, top = 0)
         val reason = box.input(getString(R.string.notes), type = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-        val dialog = MaterialAlertDialogBuilder(ctx)
+        val dialog = EfDialog(ctx)
             .setTitle(R.string.cancel_payment)
             .setView(box)
             .setNegativeButton(R.string.action_keep, null)
