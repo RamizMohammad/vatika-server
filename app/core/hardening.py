@@ -95,7 +95,10 @@ class SecurityHeadersMiddleware:
 
                 add("x-content-type-options", "nosniff")
                 add("x-frame-options", "DENY")
-                add("referrer-policy", "no-referrer")
+                # The console posts forms to itself. Under 'no-referrer' browsers send "Origin: null" on those
+                # posts, which the console's same-origin check (rightly) refuses: sign-in looked like it
+                # "did nothing". 'same-origin' still sends nothing to other sites.
+                add("referrer-policy", "same-origin" if path.startswith(self.console_base) else "no-referrer")
                 add("permissions-policy", "camera=(), microphone=(), geolocation=(), payment=()")
                 add("cross-origin-opener-policy", "same-origin")
                 if self.hsts:
