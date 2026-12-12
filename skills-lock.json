@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "3d-web-experience": {
+      "commit": "7de30a6ffb7852ad7c4fc51a8c75cb918cef42cc",
+      "computedHash": "1cbd3f7e059c0f981ac141e3bfe04864791abb8ccd8b51749666edf6792d98f5",
+      "skillPath": "skills/3d-web-experience/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
