@@ -84,12 +84,23 @@ def csrf_for(session_id: uuid.UUID) -> str:
 
 
 def same_origin(request: Request) -> bool:
-    """Browsers send Origin on POST. If it is there it must be this site."""
+    """A POST must come from this site.
+
+    Origin, when the browser gives a real one, must name this host. Some browsers and privacy settings
+    send "Origin: null" (or none) on a site's own forms; then the browser's Sec-Fetch-Site header decides:
+    'same-origin' is accepted, 'cross-site' / 'same-site' are refused. Old browsers with neither header
+    are accepted (the CSRF token, and SameSite=Strict cookies, still protect every signed-in page).
+    """
     origin = request.headers.get("origin")
-    if not origin or origin == "null":
-        return origin is None
-    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
-    return urlparse(origin).netloc == host
+    fetch_site = (request.headers.get("sec-fetch-site") or "").lower()
+    if origin and origin != "null":
+        host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip().lower()
+        o = urlparse(origin)
+        # Compare host names (ports differ behind a proxy: the browser saw 443, uvicorn listens on 8001).
+        return (o.hostname or "").lower() == host.split(":")[0]
+    if fetch_site:
+        return fetch_site in ("same-origin", "none")
+    return True
 
 
 async def check_csrf(request: Request, expected: str) -> None:

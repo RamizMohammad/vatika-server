@@ -224,4 +224,44 @@
   }
 
   paintPreview();
+
+  /* ---------- loader: shown while the next page loads (form sent, link followed). Same picture as the
+     app's pull-to-refresh. Appears only if the wait is longer than a blink, and hides on Back. */
+  var loader = document.createElement("div");
+  loader.className = "ef-loader";
+  loader.setAttribute("role", "status");
+  loader.setAttribute("aria-live", "polite");
+  loader.innerHTML =
+    '<div class="bubble">' +
+    '<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="#ECE6DC" stroke-width="3.5"/>' +
+    '<circle cx="50" cy="50" r="45" fill="none" stroke="#C8A46A" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="72 211"/></svg>' +
+    '<svg class="mark" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path pathLength="1" stroke-width="4" d="M14 56V31C14 19 23 11 32 7C41 11 50 19 50 31V56"/>' +
+    '<circle pathLength="1" stroke-width="2.2" cx="32" cy="3.6" r="2.2"/>' +
+    '<path pathLength="1" stroke-width="4" d="M24 30V50M24 30H40M24 40C28.5 36.5 31.5 43.5 37 40M24 50H40"/>' +
+    '<path pathLength="1" stroke-width="3" d="M8 58.5H56"/></svg>' +
+    '</div><span class="sr">Loading</span>';
+  document.body.appendChild(loader);
+  var showTimer, safetyTimer;
+  function showLoader() {
+    clearTimeout(showTimer); clearTimeout(safetyTimer);
+    showTimer = setTimeout(function () { loader.classList.add("on"); }, 150);
+    // A download (CSV, PDF) never leaves the page: give up after a while.
+    safetyTimer = setTimeout(hideLoader, 15000);
+  }
+  function hideLoader() { clearTimeout(showTimer); clearTimeout(safetyTimer); loader.classList.remove("on"); }
+  document.addEventListener("submit", function (e) {
+    var f = e.target;
+    if (e.defaultPrevented || !f || (f.getAttribute("method") || "").toLowerCase() === "dialog" || f.hasAttribute("data-no-loader")) return;
+    showLoader();
+  });
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target === "_blank" || a.hasAttribute("download") || a.hasAttribute("data-no-loader")) return;
+    var href = a.getAttribute("href") || "";
+    if (href.charAt(0) === "#" || a.origin !== location.origin) return;
+    showLoader();
+  });
+  window.addEventListener("pageshow", hideLoader);
 })();

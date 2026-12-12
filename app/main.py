@@ -40,8 +40,9 @@ from app.core.db import check_db_role
 from app.core.errors import ApiError, api_error_handler
 from app.core.hardening import BodySizeLimitMiddleware, RateLimitMiddleware, SecurityHeadersMiddleware
 from app.core.hosts import ConsoleHostMiddleware
+from app.core.logs import setup_logging
 
-logging.basicConfig(level=logging.INFO)
+setup_logging()
 
 
 @asynccontextmanager
