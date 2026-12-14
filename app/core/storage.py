@@ -223,22 +223,80 @@ def _open_image(data: bytes) -> Image.Image:
     return img
 
 
-def clean_logo(data: bytes) -> bytes:
-    """Re-encode as PNG (keeps transparency), max 1024px, no metadata."""
-    img = _open_image(data)
-    img.thumbnail((1024, 1024))
-    if img.mode not in ("RGB", "RGBA"):
-        img = img.convert("RGBA")
+# Saved images are never bigger than MAX_IMAGE_KB (1 MB by default). Smaller files are tried in this order:
+# a lower JPEG quality first (hardly visible), then fewer pixels. Below this size we stop shrinking.
+_JPEG_QUALITIES = (85, 75, 65, 55)
+_SHRINK = 0.8
+_MIN_SIDE = 320
+
+
+def _limit_bytes() -> int:
+    return get_settings().max_image_kb * 1024
+
+
+def _smaller(img: Image.Image) -> Image.Image | None:
+    w, h = img.size
+    if max(w, h) <= _MIN_SIDE:
+        return None
+    return img.resize((max(1, round(w * _SHRINK)), max(1, round(h * _SHRINK))), Image.Resampling.LANCZOS)
+
+
+def _encode_png(img: Image.Image) -> bytes:
     out = io.BytesIO()
     img.save(out, format="PNG", optimize=True)
     return out.getvalue()
 
 
+def _encode_jpeg(img: Image.Image, quality: int) -> bytes:
+    out = io.BytesIO()
+    img.save(out, format="JPEG", quality=quality, optimize=True, progressive=True)
+    return out.getvalue()
+
+
+def fit_png(img: Image.Image) -> bytes:
+    """PNG (keeps transparency) of at most MAX_IMAGE_KB: full colour, then 256 colours, then smaller."""
+    limit = _limit_bytes()
+    while True:
+        data = _encode_png(img)
+        if len(data) <= limit:
+            return data
+        # 256 colours look the same for nearly every logo and are several times smaller.
+        data = _encode_png(img.quantize(256, method=Image.Quantize.FASTOCTREE))
+        if len(data) <= limit:
+            return data
+        smaller = _smaller(img)
+        if smaller is None:
+            return data
+        img = smaller
+
+
+def fit_jpeg(img: Image.Image) -> bytes:
+    """JPEG of at most MAX_IMAGE_KB: lower the quality step by step, then the size."""
+    limit = _limit_bytes()
+    while True:
+        for q in _JPEG_QUALITIES:
+            data = _encode_jpeg(img, q)
+            if len(data) <= limit:
+                return data
+        smaller = _smaller(img)
+        if smaller is None:
+            return data
+        img = smaller
+
+
+def clean_logo(data: bytes) -> bytes:
+    """Re-encode as PNG (keeps transparency), max 1024px, no metadata, at most MAX_IMAGE_KB."""
+    img = _open_image(data)
+    img.thumbnail((1024, 1024))
+    if img.mode not in ("RGB", "RGBA"):
+        img = img.convert("RGBA")
+    return fit_png(img)
+
+
 def clean_photo(data: bytes, max_px: int = 1024) -> bytes:
-    """Re-encode as JPEG, fix rotation, max [max_px] (1024 for faces, larger for bills), strip EXIF (location etc.)."""
+    """Re-encode as JPEG, fix rotation, max [max_px] (1024 for faces, larger for bills), strip EXIF (location etc.),
+    and compress to at most MAX_IMAGE_KB."""
     img = ImageOps.exif_transpose(_open_image(data))
     img.thumbnail((max_px, max_px))
     img = img.convert("RGB")
-    out = io.BytesIO()
-    img.save(out, format="JPEG", quality=85)
-    return out.getvalue()
+    return fit_jpeg(img)

@@ -1,9 +1,10 @@
 """S03 Venues list, S04 Venue details, S05-S08 Add venue, edit details, brand, plan, pause."""
 
+import logging
 import uuid
 from datetime import UTC, datetime, time, timedelta
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy import select
@@ -11,13 +12,15 @@ from sqlalchemy import select
 from app.console.core import BASE, IST, ConsoleRedirect, console, flash, redirect, render
 from app.core.errors import ApiError
 from app.core.security import utcnow
+from app.core.storage import clean_logo, get_storage
 from app.core.text import check_hex, normalize_email, normalize_phone, readable_on, slugify
-from app.models import Department, Plan, Space, Tenant, User, Worker
+from app.models import ConsoleDraft, Department, Plan, Space, Tenant, User, Worker
 from app.schemas.platform import DEFAULT_DEPARTMENTS, TenantCreate
 from app.services import audit, console_stats, messages, venues
 from app.services.platform_config import get_section
 
 router = APIRouter()
+log = logging.getLogger("eventflow.console")
 
 BUSINESS_TYPES = [("banquet_hall", "Banquet hall"), ("lawn", "Lawn"), ("hotel", "Hotel"), ("farmhouse", "Farmhouse")]
 SPACE_KINDS = [("hall", "Hall"), ("lawn", "Lawn"), ("rooms", "Guest rooms"), ("other", "Other")]
@@ -159,19 +162,115 @@ def _validation_message(e: ValidationError) -> tuple[str, int]:
     return f"Please check: {_FIELD_WORDS.get(top, top or 'the form')}.", step
 
 
-async def _wizard(request: Request, c, values: dict, *, error: str | None = None, step: int = 1, status: int = 200):
+# ---------------------------------------------------------------- Add venue draft
+#
+# The wizard is saved as it is filled in (console.js posts to /venues/new/draft on every change, on each
+# step and when the tab is closed). Opening Add venue again continues the draft on the step it was left at.
+
+DRAFT_KIND = "venue"
+DRAFT_DAYS = 30  # older drafts are thrown away
+
+
+def _draft_logo_key(admin_id: uuid.UUID) -> str:
+    return f"drafts/{admin_id}/venue-logo.png"
+
+
+async def _get_draft(c) -> ConsoleDraft | None:
+    d = await c.session.get(ConsoleDraft, (c.admin.id, DRAFT_KIND))
+    if d is not None and d.updated_at < utcnow() - timedelta(days=DRAFT_DAYS):
+        await _drop_draft(c, d)
+        return None
+    return d
+
+
+async def _drop_draft(c, d: ConsoleDraft | None) -> None:
+    if d is None:
+        return
+    if d.logo_key:
+        try:
+            await get_storage().adelete(d.logo_key)
+        except Exception as e:  # noqa: BLE001 - a file left behind must not stop the venue
+            log.warning("Could not delete draft logo %s: %s", d.logo_key, e)
+    await c.session.delete(d)
+    await c.session.flush()
+
+
+async def _save_draft(c, values: dict, step: int, logo: bytes | None = None) -> ConsoleDraft:
+    d = await c.session.get(ConsoleDraft, (c.admin.id, DRAFT_KIND))
+    if d is None:
+        d = ConsoleDraft(admin_id=c.admin.id, kind=DRAFT_KIND)
+        c.session.add(d)
+    d.step = max(1, min(4, step))
+    d.data = values
+    d.updated_at = utcnow()
+    await c.session.flush()
+    if logo:
+        old = d.logo_key
+        d.logo_key = await get_storage().aput(_draft_logo_key(c.admin.id), clean_logo(logo))
+        if old and old != d.logo_key:  # PixelVault gives every upload a new key
+            await get_storage().adelete(old)
+    return d
+
+
+async def _logo_from(form) -> bytes | None:
+    f = form.get("logo")
+    if f is None or not hasattr(f, "read"):
+        return None
+    await f.seek(0)  # may be read twice (create, then keep it in the draft)
+    return (await f.read()) or None
+
+
+async def _wizard(
+    request: Request, c, values: dict, *, error: str | None = None, step: int = 1, status: int = 200, draft: ConsoleDraft | None = None
+):
     general = await get_section(c.session, "general")
+    draft_logo = None
+    if draft is not None and draft.logo_key:
+        draft_logo = f"{BASE}/venues/new/draft/logo?v={int(draft.updated_at.timestamp())}"
     return render(
         request, "venue_new.html", c, nav="venues", v=values, error=error, step=step, plans=await _plans(c.session),
         business_types=BUSINESS_TYPES, space_kinds=SPACE_KINDS, swatches=SWATCHES, trial_days=general["trial_days"],
-        invite_template=messages.owner_invite("{owner}", "{venue}"), status=status,
+        invite_template=messages.owner_invite("{owner}", "{venue}"), status=status, draft=draft, draft_logo=draft_logo,
     )
 
 
 @router.get("/venues/new")
 async def venue_new(request: Request):
     async with console(request) as c:
-        return await _wizard(request, c, _blank_values())
+        d = await _get_draft(c)
+        if d is None:
+            return await _wizard(request, c, _blank_values())
+        return await _wizard(request, c, {**_blank_values(), **(d.data or {})}, step=d.step, draft=d)
+
+
+@router.post("/venues/new/draft")
+async def venue_draft_save(request: Request):
+    """Autosave from the wizard (no page change). Answers JSON."""
+    async with console(request) as c:
+        form = await request.form()
+        step = _int_or_none(str(form.get("step") or "")) or 1
+        try:
+            d = await _save_draft(c, _values_from(form), step, await _logo_from(form))
+        except ApiError as e:
+            return JSONResponse({"ok": False, "message": e.message}, status_code=e.status)
+        return JSONResponse({"ok": True, "step": d.step, "has_logo": bool(d.logo_key)})
+
+
+@router.get("/venues/new/draft/logo")
+async def venue_draft_logo(request: Request):
+    async with console(request) as c:
+        d = await _get_draft(c)
+        data = await get_storage().aget(d.logo_key) if d is not None and d.logo_key else None
+    if data is None:
+        return Response(status_code=404)
+    return Response(content=data, media_type="image/png", headers={"Cache-Control": "private, no-store"})
+
+
+@router.post("/venues/new/start-over")
+async def venue_draft_discard(request: Request):
+    async with console(request) as c:
+        await _drop_draft(c, await c.session.get(ConsoleDraft, (c.admin.id, DRAFT_KIND)))
+        return redirect(f"{BASE}/venues/new")
 
 
 @router.post("/venues/new")
@@ -179,25 +278,37 @@ async def venue_create(request: Request):
     async with console(request) as c:
         form = await request.form()
         v = _values_from(form)
-        logo_file = form.get("logo")
-        logo = await logo_file.read() if logo_file is not None and hasattr(logo_file, "read") else None
+        logo = await _logo_from(form)
+        draft = await _get_draft(c)
+        if logo is None and draft is not None and draft.logo_key:
+            logo = await get_storage().aget(draft.logo_key)  # the logo chosen earlier in the draft
+
+        async def again(error: str, step: int, status: int):
+            """Show the form again with the problem, and keep everything (the new logo too) in the draft."""
+            try:
+                d = await _save_draft(c, v, step, await _logo_from(form))
+            except ApiError:
+                d = await _save_draft(c, v, step)
+            return await _wizard(request, c, v, error=error, step=step, status=status, draft=d)
+
         if v["phone"]:
             try:
                 normalize_phone(v["phone"])
             except ApiError as e:
-                return await _wizard(request, c, v, error=f"Venue phone: {e.message}", step=1, status=400)
+                return await again(f"Venue phone: {e.message}", 1, 400)
         try:
             body = _create_body(v)
         except ValidationError as e:
             msg, step = _validation_message(e)
-            return await _wizard(request, c, v, error=msg, step=step, status=400)
+            return await again(msg, step, 400)
         try:
             async with c.session.begin_nested():  # a problem half-way undoes only this part
                 tenant, owner, invite = await venues.create_venue(
                     c.session, actor_id=c.admin.id, body=body, logo=logo or None, email_invite=v["send_email"]
                 )
         except ApiError as e:
-            return await _wizard(request, c, v, error=e.message, step=_CODE_STEP.get(e.code, 3 if e.code == "invalid_phone" else 1), status=e.status)
+            return await again(e.message, _CODE_STEP.get(e.code, 3 if e.code == "invalid_phone" else 1), e.status)
+        await _drop_draft(c, draft)  # the venue exists now: the draft is done
         return render(
             request, "venue_created.html", c, nav="venues", t=tenant, owner=owner, invite=invite,
             send_whatsapp=v["send_whatsapp"], emailed=v["send_email"] and bool(owner.email),

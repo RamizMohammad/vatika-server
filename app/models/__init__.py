@@ -12,7 +12,7 @@ from app.models.bookings import (
 from app.models.hisaab import MoneyEntry, Vendor, VendorBill
 from app.models.updates import DgEntry, Notification
 from app.models.tasks import EventCrew, ScheduleItem, Task, TaskLink, TaskList, TaskPhoto, TaskUpdate
-from app.models.platform import ConsoleSession, ConsoleTrustedBrowser, Plan, PlatformSetting
+from app.models.platform import ConsoleDraft, ConsoleSession, ConsoleTrustedBrowser, Plan, PlatformSetting
 from app.models.tables import (
     AuditLog,
     Booking,
@@ -35,6 +35,7 @@ __all__ = [
     "Booking",
     "BookingContact",
     "BookingEvent",
+    "ConsoleDraft",
     "ConsoleSession",
     "ConsoleTrustedBrowser",
     "Plan",
