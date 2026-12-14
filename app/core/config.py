@@ -78,6 +78,8 @@ class Settings(BaseSettings):
     pixelvault_url: str = "https://pixelvault.vrindavanvatika.co.in"
     pixelvault_api_key: str | None = None  # sent as X-API-Key if PixelVault is given one
     max_upload_mb: int = 8
+    # Every saved photo and logo is compressed to at most this size (quality first, then pixels).
+    max_image_kb: int = 1024
     # Biggest image (in pixels) we agree to decode. Stops "decompression bomb" uploads.
     max_image_pixels: int = 40_000_000
 

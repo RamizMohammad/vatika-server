@@ -60,6 +60,25 @@ class ConsoleSession(IdMixin, Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class ConsoleDraft(Base):
+    """An unfinished console form (the Add venue wizard), one per team member and kind.
+
+    Saved as the form is filled in, so closing the tab or leaving half-way loses nothing: the form opens
+    again on the same step with the same answers. Deleted when the venue is created or on 'Start over'.
+    """
+
+    __tablename__ = "console_drafts"
+
+    admin_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("super_admins.id", ondelete="CASCADE"), primary_key=True
+    )
+    kind: Mapped[str] = mapped_column(String(40), primary_key=True)  # "venue"
+    step: Mapped[int] = mapped_column(Integer, default=1)
+    data: Mapped[dict] = mapped_column(JSONB, default=dict)
+    logo_key: Mapped[str | None] = mapped_column(String(300))  # logo chosen in the draft, already cleaned
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
 class ConsoleTrustedBrowser(IdMixin, Base):
     """A browser that already passed the email code, so two-step sign-in does not ask again (90 days)."""
 

@@ -111,7 +111,8 @@
     ["dragenter", "dragover"].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("over"); }); });
     ["dragleave", "drop"].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove("over"); }); });
     zone.addEventListener("drop", function (e) {
-      if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; show(input.files[0]); }
+      // 'change' shows the preview and lets the Add venue draft save the new logo.
+      if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; input.dispatchEvent(new Event("change", { bubbles: true })); }
     });
   });
 
@@ -221,6 +222,54 @@
       set("sends", sends.length ? "Invite by " + sends.join(" and ") : "No invite now");
     }
     go(current);
+
+    /* draft: the form is saved as it is filled in, so leaving half-way loses nothing. Opening Add venue
+       again continues on the same step. Saved after a short pause in typing, on every step change, when
+       a logo is chosen, and when the tab is closed or hidden. */
+    var draftUrl = wiz.getAttribute("data-draft"), draftStatus = $("[data-draft-status]");
+    var logoInput = $("input[type=file][name=logo]", wiz);
+    var draftTimer, logoDirty = false, submitting = false, lastDraft;
+    function draftForm() {
+      var fd = new FormData(wiz);
+      fd.set("step", String(current));
+      if (!logoDirty) fd.delete("logo");
+      return fd;
+    }
+    function signature(fd) {
+      var parts = [];
+      fd.forEach(function (v, k) { if (k !== "csrf" && typeof v === "string") parts.push(k + "=" + v); });
+      return parts.join("&");
+    }
+    function draftNote(text) { if (draftStatus) draftStatus.textContent = text ? "· " + text : ""; }
+    function saveDraft(leaving) {
+      clearTimeout(draftTimer);
+      if (!draftUrl || submitting) return;
+      var fd = draftForm(), sig = signature(fd), withLogo = logoDirty;
+      if (sig === lastDraft && !withLogo) return;
+      if (leaving === true && !withLogo && navigator.sendBeacon) {
+        if (navigator.sendBeacon(draftUrl, fd)) lastDraft = sig;
+        return;
+      }
+      logoDirty = false;
+      draftNote("Saving draft...");
+      fetch(draftUrl, { method: "POST", body: fd, credentials: "same-origin", keepalive: !withLogo })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.ok, j: j }; }); })
+        .then(function (res) {
+          if (res.ok) { lastDraft = sig; draftNote("Draft saved"); }
+          else draftNote(res.j.message || "Draft not saved");
+        })
+        .catch(function () { if (withLogo) logoDirty = true; draftNote("Draft not saved. Check your connection."); });
+    }
+    function queueDraft() { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 1200); }
+    if (draftUrl) {
+      lastDraft = signature(draftForm()); // opening the page alone does not make a draft
+      ["input", "change", "click"].forEach(function (ev) { wiz.addEventListener(ev, queueDraft); });
+      $$("[data-next], [data-back], [data-goto]", wiz).forEach(function (b) { b.addEventListener("click", function () { saveDraft(); }); });
+      if (logoInput) logoInput.addEventListener("change", function () { if (logoInput.files.length) { logoDirty = true; saveDraft(); } });
+      wiz.addEventListener("submit", function (e) { if (!e.defaultPrevented) { submitting = true; clearTimeout(draftTimer); } });
+      window.addEventListener("pagehide", function () { saveDraft(true); });
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveDraft(true); });
+    }
   }
 
   paintPreview();

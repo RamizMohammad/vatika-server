@@ -4,19 +4,27 @@
 {% block top %}
 <div class="row">
   <a class="btn btn-sm" href="{{ base }}/venues"><span class="ms">arrow_back</span>Venues</a>
-  <div><h1 class="headline">Add venue</h1><p class="muted" data-step-label>Step {{ step }} of 4</p></div>
+  <div><h1 class="headline">Add venue</h1><p class="muted"><span data-step-label>Step {{ step }} of 4</span> <span class="label faint" data-draft-status></span></p></div>
 </div>
 {% endblock %}
 {% block content %}
+{% macro logo_inner() %}{% if draft_logo %}<img src="{{ draft_logo }}" alt="Logo">{% else %}VV{% endif %}{% endmacro %}
+{% if draft and not error %}
+<form id="draft-reset" method="post" action="{{ base }}/venues/new/start-over" class="alert info" role="status" style="align-items:center;margin-bottom:16px">
+  {{ csrf_field() }}<span class="ms">history</span>
+  <span style="flex:1">Continuing the venue you started {{ draft.updated_at | ago }}. Everything you filled in is kept.</span>
+  <button type="submit" class="btn-text">Start over</button>
+</form>
+{% endif %}
 <form id="wizard" method="post" action="{{ base }}/venues/new" enctype="multipart/form-data" data-step="{{ step }}"
-      data-check="{{ base }}/venues/check-id" class="stack" novalidate>
+      data-check="{{ base }}/venues/check-id" data-draft="{{ base }}/venues/new/draft" class="stack" novalidate>
   {{ csrf_field() }}
   <nav class="stepper" aria-label="Steps">
     {% for label in ["Details", "Brand", "Owner", "Review"] %}
       <div class="s"><span class="dot">{{ loop.index }}</span>{{ label }}</div>{% if not loop.last %}<div class="line"></div>{% endif %}
     {% endfor %}
   </nav>
-  {% if error %}<div class="alert" role="alert"><span class="ms">error</span><span>{{ error }}<br><span class="label">If you had chosen a logo, please choose it again.</span></span></div>{% endif %}
+  {% if error %}<div class="alert" role="alert"><span class="ms">error</span><span>{{ error }}{% if not draft_logo %}<br><span class="label">If you had chosen a logo, please choose it again.</span>{% endif %}</span></div>{% endif %}
 
   {# ------------------------------------------------ S05 step 1: details #}
   <section class="step stack" data-n="1">
@@ -90,8 +98,8 @@
       <div class="card stack-sm" style="gap:24px">
         <div class="field"><span class="lbl">Venue logo</span>
           <div class="dropzone" data-logo tabindex="0" role="button" aria-label="Choose logo">
-            <div class="logo-box" data-logo-img data-venue-initials>VV</div>
-            <div class="grow"><div class="label-lg">Drop the logo here, or choose a file</div><div class="label faint" data-logo-name>PNG, JPG or WEBP · up to 8 MB · square looks best</div></div>
+            <div class="logo-box" data-logo-img data-venue-initials>{{ logo_inner() }}</div>
+            <div class="grow"><div class="label-lg">Drop the logo here, or choose a file</div><div class="label faint" data-logo-name>{% if draft_logo %}Logo kept from your draft · choose a file to change it{% else %}PNG, JPG or WEBP · up to 8 MB · square looks best{% endif %}</div></div>
             <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="sr">
           </div></div>
 
@@ -113,7 +121,7 @@
         <div class="stage" data-preview>
           {% for who, label, n in [("Admin", "Received", "₹18,50,000"), ("Worker", "My work today", "6 tasks"), ("Family", "Your celebration", "Sangeet · 22 Feb")] %}
           <div><div class="phone"><div class="scr">
-            <div class="hero"><div class="row" style="gap:6px"><div class="mini-logo" data-logo-img data-venue-initials>VV</div><span class="t" data-venue-name>Vrindavan Vatika</span></div>
+            <div class="hero"><div class="row" style="gap:6px"><div class="mini-logo" data-logo-img data-venue-initials>{{ logo_inner() }}</div><span class="t" data-venue-name>Vrindavan Vatika</span></div>
               <div class="acc"></div><div style="font:500 10px/12px var(--body);opacity:.85">{{ label }}</div><div class="n num">{{ n }}</div></div>
             <div class="blk"><b>{{ 'Today' if who != 'Family' else 'Progress' }}</b><br>{{ 'Mehendi · Lawn' if who == 'Admin' else 'Mandap lights' if who == 'Worker' else 'Decor 80% ready' }}</div>
             <div class="blk"><b>{{ 'Hisaab' if who == 'Admin' else 'Next' if who == 'Worker' else 'Photos' }}</b><br>{{ 'To receive ₹4,20,000' if who == 'Admin' else 'Stage flowers' if who == 'Worker' else '24 new' }}</div>
@@ -184,12 +192,12 @@
       </div>
       <div class="card">
         <div class="card-head"><h2 class="title">Brand</h2><button type="button" class="btn-text" data-goto="2">Edit</button></div>
-        <div class="row" style="margin-bottom:16px"><div class="logo-box" data-logo-img data-venue-initials style="width:64px;height:64px">VV</div>
+        <div class="row" style="margin-bottom:16px"><div class="logo-box" data-logo-img data-venue-initials style="width:64px;height:64px">{{ logo_inner() }}</div>
           <div class="stack-sm" style="gap:6px">
             <div class="row" style="gap:8px"><span class="swatch" data-preview style="background:var(--brand)"></span><span class="num" data-review="brand"></span></div>
             <div class="row" style="gap:8px"><span class="swatch" data-preview style="background:var(--accent-c)"></span><span class="num" data-review="accent"></span></div></div></div>
         <div data-preview style="display:flex;justify-content:center"><div class="phone" style="width:130px"><div class="scr" style="height:200px">
-          <div class="hero"><div class="row" style="gap:6px"><div class="mini-logo" data-logo-img data-venue-initials>VV</div><span class="t" data-venue-name></span></div><div class="acc"></div><div class="n num">₹18,50,000</div></div>
+          <div class="hero"><div class="row" style="gap:6px"><div class="mini-logo" data-logo-img data-venue-initials>{{ logo_inner() }}</div><span class="t" data-venue-name></span></div><div class="acc"></div><div class="n num">₹18,50,000</div></div>
           <div class="cta">Add booking</div></div></div></div>
       </div>
       <div class="card">
